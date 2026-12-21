@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-21",
+  "summary": "Taskonomy support site: Next.js 16, PostgreSQL, Drizzle, Supabase Auth from the main app.",
+  "installed": [
+    { "name": "vercel-react-best-practices", "source": "github", "ref": "vercel-labs/agent-skills", "stars": null, "command": "npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -a claude-code -y" },
+    { "name": "web-design-guidelines", "source": "github", "ref": "vercel-labs/agent-skills", "stars": null, "command": "npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -y" },
+    { "name": "supabase", "source": "github", "ref": "supabase/agent-skills", "stars": null, "command": "npx skills add supabase/agent-skills --skill supabase -a claude-code -y" },
+    { "name": "supabase-postgres-best-practices", "source": "github", "ref": "supabase/agent-skills", "stars": null, "command": "npx skills add supabase/agent-skills --skill supabase-postgres-best-practices -a claude-code -y" }
+  ],
+  "declined": []
+}

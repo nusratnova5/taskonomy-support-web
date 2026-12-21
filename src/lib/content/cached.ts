@@ -1,0 +1,43 @@
+/** Cached public reads. Team actions call updateTag(CONTENT_TAG) after a change. */
+import { cacheLife, cacheTag } from "next/cache";
+import { getDb } from "@/db/client";
+import * as content from "@/db/content";
+
+export const CONTENT_TAG = "content";
+
+function cached() {
+  cacheTag(CONTENT_TAG);
+  // Short, so changes made outside the site (the importer) also appear.
+  cacheLife("minutes");
+}
+
+export async function topics() {
+  "use cache";
+  cached();
+  return content.listTopics(getDb());
+}
+export async function topic(slug: string) {
+  "use cache";
+  cached();
+  return content.getTopic(getDb(), slug);
+}
+export async function article(topicSlug: string, slug: string) {
+  "use cache";
+  cached();
+  return content.getArticle(getDb(), topicSlug, slug);
+}
+export async function popular() {
+  "use cache";
+  cached();
+  return content.popularArticles(getDb(), 6);
+}
+export async function faqList() {
+  "use cache";
+  cached();
+  return content.listFaqs(getDb());
+}
+export async function paths() {
+  "use cache";
+  cached();
+  return content.publishedPaths(getDb());
+}

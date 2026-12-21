@@ -122,3 +122,14 @@ body {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+.prose-content { line-height: 1.7; overflow-wrap: anywhere; }
+.prose-content > * + * { margin-top: 1rem; }
+.prose-content h2 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; }
+.prose-content h3 { font-weight: 600; margin-top: 1.5rem; }
+.prose-content ul { list-style: disc; padding-left: 1.5rem; }
+.prose-content ol { list-style: decimal; padding-left: 1.5rem; }
+.prose-content a { text-decoration: underline; }
+.prose-content code { background: var(--muted); border-radius: 4px; padding: 0.1em 0.3em; }
+.prose-content table { display: block; overflow-x: auto; }
+.prose-content th, .prose-content td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; }

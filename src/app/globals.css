@@ -114,3 +114,36 @@ dialog[open].drawer { animation: open-right 200ms ease-out; }
 ::view-transition-group(.page),
 ::view-transition-old(.page),
 ::view-transition-new(.page) { animation-duration: 180ms; }
+
+/*
+ * A label that appears at once on hover or keyboard focus, for buttons that are only an icon.
+ * Below the button by default; `data-tip-side` moves it where there is no room.
+ */
+@layer components {
+  [data-tip] { position: relative; }
+  [data-tip]:is(:hover, :focus-visible, :has(:focus-visible))::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    z-index: 40;
+    pointer-events: none;
+    white-space: nowrap;
+    border-radius: 6px;
+    background: var(--foreground);
+    color: var(--background);
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+  [data-tip-side="right"]::after { top: 50% !important; left: calc(100% + 8px) !important; translate: 0 -50% !important; }
+  [data-tip-side="top"]::after { top: auto !important; bottom: calc(100% + 6px); }
+  [data-tip-side="start"]::after { left: 0 !important; translate: 0 0 !important; }
+  [data-tip-side="end"]::after { left: auto !important; right: 0; translate: 0 0 !important; }
+  [data-tip-side="top-start"]::after { top: auto !important; bottom: calc(100% + 6px); left: 0 !important; translate: 0 0 !important; }
+  [data-tip-side="top-end"]::after { top: auto !important; bottom: calc(100% + 6px); left: auto !important; right: 0; translate: 0 0 !important; }
+  /* A list opening from the button would be covered by its label. */
+  details[open] > summary[data-tip]::after { display: none; }
+}

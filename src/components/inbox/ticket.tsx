@@ -86,7 +86,7 @@ export async function TicketPane({ id, query, me }: { id: number; query: InboxQu
   );
 
   const back = (
-    <Link href={inboxHref(query)} aria-label="Back to tickets" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-tint lg:hidden">
+    <Link href={inboxHref(query)} aria-label="Back to tickets" data-tip="Back to tickets" data-tip-side="start" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-tint lg:hidden">
       <ArrowLeft aria-hidden className="size-5" />
     </Link>
   );

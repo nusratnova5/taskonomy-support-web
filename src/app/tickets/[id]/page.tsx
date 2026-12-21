@@ -38,7 +38,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
     <section className="mx-auto max-w-2xl">
       <div className="flex h-[calc(100dvh-11rem)] min-h-96 flex-col overflow-hidden rounded-panel border border-border bg-surface">
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
-          <Link href="/tickets" aria-label="Back to my tickets" className="flex size-8 shrink-0 items-center justify-center rounded-full text-brand hover:bg-tint">
+          <Link href="/tickets" aria-label="Back to my tickets" data-tip="Back to my tickets" data-tip-side="start" className="flex size-8 shrink-0 items-center justify-center rounded-full text-brand hover:bg-tint">
             <ArrowLeft aria-hidden className="size-5" />
           </Link>
           <Avatar name="Taskonomy Support" className="size-9 text-xs" />

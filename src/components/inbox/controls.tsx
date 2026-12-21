@@ -67,7 +67,7 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
         {tags.map((tag) => (
           <li key={tag.id} className="flex items-center gap-1 rounded-control bg-muted px-2 py-0.5 text-xs">
             {tag.name}
-            <button type="button" disabled={busy} aria-label={`Remove tag ${tag.name}`} onClick={() => change("removeTag", String(tag.id))} className="rounded-control">
+            <button type="button" disabled={busy} aria-label={`Remove tag ${tag.name}`} data-tip="Remove tag" onClick={() => change("removeTag", String(tag.id))} className="rounded-control">
               <X aria-hidden className="size-3" />
             </button>
           </li>
@@ -105,11 +105,11 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
   const items = (list: [string, string][]) => list.map(([value, label]) => ({ value, label }));
   return (
     <>
-      <button type="button" disabled={busy} title={solved ? "Reopen" : "Solve"} aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={tool}>
+      <button type="button" disabled={busy} data-tip={solved ? "Reopen" : "Solve"} data-tip-side="start" aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={tool}>
         {solved ? <RotateCcw aria-hidden className="size-4.5" /> : <Check aria-hidden className="size-4.5" />}
       </button>
-      <Menu label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
-      <Menu label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
+      <Menu tip="Status" label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
+      <Menu tip="Priority" label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
       {assignee !== me && (
@@ -124,6 +124,8 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
         onPick={(value) => save("assignee", value, assignee)}
         disabled={busy}
         panel="right-3 w-64"
+        tip={assignee ? `Assigned to ${assignee.split("@")[0]}` : "Assign ticket"}
+        tipSide="end"
         className="flex h-8 items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
         trigger={
           <>
@@ -144,7 +146,7 @@ export function TicketColumns({ back, actions, thread, composer, details }: { ba
       <div className="relative flex min-w-0 items-center gap-1 border-b border-border bg-surface px-3 py-2">
         {back}
         <Toolbar {...actions} />
-        <button type="button" aria-expanded={open} aria-label="Ticket details and tags" title="Details and tags" onClick={() => setOpen(!open)} className={`${tool} ${open ? "bg-tint text-brand" : ""}`}>
+        <button type="button" aria-expanded={open} aria-label="Ticket details and tags" data-tip="Details and tags" data-tip-side="end" onClick={() => setOpen(!open)} className={`${tool} ${open ? "bg-tint text-brand" : ""}`}>
           <PanelRight aria-hidden className="size-4.5" />
         </button>
       </div>

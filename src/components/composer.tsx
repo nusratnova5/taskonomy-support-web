@@ -82,7 +82,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
             </select>
           )}
         </div>
-        <button type="submit" disabled={busy} aria-label={send} title={send} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+        <button type="submit" disabled={busy} aria-label={send} data-tip={send} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
           <SendHorizontal aria-hidden className="size-4" />
         </button>
       </div>

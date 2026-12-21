@@ -59,7 +59,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
         {message && <p role="alert" className="max-w-40 text-xs text-danger">{message}</p>}
         <p role="status" className="sr-only">{busy ? "Uploading…" : ""}</p>
         {busy && <span data-uploading hidden />}
-        <label title="Attach images or PDF, up to 5 files of 10 MB" className={`flex size-9 cursor-pointer items-center justify-center rounded-full text-brand hover:bg-tint focus-within:outline-2 focus-within:outline-ring ${busy ? "animate-pulse" : ""}`}>
+        <label data-tip="Attach images or PDF, up to 10 MB" data-tip-side="top-start" className={`flex size-9 cursor-pointer items-center justify-center rounded-full text-brand hover:bg-tint focus-within:outline-2 focus-within:outline-ring ${busy ? "animate-pulse" : ""}`}>
           <Paperclip aria-hidden className="size-4.5" />
           <span className="sr-only">Attach files</span>
           <input type="file" multiple accept={accept} disabled={busy} onChange={add} className="sr-only" />

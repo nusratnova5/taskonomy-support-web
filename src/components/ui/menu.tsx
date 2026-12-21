@@ -16,6 +16,9 @@ type Props = {
   className?: string;
   /** Where the panel sits in its positioned parent. */
   panel?: string;
+  /** Hover label, for a trigger that is only an icon. */
+  tip?: string;
+  tipSide?: "start" | "end";
 };
 
 const close = (element: HTMLElement) => element.closest("details")?.removeAttribute("open");
@@ -24,7 +27,7 @@ const close = (element: HTMLElement) => element.closest("details")?.removeAttrib
  * A list to click, in place of a dropdown that acts on every arrow key.
  * The panel is placed against the nearest positioned parent, so it cannot be cut off.
  */
-export function Menu({ label, value, items, onPick, disabled, trigger, className = "", panel = "inset-x-0" }: Props) {
+export function Menu({ label, value, items, onPick, disabled, trigger, className = "", panel = "inset-x-0", tip, tipSide }: Props) {
   function keys(event: KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape") return;
     event.currentTarget.removeAttribute("open");
@@ -37,7 +40,7 @@ export function Menu({ label, value, items, onPick, disabled, trigger, className
 
   return (
     <details onKeyDown={keys} onBlur={left}>
-      <summary aria-label={label} className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${disabled ? "pointer-events-none opacity-60" : ""} ${className}`}>
+      <summary aria-label={label} data-tip={tip} data-tip-side={tipSide} className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${disabled ? "pointer-events-none opacity-60" : ""} ${className}`}>
         {trigger}
       </summary>
       {/* Focusable, so a click inside does not count as leaving in Safari. */}

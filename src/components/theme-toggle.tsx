@@ -12,7 +12,7 @@ const CHOICES = [
 
 const never = () => () => {};
 
-export function ThemeToggle() {
+export function ThemeToggle({ side }: { side?: "top" | "right" }) {
   const { theme, setTheme } = useTheme();
   // The saved choice is only known in the browser.
   const mounted = useSyncExternalStore(never, () => true, () => false);
@@ -25,7 +25,8 @@ export function ThemeToggle() {
             key={value}
             type="button"
             aria-label={label}
-            title={label}
+            data-tip={label}
+            data-tip-side={side}
             aria-pressed={chosen}
             onClick={() => setTheme(value)}
             className={`rounded-control p-1.5 transition-colors duration-[120ms] hover:bg-tint ${chosen ? "bg-tint text-brand" : "text-muted-foreground"}`}

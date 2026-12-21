@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { supabaseConfig } from "./config";
+import { cookieOptions, supabaseConfig } from "./config";
 
 export async function createServerSupabase() {
   // Read cookies first: this marks the caller as per-request even before keys are set.
@@ -8,6 +8,7 @@ export async function createServerSupabase() {
   const config = supabaseConfig();
   if (!config) return null;
   return createServerClient(config.url, config.key, {
+    cookieOptions,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

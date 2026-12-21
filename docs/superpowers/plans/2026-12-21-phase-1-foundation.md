@@ -181,3 +181,7 @@ it.each([
 - [ ] **Step 5:** Run `npm test && npm run lint && npm run build`. Expected: PASS.
 - [ ] **Step 6:** Commit: `feat: two-step sign-in and agent area`.
 - [ ] **Step 7 (needs the owner's Supabase settings in `.env.local`):** Verify in a browser: password, email code and Google sign-in; an account with two-step sign-in cannot open `/tickets` before the code; `/admin` is "not found" for a customer and opens after `npm run admin:add`. The owner types all passwords and codes. Record any item not verified.
+
+## Not yet verified
+
+Task 4 step 7 (password, email code, Google, two-step and team-area checks in a browser) has not been run: it needs the Supabase settings.

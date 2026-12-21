@@ -5,7 +5,10 @@ import * as schema from "./schema";
 export type Database = NodePgDatabase<typeof schema> & { $client: Pool };
 
 export function createDb(url: string): Database {
-  return drizzle(new Pool({ connectionString: url }), { schema });
+  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 3000 });
+  // Without a listener, a dropped idle connection is an unhandled error.
+  pool.on("error", (error) => console.error("Database connection lost", error));
+  return drizzle(pool, { schema });
 }
 
 const globalForDb = globalThis as unknown as { supportDb?: Database };

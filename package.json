@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "admin:add": "tsx scripts/add-admin.ts"
+    "admin:add": "tsx scripts/add-admin.ts",
+    "admin:remove": "tsx scripts/remove-admin.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

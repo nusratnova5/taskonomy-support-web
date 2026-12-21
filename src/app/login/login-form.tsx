@@ -13,7 +13,7 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(linkFailed ? "That sign-in link did not work. Please try again." : "");
+  const [error, setError] = useState(linkFailed ? "That sign-in link did not work. Please try again, or sign in with an email code." : "");
 
   const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
   // A full page load, so the server sees the new session cookie.
@@ -72,9 +72,10 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
           {error}
         </p>
       )}
-      {mode === "verify" && (
-        <p role="status">If that address has an account, we have sent a code.</p>
-      )}
+      {/* Always present, so screen readers announce the text when it appears. */}
+      <p role="status">
+        {mode === "verify" && "If that address has an account, we have sent a code."}
+      </p>
       <form onSubmit={submit} className="space-y-4">
         {mode !== "verify" && (
           <label className="block">
@@ -91,21 +92,26 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
         {mode === "verify" && (
           <label className="block">
             Code from the email
-            <input inputMode="numeric" required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className={field} />
+            <input autoFocus inputMode="numeric" required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className={field} />
           </label>
         )}
         <button type="submit" disabled={busy} className={button}>
           {mode === "code" ? "Email me a code" : "Sign in"}
         </button>
       </form>
-      <button type="button" className="text-sm underline" onClick={() => setMode(mode === "password" ? "code" : "password")}>
+      {mode === "verify" && (
+        <button type="button" className="block text-sm underline" onClick={() => setMode("code")}>
+          Send a new code
+        </button>
+      )}
+      <button type="button" className="block text-sm underline" onClick={() => setMode(mode === "password" ? "code" : "password")}>
         {mode === "password" ? "Sign in with an email code instead" : "Sign in with a password instead"}
       </button>
       <button type="button" disabled={busy} onClick={google} className={secondaryButton}>
         Continue with Google
       </button>
       <p className="text-sm">
-        <a className="underline" href="https://taskonomy.app/auth">
+        <a className="underline" href="https://taskonomy.app/auth?mode=forgot-password">
           Forgot password?
         </a>
       </p>

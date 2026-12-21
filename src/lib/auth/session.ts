@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getAgentRole, type AgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
 import { upsertUser } from "@/db/users";
+import { AUTH_DEADLINE_MS, withDeadline } from "@/lib/deadline";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { assuranceLevel, needsSecondStep } from "./assurance";
 import { toSessionUser, type SessionUser } from "./session-user";
@@ -20,13 +21,14 @@ export const readSession = cache(async (): Promise<Session> => {
   if (!supabase) return SIGNED_OUT;
 
   let pending = false;
-  const user = await toSessionUser(async () => {
+  const load = async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return null;
     const claims = (await supabase.auth.getClaims()).data?.claims;
     pending = needsSecondStep(assuranceLevel(data.user.factors, claims?.aal));
     return data.user;
-  });
+  };
+  const user = await toSessionUser(() => withDeadline(load(), AUTH_DEADLINE_MS));
   if (!user) return SIGNED_OUT;
   if (pending) return { user: null, secondStepPending: true };
 

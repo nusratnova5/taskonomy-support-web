@@ -19,3 +19,12 @@ export async function getAgentRole(db: Database, email: string): Promise<AgentRo
     .where(eq(agents.email, normalizeEmail(email)));
   return row?.role ?? null;
 }
+
+/** True if there was someone to remove. */
+export async function removeAgent(db: Database, email: string): Promise<boolean> {
+  const removed = await db
+    .delete(agents)
+    .where(eq(agents.email, normalizeEmail(email)))
+    .returning({ email: agents.email });
+  return removed.length > 0;
+}

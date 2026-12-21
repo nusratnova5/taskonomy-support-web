@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseConfig } from "@/lib/supabase/config";
+import { AUTH_DEADLINE_MS, withDeadline } from "@/lib/deadline";
+import { cookieOptions, supabaseConfig } from "@/lib/supabase/config";
 
 /** Keeps the session cookie fresh. Access checks stay in the pages. */
 export async function proxy(request: NextRequest) {
@@ -9,6 +10,7 @@ export async function proxy(request: NextRequest) {
   if (!config) return response;
 
   const supabase = createServerClient(config.url, config.key, {
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list, headers) => {
@@ -20,7 +22,7 @@ export async function proxy(request: NextRequest) {
     },
   });
   try {
-    await supabase.auth.getClaims();
+    await withDeadline(supabase.auth.getClaims(), AUTH_DEADLINE_MS);
   } catch (error) {
     console.error("Could not refresh the session", error);
   }

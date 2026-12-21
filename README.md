@@ -23,7 +23,7 @@ Fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | its publishable key (never the service role key) |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
 
-In Supabase, add `http://localhost:3000/auth/callback` to the allowed redirect addresses.
+In Supabase, add `http://localhost:3000/auth/callback**` to the allowed redirect addresses. The `**` is needed because the address carries `?next=`.
 
 ```bash
 npm run db:migrate
@@ -31,7 +31,7 @@ npm run admin:add -- you@example.com
 npm run dev
 ```
 
-`db:migrate` reads `DATABASE_URL` from your shell and uses the local database above without it.
+To take someone off the team: `npm run admin:remove -- you@example.com`.
 
 ## Checks
 

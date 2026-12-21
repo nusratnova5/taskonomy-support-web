@@ -85,7 +85,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after,
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*),
+  ::view-transition-group(.page), ::view-transition-old(.page), ::view-transition-new(.page) {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
@@ -109,3 +110,7 @@ dialog[open].drawer { animation: open-right 200ms ease-out; }
 /* Question rows open smoothly where the browser can animate to the natural height. */
 .fold::details-content { height: 0; overflow: hidden; transition: height 200ms ease, content-visibility 200ms allow-discrete; interpolate-size: allow-keywords; }
 .fold[open]::details-content { height: auto; }
+
+::view-transition-group(.page),
+::view-transition-old(.page),
+::view-transition-new(.page) { animation-duration: 180ms; }

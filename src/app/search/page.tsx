@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after, connection } from "next/server";
-import { Suspense } from "react";
 import { ResultRow } from "@/components/search/result-row";
 import { SearchBox } from "@/components/search/search-box";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,13 +11,14 @@ import { visitorAddress } from "@/lib/visitor";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
+// Rendered in full on the server, so results read without JavaScript.
+export const instant = false;
+
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <section className="mx-auto max-w-2xl">
       <PageHeader title="Search" />
-      <Suspense fallback={<p>Searching…</p>}>
-        <Results searchParams={searchParams} />
-      </Suspense>
+      <Results searchParams={searchParams} />
     </section>
   );
 }

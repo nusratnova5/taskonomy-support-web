@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "@/lib/form";
+import { buttonClass } from "./ui/button";
 
 type Props = {
   action: (state: FormState, data: FormData) => Promise<FormState>;
@@ -45,7 +46,7 @@ function Form({ action, submit, done, fieldsKey, inline, saved, children }: Prop
       <p role="status">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>
       <div key={`${state.sent ?? 0}-${fieldsKey}`} className={inline ? "flex items-center gap-2" : "space-y-4"}>{children}</div>
       {waiting && <p role="alert" className="text-danger">A file is still uploading. Send again when it has finished.</p>}
-      <button type="submit" disabled={busy} className="rounded-md bg-brand px-5 py-2 font-medium text-brand-foreground disabled:opacity-60">
+      <button type="submit" disabled={busy} className={buttonClass()}>
         {busy ? "Sending…" : submit}
       </button>
     </form>

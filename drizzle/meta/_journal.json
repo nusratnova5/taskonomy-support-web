@@ -43,6 +43,13 @@
       "when": 1797873280208,
       "tag": "0005_hot_songbird",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797876005735,
+      "tag": "0006_orange_starbolt",
+      "breakpoints": true
     }
   ]
 }

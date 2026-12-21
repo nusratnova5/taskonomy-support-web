@@ -8,6 +8,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -347,4 +348,22 @@ export const incidentUpdates = pgTable(
     check("incident_updates_state_check", sql`${table.state} in ('investigating', 'identified', 'monitoring', 'resolved')`),
     index("incident_updates_incident_idx").on(table.incidentId),
   ],
+).enableRLS();
+
+/** Team labels on tickets. Customers never see them. */
+export const tags = pgTable(
+  "tags",
+  { id: id(), name: text("name").notNull(), createdAt: createdAt() },
+  (table) => [uniqueIndex("tags_name_idx").on(sql`lower(${table.name})`)],
+).enableRLS();
+
+export const ticketTags = pgTable(
+  "ticket_tags",
+  {
+    ticketId: ticketId(),
+    tagId: integer("tag_id")
+      .notNull()
+      .references(() => tags.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.ticketId, table.tagId] }), index("ticket_tags_tag_idx").on(table.tagId)],
 ).enableRLS();

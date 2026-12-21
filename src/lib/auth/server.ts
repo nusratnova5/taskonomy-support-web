@@ -1,0 +1,99 @@
+/** Accounts, passwords and sessions, kept in the support database. */
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
+import { getDb, type Database } from "@/db/client";
+import { normalizeEmail } from "@/db/email";
+import { hit } from "@/db/rate-limit";
+import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/db/schema";
+import { HOUR } from "@/lib/form";
+import { confirmMail, existingMail, resetMail } from "@/lib/mail/account";
+import { sendMail, type Mail } from "@/lib/mail/send";
+
+export const MIN_PASSWORD = 10;
+const DAY_SECONDS = 86_400;
+
+type Options = { secret: string; siteUrl: string; send: (mail: Mail) => Promise<void> };
+
+export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
+  const site = siteUrl.replace(/\/$/, "");
+  // Not awaited: how long sending takes would tell whether the address has an account.
+  const deliver = async (mail: Mail) => {
+    void hit(db, `mail:${mail.to}`, 3, HOUR)
+      .then((allowed) => (allowed ? send(mail) : undefined))
+      .catch((error) => console.error(`Email failed: ${mail.subject}`, error));
+  };
+  const page = (path: string, token: string) => `${site}${path}?token=${encodeURIComponent(token)}`;
+
+  return betterAuth({
+    appName: "Taskonomy Support",
+    secret,
+    baseURL: site,
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: {
+        user: users,
+        session: sessions,
+        account: accounts,
+        verification: verifications,
+        twoFactor: twoFactors,
+        rateLimit: rateLimits,
+      },
+    }),
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: MIN_PASSWORD,
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+      resetPasswordTokenExpiresIn: 3600,
+      sendResetPassword: ({ user, token }) => deliver(resetMail(user.email, page("/reset-password", token))),
+      onExistingUserSignUp: ({ user }) => deliver(existingMail(user.email, site)),
+      // The reset link went to the mailbox, so the address is proven.
+      onPasswordReset: async ({ user }) => {
+        await db.update(users).set({ emailVerified: true }).where(eq(users.id, user.id));
+      },
+    },
+    emailVerification: {
+      sendVerificationEmail: ({ user, token }) => deliver(confirmMail(user.email, page("/verify-email", token))),
+      sendOnSignIn: true,
+      autoSignInAfterVerification: false,
+    },
+    session: { expiresIn: 7 * DAY_SECONDS, updateAge: DAY_SECONDS },
+    rateLimit: { enabled: true, storage: "database" },
+    advanced: {
+      database: { generateId: "uuid" },
+      // Set by our own proxy; see deploy/Caddyfile.
+      ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+    },
+    // Confirming goes through our page, which also asks for the password.
+    disabledPaths: ["/verify-email"],
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const email: unknown = ctx.body?.email;
+        if (typeof email !== "string") return;
+        const address = normalizeEmail(email);
+        if (ctx.path === "/sign-in/email" && !(await hit(db, `signin:${address}`, 10, HOUR / 4))) {
+          throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Please try again later." });
+        }
+        return { context: { body: { ...ctx.body, email: address } } };
+      }),
+    },
+    // nextCookies has to be last.
+    plugins: [twoFactor({ issuer: "Taskonomy Support" }), nextCookies()],
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+let instance: Auth | undefined;
+
+/** Built on first use, so `npm run build` needs no database or settings. */
+export function getAuth(): Auth {
+  const { AUTH_SECRET, NEXT_PUBLIC_SITE_URL } = process.env;
+  if (!AUTH_SECRET || !NEXT_PUBLIC_SITE_URL) throw new Error("Missing or invalid settings: AUTH_SECRET, NEXT_PUBLIC_SITE_URL");
+  instance ??= createAuth(getDb(), { secret: AUTH_SECRET, siteUrl: NEXT_PUBLIC_SITE_URL, send: sendMail });
+  return instance;
+}

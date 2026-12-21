@@ -1,0 +1,125 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessions, users } from "@/db/schema";
+import { confirmEmail } from "@/lib/auth/confirm";
+import { createAuth } from "@/lib/auth/server";
+import type { Mail } from "@/lib/mail/send";
+import { close, db, empty, setup } from "./helpers";
+
+let sent: Mail[] = [];
+const auth = createAuth(db, {
+  secret: "test-secret-that-is-long-enough-0123456789",
+  siteUrl: "http://localhost:3000",
+  send: async (mail) => void sent.push(mail),
+});
+
+beforeAll(setup);
+beforeEach(async () => {
+  await empty();
+  sent = [];
+});
+afterAll(close);
+
+const PASSWORD = "correct-horse";
+const signUp = (email = "ann@x.com", password = PASSWORD) => auth.api.signUpEmail({ body: { name: "Ann", email, password } });
+const signIn = (email = "ann@x.com", password = PASSWORD) => auth.api.signInEmail({ body: { email, password } });
+/** Mail is sent without waiting, so wait for it here. */
+const mail = async (count = 1) => {
+  await vi.waitFor(() => expect(sent.length).toBeGreaterThanOrEqual(count));
+  return sent[count - 1];
+};
+const token = (m: Mail) => decodeURIComponent(/token=([^\s&]+)/.exec(m.text)![1]);
+const confirmed = async () => {
+  await signUp();
+  expect(await confirmEmail(auth, db, token(await mail()), PASSWORD)).toBe("ok");
+  sent = [];
+};
+const resetToken = async (email = "ann@x.com") => {
+  sent = [];
+  await auth.api.requestPasswordReset({ body: { email } });
+  return token(await mail());
+};
+
+describe("sign-up", () => {
+  it("signs up without a session", async () => {
+    expect((await signUp()).token).toBeNull();
+    const message = await mail();
+    expect(message.to).toBe("ann@x.com");
+    expect(message.text).toContain("http://localhost:3000/verify-email?token=");
+    expect(await db.select().from(sessions)).toHaveLength(0);
+  });
+  it("answers the same for a taken address", async () => {
+    const first = await signUp();
+    await mail();
+    const second = await signUp();
+    expect(Object.keys(second.user).sort()).toEqual(Object.keys(first.user).sort());
+    expect(second.token).toBeNull();
+    const message = await mail(2);
+    expect(message.text).toContain("already");
+    expect(message.text).not.toContain("verify-email");
+  });
+  it("rejects a 9 character password", async () => {
+    await expect(signUp("ann@x.com", "123456789")).rejects.toThrow();
+  });
+  it("treats capitals and spaces as the same address", async () => {
+    await signUp(" Ann@X.com ");
+    expect((await db.select().from(users))[0].email).toBe("ann@x.com");
+  });
+});
+
+describe("confirming", () => {
+  it("refuses sign-in before confirmation", async () => {
+    await signUp();
+    await expect(signIn()).rejects.toThrow();
+    expect(await db.select().from(sessions)).toHaveLength(0);
+  });
+  it("needs the password", async () => {
+    await signUp();
+    const link = token(await mail());
+    expect(await confirmEmail(auth, db, link, "someone-elses")).toBe("bad-password");
+    expect((await db.select().from(users))[0].emailVerified).toBe(false);
+    expect(await confirmEmail(auth, db, link, PASSWORD)).toBe("ok");
+    expect((await signIn()).token).toBeTruthy();
+  });
+  it("rejects a made-up link", async () => {
+    expect(await confirmEmail(auth, db, "nonsense", PASSWORD)).toBe("bad-link");
+  });
+});
+
+describe("password reset", () => {
+  it("proves the mailbox and replaces a password set by someone else", async () => {
+    await signUp("ann@x.com", "set-by-a-stranger");
+    await mail();
+    const link = await resetToken();
+    await auth.api.resetPassword({ body: { token: link, newPassword: "owner-password" } });
+    expect((await db.select().from(users))[0].emailVerified).toBe(true);
+    await expect(signIn("ann@x.com", "set-by-a-stranger")).rejects.toThrow();
+    expect((await signIn("ann@x.com", "owner-password")).token).toBeTruthy();
+    await expect(auth.api.resetPassword({ body: { token: link, newPassword: "another-password" } })).rejects.toThrow();
+  });
+  it("signs out other sessions", async () => {
+    await confirmed();
+    await signIn();
+    const link = await resetToken();
+    await auth.api.resetPassword({ body: { token: link, newPassword: "new-password-1" } });
+    expect(await db.select().from(sessions)).toHaveLength(0);
+  });
+  it("sends nothing for an unknown address", async () => {
+    await auth.api.requestPasswordReset({ body: { email: "nobody@x.com" } });
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("limits", () => {
+  it("limits sign-in attempts per address", async () => {
+    for (let i = 0; i < 10; i++) await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "UNAUTHORIZED" });
+    await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "TOO_MANY_REQUESTS" });
+  });
+  it("limits mail per address", async () => {
+    await confirmed();
+    for (let i = 0; i < 6; i++) await auth.api.requestPasswordReset({ body: { email: "ann@x.com" } });
+    await mail();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    // The confirm mail used one of the three in this hour.
+    expect(sent).toHaveLength(2);
+  });
+});

@@ -27,7 +27,7 @@ export async function searchContent(db: Database, query: string): Promise<Hit[]>
   // Markdown marks and link addresses are taken out, so the line reads as plain text.
   const snippet = (column: SQL) => sql`regexp_replace(ts_headline('english',
     translate(regexp_replace(${column}, ${"\\]\\([^)]*\\)"}, '', 'g'), ${"#*`[]<>_|"}, ''),
-    ${stemmed}, 'StartSel="", StopSel="", MaxWords=20, MinWords=10'), ${"\\\\s+"}, ' ', 'g')`;
+    ${stemmed}, 'StartSel="", StopSel="", MaxWords=20, MinWords=10'), ${"\\s+"}, ' ', 'g')`;
   const { rows } = await db.execute<Hit>(sql`
     select kind, title, href, topic, ${snippet(sql`body`)} as snippet from (
       select 'guide' as kind, a.title, '/docs/' || t.slug || '/' || a.slug as href,

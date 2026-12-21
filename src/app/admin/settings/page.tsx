@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
+import { listTags } from "@/db/tags";
 import { listTeam } from "@/db/team";
 import { requireAgent } from "@/lib/auth/session";
-import { addMember, dropMember } from "./actions";
+import { addMember, deleteTicketTag, dropMember, renameTicketTag } from "./actions";
 
 export const metadata: Metadata = { title: "Team settings", robots: { index: false } };
 
@@ -21,7 +22,7 @@ export default function SettingsPage() {
 
 async function Settings() {
   if ((await requireAgent()).role !== "admin") notFound();
-  const team = await listTeam(getDb());
+  const [team, tags] = await Promise.all([listTeam(getDb()), listTags(getDb())]);
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
@@ -52,6 +53,22 @@ async function Settings() {
           </select>
         </label>
       </ActionForm>
+      <h2 className="mt-10 mb-2 text-lg font-semibold">Ticket tags</h2>
+      {tags.length === 0 && <p className="text-muted-foreground">No tags yet. Add one from a ticket.</p>}
+      <ul className="divide-y divide-border">
+        {tags.map((tag) => (
+          <li key={tag.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <ActionForm action={renameTicketTag} submit="Rename" fieldsKey={tag.name} inline>
+              <input type="hidden" name="id" value={tag.id} />
+              <input name="name" defaultValue={tag.name} required maxLength={30} aria-label={`Name of tag ${tag.name}`} className={field} />
+            </ActionForm>
+            <span className="text-sm text-muted-foreground">{tag.uses} {tag.uses === 1 ? "ticket" : "tickets"}</span>
+            <ActionForm action={deleteTicketTag} submit={`Delete ${tag.name}`} inline>
+              <input type="hidden" name="id" value={tag.id} />
+            </ActionForm>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

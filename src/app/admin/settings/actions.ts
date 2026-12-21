@@ -4,9 +4,10 @@ import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { deleteTag, renameTag } from "@/db/tags";
 import { removeMember, saveMember, type TeamResult } from "@/db/team";
 import { requireAgent } from "@/lib/auth/session";
-import type { FormState } from "@/lib/form";
+import { rowId, type FormState } from "@/lib/form";
 
 const email = z.email("Enter a valid email address.").max(200);
 
@@ -34,4 +35,18 @@ export async function dropMember(state: FormState, data: FormData): Promise<Form
   const parsed = z.object({ email }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   return finish(await removeMember(getDb(), actor, parsed.data.email), state);
+}
+
+export async function renameTicketTag(state: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireAdmin();
+  const parsed = z.object({ id: rowId, name: z.string().max(100) }).safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const done = await renameTag(getDb(), actor, parsed.data.id, parsed.data.name);
+  return finish(done ? { ok: true } : { error: "Use 1 to 30 characters that no other tag has." }, state);
+}
+
+export async function deleteTicketTag(state: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireAdmin();
+  await deleteTag(getDb(), actor, rowId.parse(data.get("id")));
+  return finish({ ok: true }, state);
 }

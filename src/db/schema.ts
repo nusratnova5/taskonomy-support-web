@@ -22,7 +22,7 @@ export const users = pgTable("users", {
   name: text("name"),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const agents = pgTable(
   "agents",
@@ -32,7 +32,7 @@ export const agents = pgTable(
     createdAt: createdAt(),
   },
   (table) => [check("agents_role_check", sql`${table.role} in ('agent', 'admin')`)],
-);
+).enableRLS();
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const id = () => integer("id").primaryKey().generatedAlwaysAsIdentity();
@@ -49,7 +49,7 @@ export const topics = pgTable("topics", {
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   position: position(),
-});
+}).enableRLS();
 
 export const articles = pgTable(
   "articles",
@@ -71,7 +71,7 @@ export const articles = pgTable(
     index("articles_topic_id_idx").on(table.topicId),
     index("articles_search_idx").using("gin", table.search),
   ],
-);
+).enableRLS();
 
 export const faqs = pgTable(
   "faqs",
@@ -92,7 +92,7 @@ export const faqs = pgTable(
     index("faqs_topic_id_idx").on(table.topicId),
     index("faqs_search_idx").using("gin", table.search),
   ],
-);
+).enableRLS();
 
 export const articleRatings = pgTable(
   "article_ratings",
@@ -106,14 +106,14 @@ export const articleRatings = pgTable(
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("article_ratings_one_vote_idx").on(table.articleId, table.visitor)],
-);
+).enableRLS();
 
 export const searchLog = pgTable("search_log", {
   id: id(),
   query: text("query").notNull(),
   results: integer("results").notNull(),
   createdAt: createdAt(),
-});
+}).enableRLS();
 
 export const auditLog = pgTable("audit_log", {
   id: id(),
@@ -121,7 +121,7 @@ export const auditLog = pgTable("audit_log", {
   action: text("action").notNull(),
   target: text("target").notNull(),
   createdAt: createdAt(),
-});
+}).enableRLS();
 
 const ticketId = () =>
   integer("ticket_id")
@@ -159,7 +159,7 @@ export const tickets = pgTable(
     index("tickets_assignee_idx").on(table.assignee),
     index("tickets_topic_idx").on(table.topicId),
   ],
-);
+).enableRLS();
 
 export const ticketMessages = pgTable(
   "ticket_messages",
@@ -173,7 +173,7 @@ export const ticketMessages = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index("ticket_messages_ticket_idx").on(table.ticketId)],
-);
+).enableRLS();
 
 export const attachments = pgTable(
   "attachments",
@@ -188,7 +188,7 @@ export const attachments = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index("attachments_message_idx").on(table.messageId)],
-);
+).enableRLS();
 
 export const guestLinks = pgTable(
   "guest_links",
@@ -198,19 +198,19 @@ export const guestLinks = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (table) => [index("guest_links_ticket_idx").on(table.ticketId)],
-);
+).enableRLS();
 
 export const savedReplies = pgTable("saved_replies", {
   id: id(),
   title: text("title").notNull().unique(),
   body: text("body").notNull(),
-});
+}).enableRLS();
 
 export const rateEvents = pgTable(
   "rate_events",
   { id: id(), key: text("key").notNull(), createdAt: createdAt() },
   (table) => [index("rate_events_key_idx").on(table.key, table.createdAt)],
-);
+).enableRLS();
 
 export const changelogEntries = pgTable(
   "changelog_entries",
@@ -226,7 +226,7 @@ export const changelogEntries = pgTable(
     check("changelog_entries_status_check", sql`${table.status} in ('draft', 'published')`),
     index("changelog_entries_date_idx").on(table.releasedOn),
   ],
-);
+).enableRLS();
 
 export const components = pgTable(
   "components",
@@ -238,14 +238,14 @@ export const components = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [check("components_state_check", sql`${table.state} in ('operational', 'degraded', 'down')`)],
-);
+).enableRLS();
 
 export const incidents = pgTable("incidents", {
   id: id(),
   title: text("title").notNull(),
   createdAt: createdAt(),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
-});
+}).enableRLS();
 
 export const incidentUpdates = pgTable(
   "incident_updates",
@@ -262,4 +262,4 @@ export const incidentUpdates = pgTable(
     check("incident_updates_state_check", sql`${table.state} in ('investigating', 'identified', 'monitoring', 'resolved')`),
     index("incident_updates_incident_idx").on(table.incidentId),
   ],
-);
+).enableRLS();

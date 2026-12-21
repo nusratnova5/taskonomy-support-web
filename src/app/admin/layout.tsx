@@ -32,8 +32,13 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
           <Suspense>
             <AdminLinks />
           </Suspense>
+          {/* Phones have no room for the right-hand side, so the ways out go here. */}
+          <span className="md:hidden">
+            <NavLink href="/account">Account</NavLink>
+          </span>
+          <Link href="/" className="rounded-control px-2.5 py-1.5 hover:bg-tint md:hidden">Help centre</Link>
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 md:flex [&_a[href='/admin']]:hidden">
           <Link href="/" className="rounded-control px-2.5 py-1.5 whitespace-nowrap hover:bg-tint">Help centre</Link>
           <ThemeToggle />
           <Suspense>

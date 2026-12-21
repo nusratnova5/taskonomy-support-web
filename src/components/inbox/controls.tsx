@@ -64,7 +64,7 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
         {tags.length === 0 && <li className="text-xs text-muted-foreground">No tags yet.</li>}
       </ul>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { change("addTag", name); setName(""); } }} className="flex gap-1">
-        <input value={name} onChange={(e) => setName(e.target.value)} list={`tags-${ticketId}`} maxLength={30} aria-label="New tag" placeholder="Add a tag…" className={control} />
+        <input value={name} onChange={(e) => setName(e.target.value)} list={`tags-${ticketId}`} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={control} />
         <datalist id={`tags-${ticketId}`}>{all.map((tag) => <option key={tag} value={tag} />)}</datalist>
         <button type="submit" disabled={busy} className={buttonClass("secondary")}>Add</button>
       </form>

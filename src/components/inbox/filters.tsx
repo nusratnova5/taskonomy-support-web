@@ -18,7 +18,7 @@ export function Filters({ action, view, q, selects, chips }: Props) {
         <input type="hidden" name="view" value={view} />
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-          <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" maxLength={200} className={`${control} w-full py-2 pl-8`} />
+          <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" autoComplete="off" maxLength={200} className={`${control} w-full py-2 pl-8`} />
         </div>
         <details>
           <summary className="cursor-pointer rounded-control px-1 text-sm font-medium">Filter and sort</summary>

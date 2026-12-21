@@ -39,6 +39,9 @@ export function BulkList({ rows, agents, tags }: Props) {
   const chosen = picked.filter((id) => rows.some((row) => row.id === id));
 
   function apply(field: string, value: string) {
+    // Solving emails each customer, so a slip across many tickets cannot be taken back.
+    const last = field === "status" && (value === "solved" || value === "closed");
+    if (last && !window.confirm(`Set ${chosen.length} ${chosen.length === 1 ? "ticket" : "tickets"} to ${TEAM_STATUS_LABEL[value as Status]}?`)) return;
     const data = new FormData();
     chosen.forEach((id) => data.append("id", String(id)));
     data.set("field", field);
@@ -69,7 +72,7 @@ export function BulkList({ rows, agents, tags }: Props) {
               {action("status", "Status", STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]]))}
               {action("priority", "Priority", PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]]))}
               <form onSubmit={(e) => { e.preventDefault(); if (tag.trim()) apply("addTag", tag); }} className="flex gap-1">
-                <input value={tag} onChange={(e) => setTag(e.target.value)} list="bulk-tags" maxLength={30} aria-label="Tag to add" placeholder="Add tag" className={`${control} w-24`} />
+                <input value={tag} onChange={(e) => setTag(e.target.value)} list="bulk-tags" autoComplete="off" maxLength={30} aria-label="Tag to add" placeholder="Add tag…" className={`${control} w-24`} />
                 <datalist id="bulk-tags">{tags.map((t) => <option key={t.id} value={t.name} />)}</datalist>
               </form>
               {tags.length > 0 && action("removeTag", "Remove tag", tags.map((t): [string, string] => [String(t.id), t.name]))}

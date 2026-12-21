@@ -1,0 +1,72 @@
+[
+  {
+    "topic": "getting-started",
+    "question": "What is Taskonomy?",
+    "answer": "Taskonomy is workspace software for agencies and small companies, made by Brain Gig LLC. It covers projects and tasks, time tracking, attendance and leave, a sales CRM, client invoices, agency finance, messaging and docs. You pay one price for the team."
+  },
+  {
+    "topic": "getting-started",
+    "question": "Is Taskonomy the Stanford computer vision research project?",
+    "answer": "No. The Stanford University research project has the same name and nothing else in common. This Taskonomy is business software from Brain Gig LLC."
+  },
+  {
+    "topic": "getting-started",
+    "question": "Does it replace ClickUp, Asana or monday.com?",
+    "answer": "For many agencies, yes. Those are strong general project tools. Taskonomy fits better when you also want attendance, leave, invoices and finance in the same login, at a price that does not depend on headcount."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "Is Taskonomy priced per seat?",
+    "answer": "No. Each plan covers a team size: Free up to 5 people, Starter up to 10, Growth up to 50 and Enterprise up to 100. Guests such as clients and freelancers are free on every plan."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "What do I get on Free?",
+    "answer": "A working workspace for up to 5 people with 1 GB of storage: projects, tasks, docs, messages, calendar, time tracking and the notice board. See Pricing for what each paid plan adds."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "Do paid plans include a trial?",
+    "answer": "Yes. Every paid plan starts with a 7-day free trial. Cancel before it ends and you are not charged. The Free plan needs no card."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "How does storage work?",
+    "answer": "Each plan includes file storage: 1 GB on Free, 25 GB on Starter, 100 GB on Growth and 500 GB on Enterprise. An upload that would pass the limit is refused until you free space or upgrade."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "Can I get my data out?",
+    "answer": "Yes. An owner can export the whole workspace as CSV files at any time, and finance exports to Excel and PDF."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "What is your refund policy?",
+    "answer": "A trial costs nothing, so there is nothing to refund if you cancel before it ends. Paid subscriptions can be cancelled at the end of the period. The [Refund Policy](https://taskonomy.app/refund) has the full rules."
+  },
+  {
+    "topic": "crm-and-meetings",
+    "question": "Is Taskonomy CRM software?",
+    "answer": "Yes, from the Growth plan. The CRM has a pipeline with your own stages, companies, contacts, lead forms for your website, and quotes that convert to invoices."
+  },
+  {
+    "topic": "people",
+    "question": "Is Taskonomy HR software?",
+    "answer": "It covers the parts a small company uses: a notice board on every plan, attendance and leave from Starter, and payroll with payslips plus loans and advances on Enterprise. It does not do recruitment, performance reviews or tax filing."
+  },
+  {
+    "topic": "people",
+    "question": "Do you include payroll?",
+    "answer": "Yes, on Enterprise. Set monthly salaries, run payroll for the month with loan installments deducted, and give each person a payslip. It records what you pay. It does not file taxes or move money for you."
+  },
+  {
+    "topic": "time-and-attendance",
+    "question": "Does attendance work with biometric devices?",
+    "answer": "Yes. ZKTeco time clocks that use ADMS connect directly: register the device by serial number and match its PINs to your people. Staff can also check in from the browser, inside a geofence if you set one."
+  },
+  {
+    "topic": "apps-and-notifications",
+    "question": "Do messages reach my phone?",
+    "answer": "Yes. Install Taskonomy from your phone's browser, allow notifications, and messages, mentions and incoming calls arrive as push notifications."
+  }
+]

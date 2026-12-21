@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "admin:add": "tsx scripts/add-admin.ts",
-    "admin:remove": "tsx scripts/remove-admin.ts"
+    "admin:remove": "tsx scripts/remove-admin.ts",
+    "content:import": "tsx scripts/import-content.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -2,7 +2,7 @@ import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
 import { searchLog } from "./schema";
 
-export type Hit = { kind: "guide" | "faq"; title: string; href: string };
+export type Hit = { kind: "guide" | "faq"; title: string; href: string; topic: string; snippet: string };
 
 const MAX_QUERY = 200;
 
@@ -24,19 +24,24 @@ export async function searchContent(db: Database, query: string): Promise<Hit[]>
   // numnode is 0 when only filler words were typed.
   const matches = (column: SQL, text: SQL) => sql`(${column} @@ ${stemmed}
     or (numnode(${stemmed}) > 0 and to_tsvector('simple', ${text}) @@ to_tsquery('simple', ${prefix})))`;
+  // Markdown marks and link addresses are taken out, so the line reads as plain text.
+  const snippet = (column: SQL) => sql`regexp_replace(ts_headline('english',
+    translate(regexp_replace(${column}, ${"\\]\\([^)]*\\)"}, '', 'g'), ${"#*`[]<>_|"}, ''),
+    ${stemmed}, 'StartSel="", StopSel="", MaxWords=20, MinWords=10'), ${"\\\\s+"}, ' ', 'g')`;
   const { rows } = await db.execute<Hit>(sql`
-    select kind, title, href from (
+    select kind, title, href, topic, ${snippet(sql`body`)} as snippet from (
       select 'guide' as kind, a.title, '/docs/' || t.slug || '/' || a.slug as href,
-             ts_rank(a.search, ${stemmed}) as rank
+             t.title as topic, a.body, ts_rank(a.search, ${stemmed}) as rank
       from articles a join topics t on t.id = a.topic_id
       where a.status = 'published' and ${matches(sql`a.search`, sql`a.title || ' ' || a.body`)}
       union all
-      select 'faq', f.question, '/faq#faq-' || f.id, ts_rank(f.search, ${stemmed})
-      from faqs f
+      select 'faq', f.question, '/faq#faq-' || f.id, t.title, f.answer, ts_rank(f.search, ${stemmed})
+      from faqs f join topics t on t.id = f.topic_id
       where f.status = 'published' and ${matches(sql`f.search`, sql`f.question || ' ' || f.answer`)}
+      order by rank desc, title
+      limit 20
     ) hits
     order by rank desc, title
-    limit 20
   `);
   return rows;
 }

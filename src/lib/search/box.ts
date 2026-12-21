@@ -1,0 +1,27 @@
+/** The rules of the live search box, kept apart from the screen so they can be tested. */
+
+/** -1 is the box itself; the results follow it in a circle. */
+export function moveActive(active: number, key: "ArrowDown" | "ArrowUp", count: number): number {
+  const places = count + 1;
+  return ((active + 1 + (key === "ArrowDown" ? 1 : -1) + places) % places) - 1;
+}
+
+type Enter = { query: string; active: number; hits: { href: string }[]; composing: boolean };
+
+export function enterTarget({ query, active, hits, composing }: Enter): string | null {
+  // Enter while an input method is composing only picks the characters.
+  if (composing) return null;
+  return hits[active]?.href ?? `/search?q=${encodeURIComponent(query.trim())}`;
+}
+
+export const isCurrent = (responseQuery: string, boxValue: string) => responseQuery === boxValue.trim();
+
+export function opensSearch(
+  event: { key: string; metaKey: boolean; ctrlKey: boolean },
+  mac: boolean,
+  inTextArea: boolean,
+): boolean {
+  // In a longer text these keys edit what is being written.
+  if (inTextArea || event.key.toLowerCase() !== "k") return false;
+  return mac ? event.metaKey : event.ctrlKey;
+}

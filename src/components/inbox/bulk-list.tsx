@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
 import { bulkChange } from "@/app/admin/actions";
 import { Avatar } from "@/components/ui/avatar";
+import { Zap } from "lucide-react";
 import { Menu } from "@/components/ui/menu";
 import type { FormState } from "@/lib/form";
 import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
@@ -19,12 +20,12 @@ export type ListRow = {
   age: string;
   tags: { id: number; name: string }[];
   current: boolean;
+  preview: string;
 };
 
 type Props = { rows: ListRow[]; agents: string[]; tags: { id: number; name: string }[] };
 
 const control = "rounded-full bg-muted px-2.5 py-1 text-xs font-medium";
-const MARK: Record<Priority, string> = { urgent: "bg-danger", normal: "bg-brand", low: "bg-muted-foreground" };
 
 export function BulkList({ rows, agents, tags }: Props) {
   const [picked, setPicked] = useState<number[]>([]);
@@ -58,6 +59,37 @@ export function BulkList({ rows, agents, tags }: Props) {
   // Never more than a bulk change takes.
   const all = rows.slice(0, 50).map((row) => row.id);
 
+  const urgent = rows.filter((row) => row.priority === "urgent");
+  const item = (row: ListRow) => (
+    <li key={row.id} className={`group flex items-start gap-2.5 rounded-xl px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
+      {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun. */}
+      <label className="relative mt-0.5 flex size-9 shrink-0 cursor-pointer items-center justify-center">
+        <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible"}`} />
+        <input
+          type="checkbox"
+          className={`absolute size-4 ${chosen.length ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"}`}
+          aria-label={`Select ticket ${row.id}`}
+          checked={chosen.includes(row.id)}
+          onChange={(e) => setPicked(e.target.checked ? [...chosen, row.id] : chosen.filter((id) => id !== row.id))}
+        />
+      </label>
+      <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control text-[0.8125rem] leading-snug">
+        <span className="flex items-baseline gap-2">
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{row.customer}</span>
+          <span className="shrink-0 text-[0.6875rem] text-muted-foreground">{row.age}</span>
+        </span>
+        <span className="block truncate font-medium">{row.subject}</span>
+        <span className="block truncate text-muted-foreground">{row.preview}</span>
+        <span className="mt-1 flex items-center gap-1 overflow-hidden text-[0.6875rem] whitespace-nowrap">
+          <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
+          {row.status !== "open" && <span className="rounded-full border border-border px-1.5">{TEAM_STATUS_LABEL[row.status]}</span>}
+          {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-1.5">{t.name}</span>)}
+          <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee?.split("@")[0] ?? "Unassigned"}</span>
+        </span>
+      </Link>
+    </li>
+  );
+
   return (
     <>
       <p role="status" className="px-3 text-xs text-muted-foreground empty:hidden">{state.error ? "" : state.message}</p>
@@ -82,39 +114,15 @@ export function BulkList({ rows, agents, tags }: Props) {
           )}
         </div>
       )}
-      <ul className="p-1">
-        {rows.map((row) => (
-          <li key={row.id} className={`group flex items-center gap-2 rounded-xl px-2 py-1.5 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
-            {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun. */}
-            <label className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center">
-              <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible"}`} />
-              <input
-                type="checkbox"
-                className={`absolute size-4 ${chosen.length ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"}`}
-                aria-label={`Select ticket ${row.id}`}
-                checked={chosen.includes(row.id)}
-                onChange={(e) => setPicked(e.target.checked ? [...chosen, row.id] : chosen.filter((id) => id !== row.id))}
-              />
-            </label>
-            <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control leading-tight">
-              <span className="flex items-baseline gap-2">
-                <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold">{row.customer}</span>
-                <span className="shrink-0 text-[0.6875rem] text-muted-foreground">{row.age}</span>
-              </span>
-              <span className="mt-0.5 flex items-center gap-1.5">
-                <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${MARK[row.priority]}`} />
-                <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
-                <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-muted-foreground">{row.subject}</span>
-              </span>
-              <span className="mt-1 flex items-center gap-1 overflow-hidden text-[0.6875rem] whitespace-nowrap">
-                <span className="text-muted-foreground">#{row.id} · {TEAM_STATUS_LABEL[row.status]} · {row.assignee?.split("@")[0] ?? "Unassigned"}</span>
-                {row.priority === "urgent" && <span className="rounded-full bg-danger/15 px-1.5 font-semibold text-danger">Urgent</span>}
-                {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-1.5">{t.name}</span>)}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {urgent.length > 0 && (
+        <div className="m-2 rounded-2xl bg-warning/10 p-1">
+          <h2 className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold">
+            <Zap aria-hidden className="size-3.5 text-warning" /> Urgent
+          </h2>
+          <ul>{urgent.map(item)}</ul>
+        </div>
+      )}
+      <ul className="px-2 pb-2">{rows.filter((row) => row.priority !== "urgent").map(item)}</ul>
     </>
   );
 }

@@ -106,3 +106,13 @@ it("lists the customer's other tickets and the ticket's own history", async () =
   ]);
   expect((await ticketActivity(db, first)).map((r) => r.action)).toEqual(["ticket: note"]);
 });
+
+it("previews the latest message, a team note included", async () => {
+  const id = await make("a", {}, ann, "first words");
+  const preview = async () => (await listInbox(db, parseInbox({}), ME)).rows[0].preview;
+  expect(await preview()).toBe("first words");
+  await team.addNote(db, { email: ME, name: "Me" }, id, "checked the ledger");
+  expect(await preview()).toBe("checked the ledger");
+  await mine.replyAsCustomer(db, ann, id, "x".repeat(500), []);
+  expect(await preview()).toHaveLength(160);
+});

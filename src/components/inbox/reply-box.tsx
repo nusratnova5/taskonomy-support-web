@@ -44,7 +44,7 @@ export function ReplyBox({ ticketId, saved }: { ticketId: number; saved: Saved[]
             action={sendAgentReply}
             hidden={name === "note" ? { id: String(ticketId), internal: "on" } : { id: String(ticketId) }}
             label={name === "note" ? "Team note" : "Reply to the customer"}
-            placeholder={name === "note" ? "Note for your team…" : "Aa"}
+            placeholder={name === "note" ? "Note for your team…" : "Write a reply…"}
             send={name === "note" ? "Add note" : "Send reply"}
             files={name === "reply"}
             saved={saved}

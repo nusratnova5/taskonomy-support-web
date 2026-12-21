@@ -41,11 +41,11 @@ async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">
           <p className="text-xs text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
         </div>
         <ThreadScroll>
-          <Conversation messages={ticket.messages} viewer="customer" token={token} />
+          <Conversation messages={ticket.messages} token={token} />
         </ThreadScroll>
         {ticket.status !== "closed" && (
           <div className="shrink-0 border-t border-border p-2">
-            <Composer action={replyToRequest} hidden={{ token }} label="Your reply" placeholder="Aa" send="Send reply" />
+            <Composer action={replyToRequest} hidden={{ token }} label="Your reply" placeholder="Write a reply…" send="Send reply" />
           </div>
         )}
       </div>

@@ -54,13 +54,13 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
           )}
         </div>
         <ThreadScroll>
-          <Conversation messages={ticket.messages} viewer="customer" />
+          <Conversation messages={ticket.messages} />
         </ThreadScroll>
         <div className="shrink-0 border-t border-border p-2">
           {ticket.status === "closed" ? (
             <p className="text-center text-sm">This ticket is closed. <Link href="/tickets/new" className="underline">Open a new one</Link> if you need more help.</p>
           ) : (
-            <Composer key={ticket.id} action={submitReply} hidden={{ id: String(ticket.id) }} label="Your reply" placeholder="Aa" send="Send reply" files />
+            <Composer key={ticket.id} action={submitReply} hidden={{ id: String(ticket.id) }} label="Your reply" placeholder="Write a reply…" send="Send reply" files />
           )}
         </div>
       </div>

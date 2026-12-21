@@ -3,7 +3,6 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Conversation, ThreadScroll, when } from "@/components/conversation";
-import { Avatar } from "@/components/ui/avatar";
 import * as team from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
 import { customerTickets, ticketActivity } from "@/db/inbox";
@@ -86,25 +85,30 @@ export async function TicketPane({ id, query, me }: { id: number; query: InboxQu
     </div>
   );
 
-  const header = (
-    <>
-      <Link href={inboxHref(query)} aria-label="Back to tickets" className="flex size-8 shrink-0 items-center justify-center rounded-full text-brand hover:bg-tint lg:hidden">
-        <ArrowLeft aria-hidden className="size-5" />
-      </Link>
-      <Avatar name={ticket.requesterName ?? ticket.requesterEmail} className="size-9 text-xs" />
-      <div className="min-w-0">
-        <h1 className="truncate text-sm font-bold" title={ticket.subject}>#{ticket.id} {ticket.subject}</h1>
-        <p className="truncate text-xs text-muted-foreground">{ticket.requesterName ?? ticket.requesterEmail} · {TEAM_STATUS_LABEL[ticket.status]}</p>
-      </div>
-    </>
+  const back = (
+    <Link href={inboxHref(query)} aria-label="Back to tickets" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-tint lg:hidden">
+      <ArrowLeft aria-hidden className="size-5" />
+    </Link>
   );
+  const actions = {
+    ticketId: id,
+    status: ticket.status,
+    priority: ticket.priority,
+    assignee: ticket.assignee ?? "",
+    me,
+    statuses: STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]]),
+    priorities: PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]]),
+    people: [["", "Nobody"] as [string, string], ...people],
+  };
   const thread = (
     <ThreadScroll>
-      <Conversation messages={ticket.messages} viewer="team" />
+      <h1 className="mb-1 text-lg font-bold tracking-tight break-words">{ticket.subject}</h1>
+      <p className="mb-3 text-xs text-muted-foreground">#{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? ticket.requesterEmail}</p>
+      <Conversation messages={ticket.messages} />
     </ThreadScroll>
   );
   const composer = <ReplyBox key={ticket.id} ticketId={ticket.id} saved={saved} />;
 
   // Keyed, so nothing typed for one ticket carries to another.
-  return <TicketColumns key={id} header={header} thread={thread} composer={composer} details={details} />;
+  return <TicketColumns key={id} back={back} actions={actions} thread={thread} composer={composer} details={details} />;
 }

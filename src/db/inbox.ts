@@ -48,6 +48,8 @@ export async function listInbox(db: Database, query: InboxQuery, me: string) {
       email: tickets.requesterEmail,
       name: tickets.requesterName,
       topic: topics.title,
+      // Team only, so the latest note may show too.
+      preview: sql<string>`coalesce((select left(m.body, 160) from ${ticketMessages} m where m.ticket_id = ${tickets}.id order by m.id desc limit 1), '')`,
       createdAt: tickets.createdAt,
       updatedAt: tickets.updatedAt,
     })

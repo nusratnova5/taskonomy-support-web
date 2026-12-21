@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, Info, X } from "lucide-react";
+import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
 import { bulkChange, changeTicket } from "@/app/admin/actions";
+import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 
 const control = "w-full min-w-0 rounded-full bg-muted px-3 py-1.5 text-sm";
@@ -83,15 +84,68 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
   );
 }
 
-/** The chat in the middle, details in their own column from 1280px and in place of the chat below that. */
-export function TicketColumns({ header, thread, composer, details }: { header: ReactNode; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
+type ToolbarProps = {
+  ticketId: number;
+  status: string;
+  priority: string;
+  assignee: string;
+  me: string;
+  statuses: [string, string][];
+  priorities: [string, string][];
+  people: [string, string][];
+};
+
+const tool = "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground";
+
+/** The icon actions above the conversation. */
+function Toolbar({ ticketId, status, priority, assignee, me, statuses, priorities, people }: ToolbarProps) {
+  const [state, run, busy] = useActionState(changeTicket, {});
+  const save = (field: string, value: string, seen: string) => value !== seen && startTransition(() => run(formOf({ id: String(ticketId), field, value, seen })));
+  const solved = status === "solved" || status === "closed";
+  const items = (list: [string, string][]) => list.map(([value, label]) => ({ value, label }));
+  return (
+    <>
+      <button type="button" disabled={busy} title={solved ? "Reopen" : "Solve"} aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={tool}>
+        {solved ? <RotateCcw aria-hidden className="size-4.5" /> : <Check aria-hidden className="size-4.5" />}
+      </button>
+      <Menu label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
+      <Menu label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
+      <span className="ml-auto" />
+      {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
+      {assignee !== me && (
+        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className="rounded-full px-2 py-1 text-xs font-semibold text-brand hover:bg-tint">
+          Assign to me
+        </button>
+      )}
+      <Menu
+        label={`Assignee: ${assignee || "Nobody"}`}
+        value={assignee}
+        items={items(people)}
+        onPick={(value) => save("assignee", value, assignee)}
+        disabled={busy}
+        panel="right-3 w-64"
+        className="flex h-8 items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
+        trigger={
+          <>
+            {assignee ? <Avatar name={assignee} className="size-5 text-[0.5625rem]" /> : <UserPlus aria-hidden className="size-4" />}
+            <span className="max-w-24 truncate max-sm:sr-only">{assignee ? assignee.split("@")[0] : "Assign"}</span>
+          </>
+        }
+      />
+    </>
+  );
+}
+
+/** Toolbar, then the conversation. Details open beside it on wide screens, in its place on narrow ones. */
+export function TicketColumns({ back, actions, thread, composer, details }: { back: ReactNode; actions: ToolbarProps; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="grid h-[calc(100dvh-2.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] lg:h-auto xl:grid-cols-[minmax(0,1fr)_16rem]">
-      <div className="flex min-w-0 items-center gap-2 border-b border-border px-3 py-2">
-        {header}
-        <button type="button" aria-expanded={open} aria-label="Ticket details" title="Ticket details" onClick={() => setOpen(!open)} className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full text-brand hover:bg-tint xl:hidden">
-          <Info aria-hidden className="size-5" />
+    <div className={`grid h-[calc(100dvh-2.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-dvh lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
+      <div className="relative flex min-w-0 items-center gap-1 border-b border-border bg-surface px-3 py-2">
+        {back}
+        <Toolbar {...actions} />
+        <button type="button" aria-expanded={open} aria-label="Ticket details and tags" title="Details and tags" onClick={() => setOpen(!open)} className={`${tool} ${open ? "bg-tint text-brand" : ""}`}>
+          <PanelRight aria-hidden className="size-4.5" />
         </button>
       </div>
       {/* Hidden, not removed, so a half written answer is not lost. */}
@@ -99,8 +153,7 @@ export function TicketColumns({ header, thread, composer, details }: { header: R
         {thread}
         {composer}
       </div>
-      {/* One copy, so resizing the window cannot lose it. */}
-      <aside aria-label="Ticket details" className={`col-start-1 row-start-2 min-h-0 overflow-y-auto xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:block xl:border-l xl:border-border ${open ? "" : "hidden"}`}>
+      <aside aria-label="Ticket details" className={`col-start-1 row-start-2 min-h-0 overflow-y-auto bg-surface xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-border ${open ? "" : "hidden"}`}>
         {details}
       </aside>
     </div>

@@ -68,17 +68,16 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     tags: row.tags,
     age: age(row.updatedAt, now),
     current: row.id === ticketId,
+    preview: row.preview,
   }));
   // Below the three-column width, an open ticket takes the screen.
   const behind = ticketId ? "max-lg:hidden" : "";
 
   return (
-    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-2.75rem)] lg:grid-cols-[10.5rem_18rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div className="flex flex-col lg:grid lg:h-dvh lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <Shortcuts />
-      <div className={`border-border bg-surface max-lg:border-b lg:overflow-y-auto lg:border-r ${behind}`}>
+      <section aria-label={VIEW_LABEL[query.view]} className={`min-w-0 border-border bg-surface lg:overflow-y-auto lg:border-r ${behind}`}>
         <Views query={query} counts={counts} />
-      </div>
-      <section aria-label={VIEW_LABEL[query.view]} className={`min-w-0 border-border lg:overflow-y-auto lg:border-r ${behind}`}>
         <Filters
           action={ticketId ? `/admin/tickets/${ticketId}` : "/admin"}
           q={query.q}

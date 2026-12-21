@@ -8,7 +8,6 @@ import { getDb } from "@/db/client";
 import { topics } from "@/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { PRIORITIES, PRIORITY_LABEL } from "@/lib/tickets/rules";
-import { myWorkspaces } from "@/lib/workspace";
 import { submitTicket } from "../actions";
 import { Subject } from "./subject";
 
@@ -27,20 +26,9 @@ export default function NewTicketPage() {
 
 async function NewTicket() {
   const user = await requireUser("/tickets/new");
-  const [topicList, workspaces] = await Promise.all([
-    getDb().select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
-    myWorkspaces(user.id),
-  ]);
+  const topicList = await getDb().select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position));
   return (
     <ActionForm key={user.id} action={submitTicket} submit="Send">
-      {workspaces.length > 1 && (
-        <label className="block">
-          Workspace
-          <select name="workspace" className={field}>
-            {workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
-          </select>
-        </label>
-      )}
       <label className="block">
         Topic
         <select name="topicId" className={field} defaultValue="">

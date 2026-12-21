@@ -9,7 +9,7 @@ import { close, db, empty, setup } from "./helpers";
 const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann" };
 const bob = { id: "22222222-2222-4222-8222-222222222222", email: "bob@x.com", name: "Bob" };
 const agent = { email: "agent@x.com", name: "Agent" };
-const input = { topicId: null, subject: "Clock will not sync", body: "Help", priority: "normal" as const, workspace: null, attachments: [] };
+const input = { topicId: null, subject: "Clock will not sync", body: "Help", priority: "normal" as const, attachments: [] };
 
 beforeAll(setup);
 beforeEach(empty);
@@ -69,9 +69,8 @@ it("lets a visitor follow their request only through the link", async () => {
 
 it("filters the team queue", async () => {
   await open();
-  const { id } = await mine.createTicket(db, bob, { ...input, priority: "urgent", workspace: { name: "B", plan: "Growth", role: "owner" } });
+  const { id } = await mine.createTicket(db, bob, { ...input, priority: "urgent" });
   expect((await team.queue(db, {})).map((t) => t.id)[0]).toBe(id);
-  expect(await team.queue(db, { plan: "Growth" })).toHaveLength(1);
   expect(await team.queue(db, { assignee: "none", priority: "normal" })).toHaveLength(1);
   expect(await team.queue(db, { status: "solved" })).toHaveLength(0);
 });

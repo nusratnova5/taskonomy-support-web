@@ -36,15 +36,13 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
     status,
     priority: oneOf<Priority>(PRIORITIES, text("priority")),
     topicId: /^\d{1,9}$/.test(text("topic")) ? Number(text("topic")) : undefined,
-    plan: text("plan") || undefined,
     assignee: text("assignee") || undefined,
   };
   const db = getDb();
   await closeStale(db);
-  const [list, topicList, plans, agentList] = await Promise.all([
+  const [list, topicList, agentList] = await Promise.all([
     team.queue(db, filter),
     db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
-    team.listPlans(db),
     team.listAgents(db),
   ]);
   const select = (name: string, label: string, value: string, options: [string, string][]) => (
@@ -69,11 +67,10 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
         </nav>
       </div>
       <p className="text-sm text-muted-foreground">Signed in as {agent.email} ({agent.role}).</p>
-      <form key={JSON.stringify(query)} className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <form key={JSON.stringify(query)} className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {select("status", "Status", status ?? "all", [["all", "All"], ...STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])])}
         {select("priority", "Priority", text("priority"), [["", "Any"], ...PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])])}
         {select("topic", "Topic", text("topic"), [["", "Any"], ...topicList.map((t): [string, string] => [String(t.id), t.title])])}
-        {select("plan", "Plan", text("plan"), [["", "Any"], ...plans.map((p): [string, string] => [p, p])])}
         {select("assignee", "Agent", text("assignee"), [["", "Anyone"], ["none", "Unassigned"], ...agentList.map((a): [string, string] => [a.email, a.email])])}
         <button type="submit" className={`${buttonClass("secondary")} self-end`}>Filter</button>
       </form>
@@ -87,7 +84,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
             <Link href={`/admin/tickets/${ticket.id}`} className="underline break-words">#{ticket.id} {ticket.subject}</Link>
             {ticket.priority === "urgent" && <span className="ml-2"><Badge tone="danger">Urgent</Badge></span>}
             <p className="text-sm text-muted-foreground break-words">
-              {[TEAM_STATUS_LABEL[ticket.status], ticket.email, ticket.topic, ticket.plan, ticket.assignee ?? "Unassigned", when(ticket.updatedAt)].filter(Boolean).join(" · ")}
+              {[TEAM_STATUS_LABEL[ticket.status], ticket.email, ticket.topic, ticket.assignee ?? "Unassigned", when(ticket.updatedAt)].filter(Boolean).join(" · ")}
             </p>
           </li>
         ))}

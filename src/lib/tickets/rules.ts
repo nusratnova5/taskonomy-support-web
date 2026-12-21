@@ -2,7 +2,6 @@ export const STATUSES = ["open", "waiting", "solved", "closed"] as const;
 export const PRIORITIES = ["low", "normal", "urgent"] as const;
 export type Status = (typeof STATUSES)[number];
 export type Priority = (typeof PRIORITIES)[number];
-export type Workspace = { name: string; plan: string; role: string };
 
 export const STATUS_LABEL: Record<Status, string> = { open: "Open", waiting: "Waiting for you", solved: "Solved", closed: "Closed" };
 /** The same states as the team reads them. */

@@ -12,14 +12,12 @@ import { requireUser } from "@/lib/auth/session";
 import { fileIds, HOUR, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
 import { tellCustomer, tellTeam } from "@/lib/mail/notify";
 import { PRIORITIES } from "@/lib/tickets/rules";
-import { myWorkspaces } from "@/lib/workspace";
 
 const ticket = z.object({
   topicId: rowId.optional().catch(undefined),
   subject: required(150, "subject"),
   body: required(10_000, "description"),
   priority: z.enum(PRIORITIES),
-  workspace: z.string().max(100).optional(),
   attachments: fileIds,
 });
 
@@ -30,15 +28,11 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   const db = getDb();
   if (!(await hit(db, `ticket:${user.id}`, 10, HOUR))) return { error: TOO_MANY };
 
-  // Read again here: the browser only says which one, never what it contains.
-  const workspaces = await myWorkspaces(user.id);
-  const chosen = workspaces.find((w) => w.id === parsed.data.workspace) ?? workspaces[0];
   let created;
   try {
     created = await mine.createTicket(db, user, {
       ...parsed.data,
       topicId: parsed.data.topicId ?? null,
-      workspace: chosen ? { name: chosen.name, plan: chosen.plan, role: chosen.role } : null,
     });
   } catch (error) {
     if (error instanceof FilesGone) return { error: error.message };

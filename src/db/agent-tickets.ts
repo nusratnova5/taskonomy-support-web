@@ -6,7 +6,7 @@ import { addMessage, addReply, loadMessages } from "./conversation";
 import { agents, auditLog, savedReplies, tickets, topics } from "./schema";
 
 type Agent = { email: string; name: string | null };
-export type QueueFilter = { status?: Status; priority?: Priority; topicId?: number; plan?: string; assignee?: string };
+export type QueueFilter = { status?: Status; priority?: Priority; topicId?: number; assignee?: string };
 
 export const QUEUE_SIZE = 200;
 
@@ -18,7 +18,6 @@ export async function queue(db: Database, filter: QueueFilter) {
       subject: tickets.subject,
       status: tickets.status,
       priority: tickets.priority,
-      plan: tickets.workspacePlan,
       assignee: tickets.assignee,
       email: tickets.requesterEmail,
       topic: topics.title,
@@ -31,7 +30,6 @@ export async function queue(db: Database, filter: QueueFilter) {
         filter.status && eq(tickets.status, filter.status),
         filter.priority && eq(tickets.priority, filter.priority),
         filter.topicId ? eq(tickets.topicId, filter.topicId) : undefined,
-        filter.plan ? eq(tickets.workspacePlan, filter.plan) : undefined,
         filter.assignee === "none" ? isNull(tickets.assignee) : filter.assignee ? eq(tickets.assignee, filter.assignee) : undefined,
       ),
     )
@@ -108,9 +106,6 @@ export async function updateTicket(
 }
 
 export const listAgents = (db: Database) => db.select({ email: agents.email }).from(agents).orderBy(asc(agents.email));
-
-export const listPlans = async (db: Database) =>
-  (await db.selectDistinct({ plan: tickets.workspacePlan }).from(tickets)).flatMap((r) => (r.plan ? [r.plan] : []));
 
 export const listSavedReplies = (db: Database) => db.select().from(savedReplies).orderBy(asc(savedReplies.title));
 

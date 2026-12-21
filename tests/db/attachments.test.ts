@@ -48,7 +48,7 @@ async function upload(content: string, name = "a.pdf", origin = "http://localhos
   }));
 }
 const download = (id: string) => GET(new NextRequest(`http://localhost:3000/api/attachments/${id}`), { params: Promise.resolve({ id }) });
-const ticketInput = { topicId: null, subject: "S", body: "B", priority: "normal" as const, workspace: null };
+const ticketInput = { topicId: null, subject: "S", body: "B", priority: "normal" as const };
 
 it("accepts only signed-in people, from this site, with real images or PDFs", async () => {
   expect((await upload("%PDF-1.7", "a.pdf", "https://evil.com")).status).toBe(403);

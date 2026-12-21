@@ -1,7 +1,7 @@
 /** Customer and visitor access. Every query names the owner or the link. */
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
-import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Workspace } from "@/lib/tickets/rules";
+import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { addMessage, addReply, loadMessages, type Ticket } from "./conversation";
 import { normalizeEmail } from "./email";
@@ -23,7 +23,7 @@ export async function closeStale(db: Database, now = new Date()) {
 export async function createTicket(
   db: Database,
   who: Person,
-  input: { topicId: number | null; subject: string; body: string; priority: Priority; workspace: Workspace | null; attachments: string[] },
+  input: { topicId: number | null; subject: string; body: string; priority: Priority; attachments: string[] },
 ) {
   return db.transaction(async (tx) => {
     const [ticket] = await tx
@@ -35,9 +35,6 @@ export async function createTicket(
         topicId: input.topicId,
         subject: input.subject,
         priority: input.priority,
-        workspaceName: input.workspace?.name,
-        workspacePlan: input.workspace?.plan,
-        workspaceRole: input.workspace?.role,
       })
       .returning();
     await addMessage(

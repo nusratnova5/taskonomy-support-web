@@ -35,9 +35,6 @@ async function Ticket({ params }: Pick<PageProps<"/admin/tickets/[id]">, "params
   const facts = [
     ["From", `${ticket.requesterName ?? ""} <${ticket.requesterEmail}>`],
     ["Signed in", ticket.requesterId ? "Yes" : "No, used the contact form"],
-    ["Workspace", ticket.workspaceName ?? "Not known"],
-    ["Plan", ticket.workspacePlan ?? "Not known"],
-    ["Role", ticket.workspaceRole ?? "Not known"],
     ...(ticket.rating ? [["Rating", `${ticket.rating} of 5${ticket.ratingComment ? `: ${ticket.ratingComment}` : ""}`]] : []),
   ];
   return (

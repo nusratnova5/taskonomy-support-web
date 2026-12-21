@@ -22,7 +22,6 @@ vi.mock("@/lib/auth/session", () => ({
   },
 }));
 vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told }));
-vi.mock("@/lib/workspace", () => ({ myWorkspaces: async () => [{ id: "w1", name: "Mine", plan: "Growth", role: "owner" }] }));
 
 const { submitTicket, submitReply } = await import("@/app/tickets/actions");
 const { submitContact } = await import("@/app/contact/actions");
@@ -48,9 +47,9 @@ it("needs a signed-in customer", async () => {
   await expect(submitReply({}, form({ id: "1", body: "x" }))).rejects.toThrow("redirect:/login");
 });
 
-it("saves the ticket with the workspace it read itself", async () => {
+it("saves no workspace details, whatever the form sends", async () => {
   await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
-  expect(await db.select().from(tickets)).toMatchObject([{ workspaceName: "Mine", workspacePlan: "Growth", requesterId: ann.id }]);
+  expect(await db.select().from(tickets)).toMatchObject([{ workspaceName: null, workspacePlan: null, workspaceRole: null, requesterId: ann.id }]);
   expect(told).toHaveBeenCalledTimes(2);
 });
 

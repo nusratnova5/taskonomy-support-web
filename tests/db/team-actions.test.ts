@@ -26,7 +26,7 @@ beforeEach(async () => {
   await empty();
   state.allowed = true;
   told.mockClear();
-  id = (await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", workspace: null, attachments: [] })).id;
+  id = (await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [] })).id;
 });
 afterAll(close);
 

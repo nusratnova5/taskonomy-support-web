@@ -26,3 +26,10 @@ it("keeps guides that need checking as drafts", async () => {
   const drafts = await db.select().from(articles).where(eq(articles.status, "draft"));
   expect(drafts.map((d) => d.slug).sort()).toEqual(["loans", "modules-unavailable", "payslips", "plans-billing"]);
 });
+
+it("never brings back what the team deleted or renamed", async () => {
+  await importContent(db, guides, faqs);
+  await db.delete(articles).where(eq(articles.slug, "projects"));
+  await db.update(articles).set({ slug: "signing-in" }).where(eq(articles.slug, "sign-in"));
+  expect(await importContent(db, guides, faqs)).toEqual({ guides: 0, faqs: 0 });
+});

@@ -30,3 +30,10 @@ describe("searchContent", () => {
     expect(row.query).toHaveLength(200);
   });
 });
+
+it.each(["biometri", "attendan", "terminal doesn't", "can't connect ZKTeco"])("finds the guide for %j", async (query) => {
+  expect((await searchContent(db, query)).map((h) => h.href)).toContain("/docs/time/biometric");
+});
+
+it("matches a half-typed long word", async () =>
+  expect((await searchContent(db, "notifica")).map((h) => h.href)).toContain("/docs/time/biometric"));

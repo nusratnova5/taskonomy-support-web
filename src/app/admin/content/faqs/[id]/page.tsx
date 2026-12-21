@@ -29,8 +29,9 @@ async function Editor({ params, searchParams }: PageProps<"/admin/content/faqs/[
   if (id && !faq) notFound();
   return (
     <EditorPage title={id ? "Edit FAQ" : "New FAQ"} saved={saved} error={error}>
-      <EditorForm key={id ?? "new"} action={submitFaq}>
+      <EditorForm key={faq?.updatedAt.toISOString() ?? "new"} action={submitFaq}>
         <input type="hidden" name="id" value={id ?? ""} />
+        <input type="hidden" name="version" value={faq?.updatedAt.toISOString() ?? ""} />
         <Field label="Question"><input name="question" required maxLength={300} defaultValue={faq?.question} className={field} /></Field>
         <TopicAndState topics={topics} value={faq} />
         <Field label="Answer (Markdown)"><textarea name="answer" required rows={6} maxLength={5000} defaultValue={faq?.answer} className={field} /></Field>

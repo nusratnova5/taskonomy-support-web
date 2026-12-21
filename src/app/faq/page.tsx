@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Markdown } from "@/components/markdown";
 import { faqList } from "@/lib/content/cached";
+import { OpenTarget } from "./open-target";
 
 export const metadata: Metadata = { title: "FAQ", description: "Short answers about Taskonomy." };
 
@@ -8,6 +9,7 @@ export default async function FaqPage() {
   const byTopic = Map.groupBy(await faqList(), (faq) => faq.topic);
   return (
     <section className="mx-auto max-w-2xl">
+      <OpenTarget />
       <h1 className="text-2xl font-bold">Frequently asked questions</h1>
       {[...byTopic].map(([topic, list]) => (
         <div key={topic} className="mt-8">

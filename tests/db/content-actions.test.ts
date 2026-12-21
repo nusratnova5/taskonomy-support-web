@@ -55,3 +55,11 @@ it("reports missing fields", async () => {
   agent.allowed = true;
   expect(await submitGuide(null, form({ title: "" }))).toHaveProperty("error");
 });
+
+it("edits with the version the editor was opened with, and insists on one", async () => {
+  agent.allowed = true;
+  const { topic, live } = await seed();
+  const values = { id: String(live.id), topicId: String(topic.id), title: "New title", body: "y", status: "published" };
+  expect(await submitGuide(null, form(values))).toEqual({ error: "Reload the page and try again." });
+  await expect(submitGuide(null, form({ ...values, version: live.updatedAt.toISOString() }))).rejects.toThrow("redirect:");
+});

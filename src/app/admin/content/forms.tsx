@@ -1,9 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "./actions";
 
-export function EditorForm({ action, children }: { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode }) {
+type EditorProps = { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode };
+
+/** Next keeps pages alive between visits; a new visit by link must start with a fresh form. */
+export function EditorForm(props: EditorProps) {
+  const { bfcacheId } = useRouter();
+  return <Editor key={bfcacheId} {...props} />;
+}
+
+function Editor({ action, children }: EditorProps) {
   const [state, run, busy] = useActionState(action, null);
 
   // Submitted by hand: a form `action` would clear what was typed when saving fails.

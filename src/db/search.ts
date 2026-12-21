@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
 import { searchLog } from "./schema";
 
@@ -8,24 +8,32 @@ const MAX_QUERY = 200;
 
 /** Letters and digits only, so nothing typed can break the query syntax. */
 function toPrefixQuery(query: string): string {
-  const words = query.slice(0, MAX_QUERY).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const cleaned = query
+    .slice(0, MAX_QUERY)
+    .replace(/\p{L}+n['’]t(?!\p{L})/giu, " ") // "doesn't", "can't"
+    .replace(/['’](s|re|ve|ll|d|m)(?!\p{L})/giu, " ");
+  const words = cleaned.match(/[\p{L}\p{N}]+/gu) ?? [];
   return words.map((word) => `${word}:*`).join(" & ");
 }
 
 export async function searchContent(db: Database, query: string): Promise<Hit[]> {
   const prefix = toPrefixQuery(query);
   if (!prefix) return [];
-  const match = sql`to_tsquery('english', ${prefix})`;
+  const stemmed = sql`to_tsquery('english', ${prefix})`;
+  // Stemming loses half-typed words ("notifica"), so the words as typed count too.
+  // numnode is 0 when only filler words were typed.
+  const matches = (column: SQL, text: SQL) => sql`(${column} @@ ${stemmed}
+    or (numnode(${stemmed}) > 0 and to_tsvector('simple', ${text}) @@ to_tsquery('simple', ${prefix})))`;
   const { rows } = await db.execute<Hit>(sql`
     select kind, title, href from (
       select 'guide' as kind, a.title, '/docs/' || t.slug || '/' || a.slug as href,
-             ts_rank(a.search, ${match}) as rank
+             ts_rank(a.search, ${stemmed}) as rank
       from articles a join topics t on t.id = a.topic_id
-      where a.status = 'published' and a.search @@ ${match}
+      where a.status = 'published' and ${matches(sql`a.search`, sql`a.title || ' ' || a.body`)}
       union all
-      select 'faq', f.question, '/faq#faq-' || f.id, ts_rank(f.search, ${match})
+      select 'faq', f.question, '/faq#faq-' || f.id, ts_rank(f.search, ${stemmed})
       from faqs f
-      where f.status = 'published' and f.search @@ ${match}
+      where f.status = 'published' and ${matches(sql`f.search`, sql`f.question || ' ' || f.answer`)}
     ) hits
     order by rank desc, title
     limit 20

@@ -18,8 +18,13 @@ const status = z.enum(["draft", "published"]);
 const slug = z.string().max(100).default("");
 const topicId = z.coerce.number({ error: "Choose a topic." }).int().positive("Choose a topic.");
 
-const guide = z.object({ id: optionalId, topicId, slug, title: text(200, "title"), body: text(50_000, "text"), status, position });
-const faq = z.object({ id: optionalId, topicId, question: text(300, "question"), answer: text(5000, "answer"), status, position });
+const version = z.preprocess((value) => value || undefined, z.iso.datetime().optional());
+/** An edit must say which copy it started from. */
+const versioned = (value: { id?: number; version?: string }) => !value.id || Boolean(value.version);
+const RELOAD = "Reload the page and try again.";
+
+const guide = z.object({ id: optionalId, version, topicId, slug, title: text(200, "title"), body: text(50_000, "text"), status, position }).refine(versioned, RELOAD);
+const faq = z.object({ id: optionalId, version, topicId, question: text(300, "question"), answer: text(5000, "answer"), status, position }).refine(versioned, RELOAD);
 const topic = z.object({ id: optionalId, slug, title: text(100, "title"), position });
 
 /** Every action checks the team member itself; a page check does not protect an action. */

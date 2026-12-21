@@ -5,8 +5,14 @@ import { articles, faqs, topics } from "./schema";
 
 export type FaqSeed = { topic: string; question: string; answer: string };
 
-/** Adds what is missing. Never changes a row that exists. */
+/**
+ * First-time fill only. Once a table has content the team owns it, so nothing
+ * they deleted or renamed comes back.
+ */
 export async function importContent(db: Database, markdown: string, faqSeeds: FaqSeed[]) {
+  const [hasGuides, hasFaqs] = await Promise.all([db.$count(articles), db.$count(faqs)]);
+  if (hasGuides && hasFaqs) return { guides: 0, faqs: 0 };
+
   await db
     .insert(topics)
     .values(TOPICS.map(({ slug, title }, position) => ({ slug, title, position })))
@@ -18,34 +24,31 @@ export async function importContent(db: Database, markdown: string, faqSeeds: Fa
     return topic.id;
   };
 
-  const guideRows = parseGuides(markdown).flatMap(({ topic, guides }) => {
-    const id = topicId(TOPICS.find((t) => t.heading === topic)?.slug);
-    return guides.map((guide, position) => ({
-      ...guide,
-      topicId: id,
-      position,
-      status: NEEDS_REVIEW.has(guide.slug) ? ("draft" as const) : ("published" as const),
-    }));
-  });
-  const addedGuides = await db
-    .insert(articles)
-    .values(guideRows)
-    .onConflictDoNothing()
-    .returning({ id: articles.id });
-
-  const addedFaqs = await db
-    .insert(faqs)
-    .values(
-      faqSeeds.map(({ topic, question, answer }, position) => ({
-        topicId: topicId(topic),
-        question,
-        answer,
+  let addedGuides = 0;
+  if (!hasGuides) {
+    const rows = parseGuides(markdown).flatMap(({ topic, guides }) => {
+      const id = topicId(TOPICS.find((t) => t.heading === topic)?.slug);
+      return guides.map((guide, position) => ({
+        ...guide,
+        topicId: id,
         position,
-        status: "published" as const,
-      })),
-    )
-    .onConflictDoNothing()
-    .returning({ id: faqs.id });
+        status: NEEDS_REVIEW.has(guide.slug) ? ("draft" as const) : ("published" as const),
+      }));
+    });
+    addedGuides = (await db.insert(articles).values(rows).returning({ id: articles.id })).length;
+  }
 
-  return { guides: addedGuides.length, faqs: addedFaqs.length };
+  let addedFaqs = 0;
+  if (!hasFaqs) {
+    const rows = faqSeeds.map(({ topic, question, answer }, position) => ({
+      topicId: topicId(topic),
+      question,
+      answer,
+      position,
+      status: "published" as const,
+    }));
+    addedFaqs = (await db.insert(faqs).values(rows).returning({ id: faqs.id })).length;
+  }
+
+  return { guides: addedGuides, faqs: addedFaqs };
 }

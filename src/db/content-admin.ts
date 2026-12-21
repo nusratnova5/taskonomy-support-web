@@ -1,5 +1,5 @@
 /** Team writes. Callers must have checked that the actor is an agent. */
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { slugify } from "@/lib/content/slug";
 import type { Database } from "./client";
 import { articles, auditLog, faqs, topics } from "./schema";
@@ -8,14 +8,21 @@ export type Result = { id: number } | { error: string };
 type Status = "draft" | "published";
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-export type ArticleInput = { id?: number; topicId: number; slug: string; title: string; body: string; status: Status; position: number };
-export type FaqInput = { id?: number; topicId: number; question: string; answer: string; status: Status; position: number };
+export type ArticleInput = { id?: number; version?: string; topicId: number; slug: string; title: string; body: string; status: Status; position: number };
+export type FaqInput = { id?: number; version?: string; topicId: number; question: string; answer: string; status: Status; position: number };
 export type TopicInput = { id?: number; slug: string; title: string; position: number };
 
 const UNIQUE = "23505";
 const FOREIGN_KEY = "23503";
 const NO_ADDRESS = "Give it an address using letters or numbers.";
 const GONE = "That item no longer exists.";
+const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
+
+const address = (text: string) => slugify(text).slice(0, 100).replace(/-+$/, "");
+
+/** `version` is the updatedAt the editor was opened with. JavaScript keeps milliseconds only. */
+const unchanged = (column: typeof articles.updatedAt | typeof faqs.updatedAt, version?: string) =>
+  version ? sql`date_trunc('milliseconds', ${column}) = ${version}::timestamptz` : undefined;
 
 const code = (error: unknown): string | undefined =>
   (error as { code?: string })?.code ?? (error as { cause?: { code?: string } })?.cause?.code;
@@ -26,12 +33,13 @@ async function change(
   actor: string,
   action: string,
   messages: Record<string, string>,
-  work: (tx: Tx) => Promise<{ id: number; target: string } | undefined>,
+  work: (tx: Tx) => Promise<{ id: number; target: string } | { error: string } | undefined>,
 ): Promise<Result> {
   try {
     return await db.transaction(async (tx) => {
       const row = await work(tx);
       if (!row) return { error: GONE };
+      if ("error" in row) return row;
       await tx.insert(auditLog).values({ actor, action, target: row.target });
       return { id: row.id };
     });
@@ -42,8 +50,8 @@ async function change(
   }
 }
 
-export async function saveArticle(db: Database, actor: string, { id, ...input }: ArticleInput): Promise<Result> {
-  const slug = slugify(input.slug || input.title);
+export async function saveArticle(db: Database, actor: string, { id, version, ...input }: ArticleInput): Promise<Result> {
+  const slug = address(input.slug || input.title);
   if (!slug) return { error: NO_ADDRESS };
   const values = { ...input, slug, updatedAt: new Date() };
   return change(
@@ -53,15 +61,20 @@ export async function saveArticle(db: Database, actor: string, { id, ...input }:
     { [UNIQUE]: "Another guide already has this address.", [FOREIGN_KEY]: "Choose a topic." },
     async (tx) => {
       const returning = { id: articles.id, target: articles.slug };
-      const [row] = id
-        ? await tx.update(articles).set(values).where(eq(articles.id, id)).returning(returning)
-        : await tx.insert(articles).values(values).returning(returning);
-      return row;
+      if (!id) return (await tx.insert(articles).values(values).returning(returning))[0];
+      const [row] = await tx
+        .update(articles)
+        .set(values)
+        .where(and(eq(articles.id, id), unchanged(articles.updatedAt, version)))
+        .returning(returning);
+      if (row) return row;
+      const exists = await tx.$count(articles, eq(articles.id, id));
+      return exists ? { error: STALE } : undefined;
     },
   );
 }
 
-export async function saveFaq(db: Database, actor: string, { id, ...input }: FaqInput): Promise<Result> {
+export async function saveFaq(db: Database, actor: string, { id, version, ...input }: FaqInput): Promise<Result> {
   const values = { ...input, updatedAt: new Date() };
   return change(
     db,
@@ -70,16 +83,21 @@ export async function saveFaq(db: Database, actor: string, { id, ...input }: Faq
     { [UNIQUE]: "This question already exists.", [FOREIGN_KEY]: "Choose a topic." },
     async (tx) => {
       const returning = { id: faqs.id, target: faqs.question };
-      const [row] = id
-        ? await tx.update(faqs).set(values).where(eq(faqs.id, id)).returning(returning)
-        : await tx.insert(faqs).values(values).returning(returning);
-      return row;
+      if (!id) return (await tx.insert(faqs).values(values).returning(returning))[0];
+      const [row] = await tx
+        .update(faqs)
+        .set(values)
+        .where(and(eq(faqs.id, id), unchanged(faqs.updatedAt, version)))
+        .returning(returning);
+      if (row) return row;
+      const exists = await tx.$count(faqs, eq(faqs.id, id));
+      return exists ? { error: STALE } : undefined;
     },
   );
 }
 
 export async function saveTopic(db: Database, actor: string, { id, ...input }: TopicInput): Promise<Result> {
-  const slug = slugify(input.slug || input.title);
+  const slug = address(input.slug || input.title);
   if (!slug) return { error: NO_ADDRESS };
   const values = { ...input, slug };
   return change(

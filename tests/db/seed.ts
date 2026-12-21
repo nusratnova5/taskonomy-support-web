@@ -9,7 +9,7 @@ export async function seed() {
   const [live, draft] = await db
     .insert(articles)
     .values([
-      { topicId: topic.id, slug: "biometric", title: "Biometric attendance devices", body: "Connect a ZKTeco terminal.", status: "published" },
+      { topicId: topic.id, slug: "biometric", title: "Biometric attendance devices", body: "Connect a ZKTeco terminal for attendance notifications.", status: "published" },
       { topicId: topic.id, slug: "secret", title: "Secret biometric plan", body: "Not ready.", status: "draft" },
     ])
     .returning();

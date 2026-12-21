@@ -61,3 +61,8 @@
 ### Task 5: Verify and review
 - [ ] Sign in against a local stand-in for Supabase Auth (test values only) and use the editor in the browser.
 - [ ] One independent review; fix findings.
+
+## Left for later (from the phase 2 review)
+
+- Phase 5: rate limits for votes and searches (a script can inflate "Popular guides"), and pruning of the search log.
+- Missing guides show "Page not found" but answer with status 200, because the page is already streaming.

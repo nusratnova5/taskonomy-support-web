@@ -1,117 +1,61 @@
 @import "tailwindcss";
 
-/* Colours copied from the Taskonomy app (src/styles.css). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-surface: var(--surface);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-card: var(--surface);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-tint: var(--tint);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --radius-control: 8px;
+  --radius-field: 12px;
+  --radius-panel: 16px;
+  --shadow-float: var(--float);
 }
 
+/* Brand green from the Taskonomy app, on lighter, quieter surfaces of our own. */
 :root {
   color-scheme: dark;
-  --radius: 0.625rem;
-
-  /* Charcoal neutrals — near-zero chroma (no purple cast) */
-  --background: oklch(0.145 0.006 150);
-  --foreground: oklch(0.96 0.005 150);
-  --surface: oklch(0.185 0.007 150);
-  --surface-2: oklch(0.235 0.008 150);
-
-  --card: oklch(0.185 0.007 150);
-  --card-foreground: oklch(0.96 0.005 150);
-  --popover: oklch(0.2 0.007 150);
-  --popover-foreground: oklch(0.96 0.005 150);
-
-  --primary: oklch(0.96 0.005 150);
-  --primary-foreground: oklch(0.16 0.008 150);
-
-  --secondary: oklch(0.265 0.008 150);
-  --secondary-foreground: oklch(0.96 0.005 150);
-
-  --muted: oklch(0.25 0.007 150);
-  --muted-foreground: oklch(0.68 0.012 150);
-
-  --accent: oklch(0.255 0.01 155);
-  --accent-foreground: oklch(0.96 0.005 150);
-
-  /* Deep green brand — restrained chroma */
-  --brand: oklch(0.62 0.12 155);
-  --brand-foreground: oklch(0.14 0.02 155);
-
-  --success: oklch(0.7 0.13 155);
-  /* Restrained professional blue — status “in progress” (distinct from green success) */
-  --info: oklch(0.62 0.1 250);
-  --warning: oklch(0.78 0.12 80);
-  --danger: oklch(0.64 0.18 25);
-  --destructive: oklch(0.64 0.18 25);
-  --destructive-foreground: oklch(0.98 0 0);
-
-  --border: oklch(1 0 0 / 0.1);
+  --background: oklch(0.16 0.008 155);
+  --foreground: oklch(0.95 0.006 150);
+  --surface: oklch(0.205 0.01 155);
+  --muted: oklch(0.25 0.01 155);
+  --muted-foreground: oklch(0.72 0.012 150);
+  --brand: oklch(0.72 0.13 155);
+  --brand-foreground: oklch(0.16 0.02 155);
+  --tint: oklch(0.72 0.13 155 / 0.14);
+  --border: oklch(1 0 0 / 0.09);
   --input: oklch(0.55 0.012 150);
-  --ring: oklch(0.62 0.12 155);
-
-  --sidebar: oklch(0.125 0.006 150);
-  --sidebar-foreground: oklch(0.92 0.005 150);
-  --sidebar-primary: oklch(0.62 0.12 155);
-  --sidebar-primary-foreground: oklch(0.14 0.02 155);
-  --sidebar-accent: oklch(0.2 0.008 150);
-  --sidebar-accent-foreground: oklch(0.96 0.005 150);
-  --sidebar-border: oklch(1 0 0 / 0.08);
-  --sidebar-ring: oklch(0.62 0.12 155);
+  --ring: oklch(0.72 0.13 155);
+  --danger: oklch(0.68 0.17 25);
+  --warning: oklch(0.78 0.12 80);
+  --float: 0 12px 32px oklch(0 0 0 / 0.45);
 }
 
 .light {
   color-scheme: light;
-  --background: oklch(0.965 0.005 150);
-  --foreground: oklch(0.2 0.012 150);
+  --background: oklch(0.985 0.003 150);
+  --foreground: oklch(0.21 0.015 155);
   --surface: oklch(1 0 0);
-  --surface-2: oklch(0.955 0.006 150);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.012 150);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.012 150);
-  --primary: oklch(0.2 0.012 150);
-  --primary-foreground: oklch(0.98 0.004 150);
-  --secondary: oklch(0.945 0.006 150);
-  --secondary-foreground: oklch(0.2 0.012 150);
-  --muted: oklch(0.945 0.006 150);
-  --muted-foreground: oklch(0.38 0.015 150);
-  --accent: oklch(0.95 0.01 155);
-  --accent-foreground: oklch(0.2 0.012 150);
-
-  --danger: oklch(0.5 0.18 25);
+  --muted: oklch(0.955 0.006 150);
+  --muted-foreground: oklch(0.45 0.015 155);
   --brand: oklch(0.42 0.11 155);
-  --brand-foreground: oklch(0.99 0.01 155);
-  --ring: oklch(0.42 0.11 155);
-
-  --border: oklch(0.2 0.012 150 / 0.16);
+  --brand-foreground: oklch(1 0 0);
+  --tint: oklch(0.42 0.11 155 / 0.08);
+  --border: oklch(0.21 0.015 155 / 0.1);
   --input: oklch(0.6 0.012 150);
-  --sidebar: oklch(0.97 0.005 150);
-  --sidebar-foreground: oklch(0.2 0.012 150);
-  --sidebar-primary: oklch(0.42 0.11 155);
-  --sidebar-primary-foreground: oklch(0.99 0.01 155);
-  --sidebar-accent: oklch(0.94 0.008 150);
-  --sidebar-accent-foreground: oklch(0.2 0.012 150);
-  --sidebar-border: oklch(0.2 0.012 150 / 0.14);
-  --sidebar-ring: oklch(0.42 0.11 155);
-
-  /* Stronger elevation on white paper surfaces */
-  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.06), 0 2px 6px oklch(0 0 0 / 0.08);
+  --ring: oklch(0.42 0.11 155);
+  --danger: oklch(0.5 0.18 25);
+  --float: 0 12px 32px oklch(0.2 0.02 155 / 0.12);
 }
 
 body {
@@ -124,13 +68,24 @@ body {
   outline-offset: 2px;
 }
 
-.prose-content { line-height: 1.7; overflow-wrap: anywhere; }
+.prose-content { font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
 .prose-content > * + * { margin-top: 1rem; }
-.prose-content h2 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; }
+.prose-content h2 { font-size: 1.0625rem; font-weight: 600; margin-top: 2.25rem; scroll-margin-top: 1.5rem; }
 .prose-content h3 { font-weight: 600; margin-top: 1.5rem; }
 .prose-content ul { list-style: disc; padding-left: 1.5rem; }
 .prose-content ol { list-style: decimal; padding-left: 1.5rem; }
-.prose-content a { text-decoration: underline; }
+.prose-content li + li { margin-top: 0.25rem; }
+.prose-content a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .prose-content code { background: var(--muted); border-radius: 4px; padding: 0.1em 0.3em; }
 .prose-content table { display: block; overflow-x: auto; }
 .prose-content th, .prose-content td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

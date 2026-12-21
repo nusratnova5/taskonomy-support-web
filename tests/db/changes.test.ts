@@ -76,7 +76,7 @@ it("changes many, skipping missing ones, and emails each newly solved customer o
   const [a, b] = [await make(), await make()];
   await change(a, "status", "solved", "open");
   told.mockClear();
-  expect(await bulk([a, b, 999], "status", "solved")).toMatchObject({ message: "Changed 2 tickets." });
+  expect(await bulk([a, b, 999], "status", "solved")).toMatchObject({ message: "Changed 1 ticket." });
   expect(told).toHaveBeenCalledTimes(1);
   expect((await read(b)).status).toBe("solved");
 });
@@ -89,4 +89,15 @@ it("tags and untags many", async () => {
   expect([...(await tagsFor(db, [a, b])).keys()]).toEqual([a]);
   expect(await bulk([a], "addTag", "x".repeat(31))).toHaveProperty("error");
   expect(await bulk([], "status", "solved")).toHaveProperty("error");
+});
+
+it("counts only the tickets that really changed", async () => {
+  const [a, b] = [await make(), await make()];
+  const said = async (field: string, value: string, ids = [a, b]) => (await bulk(ids, field, value)).message;
+  expect(await said("addTag", "x", [a, 999])).toBe("Changed 1 ticket.");
+  expect(await said("addTag", "x")).toBe("Changed 1 ticket.");
+  expect(await said("addTag", "x")).toBe("Changed 0 tickets.");
+  expect(await said("removeTag", "424242")).toBe("Changed 0 tickets.");
+  await change(a, "priority", "urgent", "normal");
+  expect(await said("priority", "urgent")).toBe("Changed 1 ticket.");
 });

@@ -7,38 +7,42 @@ export type Tag = { id: number; name: string };
 export const MAX_TAG = 30;
 
 export function cleanTag(name: string): string | null {
-  const tidy = name.trim().replace(/\s+/g, " ");
+  const tidy = name.replaceAll("\0", "").trim().replace(/\s+/g, " ");
   return tidy && tidy.length <= MAX_TAG ? tidy : null;
 }
 
 const named = (name: string) => sql`lower(${tags.name}) = lower(${name})`;
 
-export async function addTag(db: Database, actor: string, ticketIds: number[], name: string): Promise<Tag | null> {
+/** `added` is how many tickets did not have the tag before. */
+export async function addTag(db: Database, actor: string, ticketIds: number[], name: string): Promise<(Tag & { added: number }) | null> {
   const tidy = cleanTag(name);
   if (!tidy || !ticketIds.length) return null;
   return db.transaction(async (tx) => {
     await tx.insert(tags).values({ name: tidy }).onConflictDoNothing();
     const [tag] = await tx.select({ id: tags.id, name: tags.name }).from(tags).where(named(tidy));
     const found = await tx.select({ id: tickets.id }).from(tickets).where(inArray(tickets.id, ticketIds));
+    let count = 0;
     if (found.length) {
       const added = await tx
         .insert(ticketTags)
         .values(found.map(({ id }) => ({ ticketId: id, tagId: tag.id })))
         .onConflictDoNothing()
         .returning({ ticketId: ticketTags.ticketId });
+      count = added.length;
       if (added.length) {
         await tx.insert(auditLog).values(added.map((row) => ({ actor, action: `ticket: tag ${tag.name}`, target: String(row.ticketId) })));
       }
     }
-    return tag;
+    return { ...tag, added: count };
   });
 }
 
+/** Says how many tickets lost the tag. */
 export async function removeTag(db: Database, actor: string, ticketIds: number[], tagId: number) {
-  if (!ticketIds.length) return;
-  await db.transaction(async (tx) => {
+  if (!ticketIds.length) return 0;
+  return db.transaction(async (tx) => {
     const [tag] = await tx.select({ name: tags.name }).from(tags).where(eq(tags.id, tagId));
-    if (!tag) return;
+    if (!tag) return 0;
     const removed = await tx
       .delete(ticketTags)
       .where(and(eq(ticketTags.tagId, tagId), inArray(ticketTags.ticketId, ticketIds)))
@@ -46,6 +50,7 @@ export async function removeTag(db: Database, actor: string, ticketIds: number[]
     if (removed.length) {
       await tx.insert(auditLog).values(removed.map((row) => ({ actor, action: `ticket: untag ${tag.name}`, target: String(row.ticketId) })));
     }
+    return removed.length;
   });
 }
 

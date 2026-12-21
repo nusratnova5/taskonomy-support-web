@@ -34,24 +34,29 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const now = new Date();
   const emails = agents.map((a) => a.email);
 
-  const selects: Choice[] = [
-    { name: "status", label: "Status", value: query.status ?? "", options: [["", "Any"], ...STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])] },
-    { name: "priority", label: "Priority", value: query.priority ?? "", options: [["", "Any"], ...PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])] },
-    { name: "topic", label: "Topic", value: String(query.topicId ?? ""), options: [["", "Any"], ...topicList.map((t): [string, string] => [String(t.id), t.title])] },
-    { name: "assignee", label: "Assignee", value: query.assignee ?? "", options: [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])] },
-    { name: "tag", label: "Tag", value: String(query.tagId ?? ""), options: [["", "Any"], ...tags.map((t): [string, string] => [String(t.id), t.name])] },
-    { name: "sort", label: "Sort by", value: query.sort, options: SORTS.map((s): [string, string] => [s, SORT_LABEL[s]]) },
+  // Each filter is a list of links: the address with that one setting changed.
+  const choice = (name: string, label: string, key: keyof InboxQuery, options: [string, string][]): Choice => ({
+    name,
+    label,
+    value: String(query[key] ?? ""),
+    active: key === "sort" ? query.sort !== "queue" : query[key] !== undefined,
+    items: options.map(([value, title]) => ({
+      value,
+      label: title,
+      href: inboxHref({ ...query, page: 1, [key]: value === "" ? undefined : key === "topicId" || key === "tagId" ? Number(value) : value }, ticketId),
+    })),
+  });
+  const choices = [
+    choice("status", "Status", "status", [["", "Any status"], ...STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])]),
+    choice("priority", "Priority", "priority", [["", "Any priority"], ...PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])]),
+    choice("topic", "Topic", "topicId", [["", "Any topic"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]),
+    choice("assignee", "Agent", "assignee", [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])]),
+    choice("tag", "Tag", "tagId", [["", "Any tag"], ...tags.map((t): [string, string] => [String(t.id), t.name])]),
+    choice("sort", "Sort", "sort", SORTS.map((s): [string, string] => [s, SORT_LABEL[s]])),
   ];
-  const chip = (key: keyof InboxQuery, label: string | undefined) =>
-    query[key] ? [{ label: label ?? String(query[key]), href: inboxHref({ ...query, [key]: undefined, page: 1 }, ticketId) }] : [];
-  const chips = [
-    ...chip("q", `“${query.q}”`),
-    ...chip("status", query.status && TEAM_STATUS_LABEL[query.status]),
-    ...chip("priority", query.priority && PRIORITY_LABEL[query.priority]),
-    ...chip("topicId", topicList.find((t) => t.id === query.topicId)?.title),
-    ...chip("assignee", query.assignee === "none" ? "Unassigned" : query.assignee),
-    ...chip("tagId", tags.find((t) => t.id === query.tagId)?.name),
-  ];
+  const filtered = Boolean(query.q) || choices.some((c) => c.active);
+  const keep = Object.fromEntries(new URL(inboxHref({ ...query, q: "", page: 1 }), "http://x").searchParams);
+  if (query.view !== "open") keep.view = query.view;
   const rows = list.rows.map((row) => ({
     id: row.id,
     href: inboxHref(query, row.id),
@@ -68,17 +73,23 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const behind = ticketId ? "max-lg:hidden" : "";
 
   return (
-    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:grid-cols-[12rem_20rem_minmax(0,1fr)]">
+    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-2.75rem)] lg:grid-cols-[10.5rem_18rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <Shortcuts />
       <div className={`border-border bg-surface max-lg:border-b lg:overflow-y-auto lg:border-r ${behind}`}>
         <Views query={query} counts={counts} />
       </div>
       <section aria-label={VIEW_LABEL[query.view]} className={`min-w-0 border-border lg:overflow-y-auto lg:border-r ${behind}`}>
-        <Filters action={ticketId ? `/admin/tickets/${ticketId}` : "/admin"} view={query.view} q={query.q} selects={selects} chips={chips} />
+        <Filters
+          action={ticketId ? `/admin/tickets/${ticketId}` : "/admin"}
+          q={query.q}
+          keep={keep}
+          choices={choices}
+          clear={filtered ? inboxHref({ view: query.view }, ticketId) : null}
+        />
         <BulkList rows={rows} agents={emails} tags={tags} />
         {rows.length === 0 && (
           <p className="p-6 text-center text-sm text-muted-foreground">
-            {chips.length ? "Nothing matches. Remove a filter to see more." : "No tickets here."}
+            {filtered ? "Nothing matches. Clear the filters to see more." : "No tickets here."}
           </p>
         )}
         {list.more && (

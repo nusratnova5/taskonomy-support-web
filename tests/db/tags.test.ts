@@ -16,14 +16,16 @@ it("tidies names and refuses empty or long ones", () => {
   expect(cleanTag("   ")).toBeNull();
   expect(cleanTag("a".repeat(30))).toHaveLength(30);
   expect(cleanTag("a".repeat(31))).toBeNull();
+  expect(cleanTag("a\0b")).toBe("ab");
 });
 
 it("treats different capitals and spaces as one tag, linked once", async () => {
   const id = await ticket();
   const first = await addTag(db, "a@x.com", [id], "billing");
-  expect(await addTag(db, "a@x.com", [id], "  Billing ")).toEqual(first);
+  expect(first!.added).toBe(1);
+  expect(await addTag(db, "a@x.com", [id], "  Billing ")).toMatchObject({ id: first!.id, added: 0 });
   expect(await listTags(db)).toEqual([{ id: first!.id, name: "billing", uses: 1 }]);
-  expect((await tagsFor(db, [id])).get(id)).toEqual([first]);
+  expect((await tagsFor(db, [id])).get(id)).toEqual([{ id: first!.id, name: "billing" }]);
 });
 
 it("skips tickets that are gone", async () => {

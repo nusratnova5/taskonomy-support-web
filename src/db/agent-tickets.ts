@@ -49,7 +49,7 @@ export async function updateTicket(
     const keys = Object.keys(seen ?? {}) as (keyof Fields)[];
     if (keys.some((key) => before[key] !== seen![key])) return { stale: true as const };
     const changed = (Object.keys(change) as (keyof Fields)[]).filter((key) => change[key] !== before[key]);
-    if (!changed.length) return { ticket: before, becameSolved: false };
+    if (!changed.length) return { ticket: before, becameSolved: false, changed: false };
     const status = change.status ?? before.status;
     const becameSolved = status === "solved" && before.status !== "solved";
     const [after] = await tx
@@ -65,7 +65,7 @@ export async function updateTicket(
       .where(eq(tickets.id, id))
       .returning();
     await tx.insert(auditLog).values(changed.map((key) => ({ actor, action: `ticket: ${key} ${change[key] ?? "none"}`, target: String(id) })));
-    return { ticket: after, becameSolved };
+    return { ticket: after, becameSolved, changed: true };
   });
 }
 

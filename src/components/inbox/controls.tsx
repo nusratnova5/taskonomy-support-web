@@ -1,11 +1,11 @@
 "use client";
 
-import { X } from "lucide-react";
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { ChevronDown, Info, X } from "lucide-react";
+import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
 import { bulkChange, changeTicket } from "@/app/admin/actions";
-import { buttonClass } from "@/components/ui/button";
+import { Menu } from "@/components/ui/menu";
 
-const control = "mt-0.5 block w-full min-w-0 rounded-control border border-input bg-surface px-2 py-1.5 text-sm text-foreground";
+const control = "w-full min-w-0 rounded-full bg-muted px-3 py-1.5 text-sm";
 
 const formOf = (values: Record<string, string>) => {
   const data = new FormData();
@@ -27,21 +27,30 @@ type FieldProps = {
 export function FieldSelect({ ticketId, field, label, value, options, me }: FieldProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (next: string) => startTransition(() => run(formOf({ id: String(ticketId), field, value: next, seen: value })));
+  const shown = options.find(([option]) => option === value)?.[1] ?? value;
   return (
-    <div>
-      <label className="block text-xs text-muted-foreground">
-        {label}
-        {/* Keyed so a refused change goes back to what is stored. */}
-        <select key={`${value}-${state.error}`} defaultValue={value} disabled={busy} onChange={(e) => save(e.target.value)} className={control}>
-          {options.map(([option, title]) => <option key={option} value={option}>{title}</option>)}
-        </select>
-      </label>
+    <div className="relative">
+      <Menu
+        label={`${label}: ${shown}`}
+        value={value}
+        items={options.map(([option, title]) => ({ value: option, label: title }))}
+        onPick={(next) => next !== value && save(next)}
+        disabled={busy}
+        className="flex items-center gap-2 rounded-control py-1 hover:bg-muted"
+        trigger={
+          <>
+            <span className="w-16 shrink-0 text-xs text-muted-foreground">{label}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{shown}</span>
+            <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+          </>
+        }
+      />
       {me && value !== me && (
-        <button type="button" disabled={busy} onClick={() => save(me)} className="mt-1 rounded-control text-xs font-medium text-brand underline">
+        <button type="button" disabled={busy} onClick={() => save(me)} className="ml-[4.5rem] rounded-control text-xs font-semibold text-brand">
           Assign to me
         </button>
       )}
-      {state.error && <p role="alert" className="mt-1 text-xs text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
     </div>
   );
 }
@@ -49,6 +58,7 @@ export function FieldSelect({ ticketId, field, label, value, options, me }: Fiel
 export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { id: number; name: string }[]; all: string[] }) {
   const [state, run, busy] = useActionState(bulkChange, {});
   const [name, setName] = useState("");
+  const list = useId();
   const change = (field: string, value: string) => startTransition(() => run(formOf({ id: String(ticketId), field, value })));
   return (
     <div className="space-y-2">
@@ -64,30 +74,35 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
         {tags.length === 0 && <li className="text-xs text-muted-foreground">No tags yet.</li>}
       </ul>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { change("addTag", name); setName(""); } }} className="flex gap-1">
-        <input value={name} onChange={(e) => setName(e.target.value)} list={`tags-${ticketId}`} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={control} />
-        <datalist id={`tags-${ticketId}`}>{all.map((tag) => <option key={tag} value={tag} />)}</datalist>
-        <button type="submit" disabled={busy} className={buttonClass("secondary")}>Add</button>
+        <input value={name} onChange={(e) => setName(e.target.value)} list={list} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={control} />
+        <datalist id={list}>{all.map((tag) => <option key={tag} value={tag} />)}</datalist>
+        <button type="submit" disabled={busy} className="shrink-0 rounded-full px-3 text-sm font-semibold text-brand hover:bg-tint">Add</button>
       </form>
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
     </div>
   );
 }
 
-/** Its own column from 1280px; behind a button below that. */
-export function TicketColumns({ thread, details }: { thread: ReactNode; details: ReactNode }) {
+/** The chat in the middle, details in their own column from 1280px and in place of the chat below that. */
+export function TicketColumns({ header, thread, composer, details }: { header: ReactNode; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex min-w-0 flex-col xl:grid xl:min-h-0 xl:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="min-w-0 xl:overflow-y-auto">
-        <div className="flex justify-end px-4 pt-2 xl:hidden">
-          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={buttonClass("secondary")}>
-            {open ? "Hide details" : "Details"}
-          </button>
-        </div>
-        <div className={`xl:hidden ${open ? "border-b border-border" : "hidden"}`}>{open && details}</div>
-        {thread}
+    <div className="grid h-[calc(100dvh-2.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] lg:h-auto xl:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="flex min-w-0 items-center gap-2 border-b border-border px-3 py-2">
+        {header}
+        <button type="button" aria-expanded={open} aria-label="Ticket details" title="Ticket details" onClick={() => setOpen(!open)} className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full text-brand hover:bg-tint xl:hidden">
+          <Info aria-hidden className="size-5" />
+        </button>
       </div>
-      <aside aria-label="Ticket details" className="hidden border-l border-border xl:block xl:overflow-y-auto">{!open && details}</aside>
+      {/* Hidden, not removed, so a half written answer is not lost. */}
+      <div className={`col-start-1 row-start-2 flex min-h-0 flex-col ${open ? "max-xl:hidden" : ""}`}>
+        {thread}
+        {composer}
+      </div>
+      {/* One copy, so resizing the window cannot lose it. */}
+      <aside aria-label="Ticket details" className={`col-start-1 row-start-2 min-h-0 overflow-y-auto xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:block xl:border-l xl:border-border ${open ? "" : "hidden"}`}>
+        {details}
+      </aside>
     </div>
   );
 }

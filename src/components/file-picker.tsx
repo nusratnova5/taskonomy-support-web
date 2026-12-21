@@ -1,5 +1,6 @@
 "use client";
 
+import { Paperclip, X } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 
 type Uploaded = { id: string; name: string };
@@ -7,7 +8,8 @@ const MAX_FILES = 5;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Uploads at once; the form then sends only the ids. */
-export function FilePicker() {
+/** `compact` is a paperclip button, for the chat composer. */
+export function FilePicker({ compact = false }: { compact?: boolean }) {
   const [files, setFiles] = useState<Uploaded[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,11 +38,41 @@ export function FilePicker() {
     }
   }
 
+  const accept = "image/png,image/jpeg,image/gif,image/webp,application/pdf";
+
+  if (compact) {
+    return (
+      <div className="flex shrink-0 flex-col items-start gap-1">
+        {files.length > 0 && (
+          <ul className="flex max-w-40 flex-col gap-1 text-xs">
+            {files.map((file) => (
+              <li key={file.id} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+                <input type="hidden" name="file" value={file.id} />
+                <span className="truncate">{file.name}</span>
+                <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles((list) => list.filter((f) => f.id !== file.id))} className="rounded-full">
+                  <X aria-hidden className="size-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {message && <p role="alert" className="max-w-40 text-xs text-danger">{message}</p>}
+        <p role="status" className="sr-only">{busy ? "Uploading…" : ""}</p>
+        {busy && <span data-uploading hidden />}
+        <label title="Attach images or PDF, up to 5 files of 10 MB" className={`flex size-9 cursor-pointer items-center justify-center rounded-full text-brand hover:bg-tint focus-within:outline-2 focus-within:outline-ring ${busy ? "animate-pulse" : ""}`}>
+          <Paperclip aria-hidden className="size-4.5" />
+          <span className="sr-only">Attach files</span>
+          <input type="file" multiple accept={accept} disabled={busy} onChange={add} className="sr-only" />
+        </label>
+      </div>
+    );
+  }
+
   return (
     <div>
       <label className="block rounded-field border border-dashed border-input p-4 transition-colors duration-[120ms] hover:bg-tint">
         Files (images or PDF, up to 5, 10 MB each)
-        <input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
+        <input type="file" multiple accept={accept} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
       </label>
       <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}

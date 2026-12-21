@@ -99,20 +99,20 @@ export async function bulkChange(state: FormState, data: FormData): Promise<Form
   const db = getDb();
   let count = 0;
   if (field === "addTag") {
-    if (!(await addTag(db, agent.email, ids, value))) return { error: `A tag is 1 to ${MAX_TAG} characters.` };
-    count = ids.length;
+    const tag = await addTag(db, agent.email, ids, value);
+    if (!tag) return { error: `A tag is 1 to ${MAX_TAG} characters.` };
+    count = tag.added;
   } else if (field === "removeTag") {
     const tag = rowId.safeParse(value);
     if (!tag.success) return { error: "Choose a tag." };
-    await removeTag(db, agent.email, ids, tag.data);
-    count = ids.length;
+    count = await removeTag(db, agent.email, ids, tag.data);
   } else {
     const wanted = await fieldValue(db, field, value);
     if ("error" in wanted) return { error: wanted.error };
     for (const id of ids) {
       const result = await team.updateTicket(db, agent.email, id, { [field]: wanted.value });
       if (!result || "stale" in result) continue;
-      count++;
+      if (result.changed) count++;
       if (result.becameSolved) tellCustomer("solved", result.ticket);
     }
   }

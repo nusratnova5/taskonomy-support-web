@@ -18,3 +18,7 @@ it("writes only what differs from the default", () => {
   expect(inboxHref(parseInbox({}))).toBe("/admin");
   expect(inboxHref({ view: "mine", q: "a b", tagId: 3, page: 1 }, 7)).toBe("/admin/tickets/7?view=mine&q=a+b&tag=3");
 });
+
+it("drops null bytes, which the database cannot take", () => {
+  expect(parseInbox({ q: "a\0b", assignee: "x\0" })).toMatchObject({ q: "ab", assignee: "x" });
+});

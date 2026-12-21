@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ActionForm } from "@/components/action-form";
-import { Conversation } from "@/components/conversation";
-import { field } from "@/components/form-styles";
+import { Composer } from "@/components/composer";
+import { Conversation, ThreadScroll } from "@/components/conversation";
 import { getDb } from "@/db/client";
 import { closeStale, getGuestTicket } from "@/db/tickets";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
@@ -36,20 +35,20 @@ async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">
   }
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Your request #{ticket.id}</h1>
-      <p className="mt-1 mb-6 text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
-      <Conversation messages={ticket.messages} token={token} />
-      {ticket.status !== "closed" && (
-        <div className="mt-6">
-          <ActionForm action={replyToRequest} submit="Send reply" done="Sent.">
-            <input type="hidden" name="token" value={token} />
-            <label className="block">
-              Your reply
-              <textarea name="body" required rows={5} maxLength={10000} className={field} />
-            </label>
-          </ActionForm>
+      <div className="flex h-[calc(100dvh-11rem)] min-h-96 flex-col overflow-hidden rounded-panel border border-border bg-surface">
+        <div className="shrink-0 border-b border-border px-4 py-2">
+          <h1 className="text-sm font-bold">Your request #{ticket.id}</h1>
+          <p className="text-xs text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
         </div>
-      )}
+        <ThreadScroll>
+          <Conversation messages={ticket.messages} viewer="customer" token={token} />
+        </ThreadScroll>
+        {ticket.status !== "closed" && (
+          <div className="shrink-0 border-t border-border p-2">
+            <Composer action={replyToRequest} hidden={{ token }} label="Your reply" placeholder="Aa" send="Send reply" />
+          </div>
+        )}
+      </div>
     </section>
   );
 }

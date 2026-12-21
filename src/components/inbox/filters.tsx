@@ -1,52 +1,50 @@
-"use client";
-
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
+import { Menu, type Item } from "@/components/ui/menu";
 
-export type Choice = { name: string; label: string; value: string; options: [string, string][] };
+export type Choice = { name: string; label: string; value: string; items: Item[]; active: boolean };
 
-const control = "min-w-0 rounded-control border border-input bg-surface px-2 py-1.5 text-sm";
+type Props = {
+  action: string;
+  q: string;
+  /** Kept while searching. */
+  keep: Record<string, string>;
+  choices: Choice[];
+  clear: string | null;
+};
 
-type Props = { action: string; view: string; q: string; selects: Choice[]; chips: { label: string; href: string }[] };
-
-export function Filters({ action, view, q, selects, chips }: Props) {
+export function Filters({ action, q, keep, choices, clear }: Props) {
   return (
-    <div className="space-y-2 border-b border-border p-2">
-      {/* Keyed by the address, so the fields always show what the list shows. */}
-      <Form key={JSON.stringify([view, q, selects.map((s) => s.value)])} action={action} className="space-y-2" scroll={false}>
-        <input type="hidden" name="view" value={view} />
-        <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-          <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" autoComplete="off" maxLength={200} className={`${control} w-full py-2 pl-8`} />
-        </div>
-        <details>
-          <summary className="cursor-pointer rounded-control px-1 text-sm font-medium">Filter and sort</summary>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {selects.map((select) => (
-              <label key={select.name} className="block min-w-0 text-xs text-muted-foreground">
-                {select.label}
-                <select name={select.name} defaultValue={select.value} onChange={(e) => e.currentTarget.form?.requestSubmit()} className={`${control} mt-0.5 block w-full text-foreground`}>
-                  {select.options.map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-                </select>
-              </label>
-            ))}
-          </div>
-        </details>
+    <div className="space-y-1.5 border-b border-border p-2">
+      {/* Keyed by the address, so the box always shows what the list shows. */}
+      <Form key={q} action={action} scroll={false} className="relative">
+        {Object.entries(keep).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+        <Search aria-hidden className="pointer-events-none absolute top-2 left-3 size-4 text-muted-foreground" />
+        <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" autoComplete="off" maxLength={200} className="w-full min-w-0 rounded-full bg-muted py-1.5 pr-3 pl-9 text-sm" />
       </Form>
-      {chips.length > 0 && (
-        <ul aria-label="Active filters" className="flex flex-wrap gap-1">
-          {chips.map((chip) => (
-            <li key={chip.label}>
-              <Link href={chip.href} scroll={false} className="flex items-center gap-1 rounded-control bg-tint px-2 py-0.5 text-xs font-medium text-brand">
-                {chip.label}
-                <X aria-hidden className="size-3" />
-                <span className="sr-only">(remove)</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="relative flex flex-wrap gap-1">
+        {choices.map((choice) => (
+          <Menu
+            key={choice.name}
+            label={`${choice.label}: ${choice.items.find((i) => i.value === choice.value)?.label}`}
+            value={choice.value}
+            items={choice.items}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${choice.active ? "bg-tint text-brand" : "bg-muted text-muted-foreground"}`}
+            trigger={
+              <>
+                <span className="max-w-24 truncate">{choice.active ? choice.items.find((i) => i.value === choice.value)?.label : choice.label}</span>
+                <ChevronDown aria-hidden className="size-3" />
+              </>
+            }
+          />
+        ))}
+        {clear && (
+          <Link href={clear} scroll={false} className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground underline">
+            <X aria-hidden className="size-3" /> Clear
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

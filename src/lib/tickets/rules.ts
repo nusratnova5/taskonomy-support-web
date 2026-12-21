@@ -1,0 +1,21 @@
+export const STATUSES = ["open", "waiting", "solved", "closed"] as const;
+export const PRIORITIES = ["low", "normal", "urgent"] as const;
+export type Status = (typeof STATUSES)[number];
+export type Priority = (typeof PRIORITIES)[number];
+export type Workspace = { name: string; plan: string; role: string };
+
+export const STATUS_LABEL: Record<Status, string> = { open: "Open", waiting: "Waiting for you", solved: "Solved", closed: "Closed" };
+/** The same states as the team reads them. */
+export const TEAM_STATUS_LABEL: Record<Status, string> = { ...STATUS_LABEL, waiting: "Waiting for customer" };
+export const PRIORITY_LABEL: Record<Priority, string> = { low: "Low", normal: "Normal", urgent: "Urgent" };
+
+export const MAX_FILES = 5;
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const CLOSE_AFTER_DAYS = 7;
+export const GUEST_LINK_DAYS = 30;
+
+/** Null means no reply is allowed. */
+export function statusAfterReply(status: Status, who: "customer" | "agent"): Status | null {
+  if (status === "closed") return null;
+  return who === "agent" ? "waiting" : "open";
+}

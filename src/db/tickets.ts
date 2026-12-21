@@ -1,0 +1,135 @@
+/** Customer and visitor access. Every query names the owner or the link. */
+import { createHash, randomBytes } from "node:crypto";
+import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Workspace } from "@/lib/tickets/rules";
+import type { Database } from "./client";
+import { addMessage, addReply, loadMessages, type Ticket } from "./conversation";
+import { normalizeEmail } from "./email";
+import { guestLinks, tickets } from "./schema";
+
+type Person = { id: string; email: string; name: string | null };
+const DAY = 86_400_000;
+
+const owned = (userId: string, id: number) => and(eq(tickets.id, id), eq(tickets.requesterId, userId));
+const hash = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export async function closeStale(db: Database, now = new Date()) {
+  await db
+    .update(tickets)
+    .set({ status: "closed", updatedAt: now })
+    .where(and(eq(tickets.status, "solved"), lt(tickets.solvedAt, new Date(now.getTime() - CLOSE_AFTER_DAYS * DAY))));
+}
+
+export async function createTicket(
+  db: Database,
+  who: Person,
+  input: { topicId: number | null; subject: string; body: string; priority: Priority; workspace: Workspace | null; attachments: string[] },
+) {
+  return db.transaction(async (tx) => {
+    const [ticket] = await tx
+      .insert(tickets)
+      .values({
+        requesterId: who.id,
+        requesterEmail: normalizeEmail(who.email),
+        requesterName: who.name,
+        topicId: input.topicId,
+        subject: input.subject,
+        priority: input.priority,
+        workspaceName: input.workspace?.name,
+        workspacePlan: input.workspace?.plan,
+        workspaceRole: input.workspace?.role,
+      })
+      .returning();
+    await addMessage(
+      tx,
+      { ticketId: ticket.id, authorKind: "customer", authorName: who.name ?? who.email, body: input.body },
+      { ids: input.attachments, uploader: who.id },
+    );
+    return ticket;
+  });
+}
+
+export async function listMyTickets(db: Database, userId: string) {
+  return db
+    .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, updatedAt: tickets.updatedAt })
+    .from(tickets)
+    .where(eq(tickets.requesterId, userId))
+    .orderBy(desc(tickets.updatedAt));
+}
+
+export async function getMyTicket(db: Database, userId: string, id: number) {
+  const [ticket] = await db.select().from(tickets).where(owned(userId, id));
+  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
+}
+
+export async function replyAsCustomer(db: Database, who: Person, id: number, body: string, files: string[]) {
+  return db.transaction(async (tx) => {
+    const [ticket] = await tx.select().from(tickets).where(owned(who.id, id)).for("update");
+    if (!ticket) return null;
+    return addReply(tx, ticket, "customer", who.name ?? who.email, body, { ids: files, uploader: who.id });
+  });
+}
+
+export async function closeMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
+  const rows = await db
+    .update(tickets)
+    .set({ status: "closed", updatedAt: new Date() })
+    .where(owned(userId, id))
+    .returning({ id: tickets.id });
+  return rows.length > 0;
+}
+
+export async function rateMyTicket(db: Database, userId: string, id: number, rating: number, comment: string) {
+  const rows = await db
+    .update(tickets)
+    .set({ rating, ratingComment: comment || null })
+    .where(and(owned(userId, id), inArray(tickets.status, ["solved", "closed"])))
+    .returning({ id: tickets.id });
+  return rows.length > 0;
+}
+
+/** A new private link to a visitor's request. Only the hash is stored. */
+export async function issueGuestLink(db: Database, ticketId: number): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  await db.insert(guestLinks).values({ tokenHash: hash(token), ticketId, expiresAt: new Date(Date.now() + GUEST_LINK_DAYS * DAY) });
+  return token;
+}
+
+export async function createGuestTicket(db: Database, input: { name: string; email: string; body: string }) {
+  const ticket = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(tickets)
+      .values({
+        requesterEmail: normalizeEmail(input.email),
+        requesterName: input.name,
+        subject: `Contact form: ${input.body.replace(/\s+/g, " ").slice(0, 80)}`,
+      })
+      .returning();
+    await addMessage(tx, { ticketId: row.id, authorKind: "customer", authorName: input.name, body: input.body }, null);
+    return row;
+  });
+  return { ...ticket, token: await issueGuestLink(db, ticket.id) };
+}
+
+async function findGuest(db: Database, token: string, now: Date): Promise<Ticket | null> {
+  const [row] = await db
+    .select({ ticket: tickets })
+    .from(guestLinks)
+    .innerJoin(tickets, eq(guestLinks.ticketId, tickets.id))
+    .where(and(eq(guestLinks.tokenHash, hash(token)), gt(guestLinks.expiresAt, now), isNull(tickets.requesterId)));
+  return row?.ticket ?? null;
+}
+
+export async function getGuestTicket(db: Database, token: string, now = new Date()) {
+  const ticket = await findGuest(db, token, now);
+  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
+}
+
+export async function replyAsGuest(db: Database, token: string, body: string) {
+  const found = await findGuest(db, token, new Date());
+  if (!found) return null;
+  return db.transaction(async (tx) => {
+    const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, found.id)).for("update");
+    return addReply(tx, ticket, "customer", ticket.requesterName ?? "Visitor", body, null);
+  });
+}

@@ -121,3 +121,92 @@ export const auditLog = pgTable("audit_log", {
   target: text("target").notNull(),
   createdAt: createdAt(),
 });
+
+const ticketId = () =>
+  integer("ticket_id")
+    .notNull()
+    .references(() => tickets.id, { onDelete: "cascade" });
+
+export const tickets = pgTable(
+  "tickets",
+  {
+    id: id(),
+    /** Null for requests from the contact form. */
+    requesterId: uuid("requester_id"),
+    requesterEmail: text("requester_email").notNull(),
+    requesterName: text("requester_name"),
+    topicId: integer("topic_id").references(() => topics.id, { onDelete: "set null" }),
+    subject: text("subject").notNull(),
+    priority: text("priority", { enum: ["low", "normal", "urgent"] }).notNull().default("normal"),
+    status: text("status", { enum: ["open", "waiting", "solved", "closed"] }).notNull().default("open"),
+    assignee: text("assignee").references(() => agents.email, { onDelete: "set null" }),
+    workspaceName: text("workspace_name"),
+    workspacePlan: text("workspace_plan"),
+    workspaceRole: text("workspace_role"),
+    rating: integer("rating"),
+    ratingComment: text("rating_comment"),
+    solvedAt: timestamp("solved_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    check("tickets_priority_check", sql`${table.priority} in ('low', 'normal', 'urgent')`),
+    check("tickets_status_check", sql`${table.status} in ('open', 'waiting', 'solved', 'closed')`),
+    check("tickets_rating_check", sql`${table.rating} between 1 and 5`),
+    index("tickets_requester_idx").on(table.requesterId),
+    index("tickets_status_idx").on(table.status),
+    index("tickets_assignee_idx").on(table.assignee),
+    index("tickets_topic_idx").on(table.topicId),
+  ],
+);
+
+export const ticketMessages = pgTable(
+  "ticket_messages",
+  {
+    id: id(),
+    ticketId: ticketId(),
+    authorKind: text("author_kind", { enum: ["customer", "agent"] }).notNull(),
+    authorName: text("author_name").notNull(),
+    body: text("body").notNull(),
+    internal: boolean("internal").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [index("ticket_messages_ticket_idx").on(table.ticketId)],
+);
+
+export const attachments = pgTable(
+  "attachments",
+  {
+    id: uuid("id").primaryKey(),
+    /** Null until the message it was uploaded for is sent. */
+    messageId: integer("message_id").references(() => ticketMessages.id, { onDelete: "cascade" }),
+    uploader: uuid("uploader").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index("attachments_message_idx").on(table.messageId)],
+);
+
+export const guestLinks = pgTable(
+  "guest_links",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    ticketId: ticketId(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("guest_links_ticket_idx").on(table.ticketId)],
+);
+
+export const savedReplies = pgTable("saved_replies", {
+  id: id(),
+  title: text("title").notNull().unique(),
+  body: text("body").notNull(),
+});
+
+export const rateEvents = pgTable(
+  "rate_events",
+  { id: id(), key: text("key").notNull(), createdAt: createdAt() },
+  (table) => [index("rate_events_key_idx").on(table.key, table.createdAt)],
+);

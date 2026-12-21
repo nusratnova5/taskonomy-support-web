@@ -15,6 +15,13 @@
       "when": 1797841746279,
       "tag": "0001_remarkable_veda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797842692164,
+      "tag": "0002_friendly_nekra",
+      "breakpoints": true
     }
   ]
 }

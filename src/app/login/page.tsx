@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { safeNext } from "@/lib/auth/redirect";
-import { getSessionUser } from "@/lib/auth/session";
+import { readSession } from "@/lib/auth/session";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { LoginForm } from "./login-form";
 
@@ -23,7 +23,9 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 async function Login({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
   const next = safeNext(typeof params.next === "string" ? params.next : null);
-  if (await getSessionUser()) redirect(next);
+  const session = await readSession();
+  if (session.user) redirect(next);
+  if (session.secondStepPending) redirect(`/login/verify?next=${encodeURIComponent(next)}`);
   if (!supabaseConfig()) {
     return <p role="alert" className="mt-6">Sign-in is not set up yet.</p>;
   }

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AccountMenu } from "@/components/account-menu";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
+import { SearchPanel } from "@/components/search/search-panel";
 import { StatusDot } from "@/components/status-dot";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
@@ -51,6 +52,7 @@ export function SiteHeader() {
           <Links />
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <SearchPanel />
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
             <Account />

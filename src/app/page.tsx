@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { SearchForm } from "@/components/search-form";
+import { SearchBox } from "@/components/search/search-box";
 import { popular, status, topics } from "@/lib/content/cached";
 
 // Rendered in full on the server, so it reads without JavaScript.
@@ -15,7 +15,9 @@ export default async function HomePage() {
       {notice}
       <section className="mx-auto max-w-2xl py-6 text-center">
         <h1 className="mb-6 text-3xl font-bold text-balance sm:text-4xl">How can we help?</h1>
-        <SearchForm />
+        <div data-home-search>
+          <SearchBox />
+        </div>
         <p className="mt-4 text-muted-foreground">
           <Link href="/tickets/new" className="underline">Open a ticket</Link>
           {" · "}

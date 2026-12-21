@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
-import { SearchForm } from "@/components/search-form";
+import { ResultRow } from "@/components/search/result-row";
+import { SearchBox } from "@/components/search/search-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import { logSearch, searchContent } from "@/db/search";
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Search", robots: { index: false } };
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold">Search</h1>
+      <PageHeader title="Search" />
       <Suspense fallback={<p>Searching…</p>}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -29,7 +31,7 @@ async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParam
   if (query && !(await hit(getDb(), `search:${await visitorAddress()}`, 60, 60_000))) {
     return (
       <>
-        <SearchForm query={query} />
+        <SearchBox key={query} query={query} />
         <p role="status" className="mt-4">Too many searches in a short time. Wait a minute and try again.</p>
       </>
     );
@@ -40,15 +42,16 @@ async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParam
   }
   return (
     <>
-      <SearchForm query={query} />
+      <SearchBox key={query} query={query} />
       <p role="status" className="mt-4 text-muted-foreground">
         {query && (hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"}` : "Nothing found. Try fewer or different words.")}
       </p>
       <ul className="mt-2 divide-y divide-border">
         {hits.map((hit) => (
-          <li key={hit.href} className="py-3">
-            <Link href={hit.href} className="underline">{hit.title}</Link>
-            <span className="ml-2 text-sm text-muted-foreground">{hit.kind === "faq" ? "FAQ" : "Guide"}</span>
+          <li key={hit.href}>
+            <Link href={hit.href} className="-mx-3 block rounded-field px-3 py-4 transition-colors duration-[120ms] hover:bg-tint">
+              <ResultRow hit={hit} snippet />
+            </Link>
           </li>
         ))}
       </ul>

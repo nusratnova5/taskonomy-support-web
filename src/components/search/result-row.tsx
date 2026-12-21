@@ -1,0 +1,15 @@
+import type { Hit } from "@/db/search";
+import { Badge } from "@/components/ui/badge";
+
+export function ResultRow({ hit, snippet = false }: { hit: Hit; snippet?: boolean }) {
+  return (
+    <span className="block min-w-0 break-words">
+      <span className="block font-medium">{hit.title}</span>
+      {snippet && <span className="mt-0.5 block text-sm text-muted-foreground">{hit.snippet}</span>}
+      <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <Badge tone={hit.kind === "faq" ? "neutral" : "brand"}>{hit.kind === "faq" ? "FAQ" : "Guide"}</Badge>
+        {hit.topic}
+      </span>
+    </span>
+  );
+}

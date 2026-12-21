@@ -1,0 +1,74 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { opensSearch } from "@/lib/search/box";
+import { SearchBox } from "./search-box";
+
+const trigger = "flex items-center gap-2 rounded-field border border-border p-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint";
+
+function Panel() {
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const path = usePathname();
+  const home = path === "/";
+
+  function show() {
+    // The home page already has the box in view.
+    const onPage = document.querySelector<HTMLInputElement>("[data-home-search] input");
+    // Pages already left are kept hidden in the document, so it must be a visible one.
+    if (onPage?.checkVisibility()) return onPage.focus();
+    setOpen(true);
+    dialog.current?.showModal();
+  }
+
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+      if (!opensSearch(event, mac, target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      event.preventDefault();
+      show();
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
+
+  // Closed when the page changes underneath it.
+  useEffect(() => () => dialog.current?.close(), [path]);
+
+  return (
+    <>
+      {!home && (
+        // A plain link until the script has loaded.
+        <a href="/search" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={(event) => { event.preventDefault(); show(); }}>
+          <Search aria-hidden className="size-4" />
+          <kbd aria-hidden className="hidden font-sans text-xs xl:inline">⌘K</kbd>
+        </a>
+      )}
+      <dialog
+        ref={dialog}
+        aria-label="Search"
+        onClose={() => setOpen(false)}
+        onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+        className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100%-1.5rem))] overflow-visible bg-transparent text-base text-foreground backdrop:bg-black/50"
+      >
+        {open && (
+          // Room below for the results, which float under the box.
+          <div className="min-h-[60vh]" onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}>
+            <SearchBox autoFocus onDone={() => dialog.current?.close()} />
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}
+
+export function SearchPanel() {
+  return (
+    <Suspense>
+      <Panel />
+    </Suspense>
+  );
+}

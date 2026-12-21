@@ -18,7 +18,7 @@ async function AdminLinks() {
 export default function TeamLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 text-sm">
+      <header className="flex h-11 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 text-sm">
         <Link href="/admin" className="flex shrink-0 items-center gap-2 rounded-control font-bold">
           <Inbox aria-hidden className="size-4 text-brand" />
           Team inbox

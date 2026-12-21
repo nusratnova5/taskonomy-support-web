@@ -25,11 +25,21 @@ Fill in `.env.local`:
 
 In Supabase, add `http://localhost:3000/auth/callback**` to the allowed redirect addresses. The `**` is needed because the address carries `?next=`.
 
+Email and file storage settings are explained in `.env.example`. Set `SMTP_URL` and
+`MAIL_FROM` before launch: without them nobody is told about replies, and the contact
+form cannot send its private link.
+
+The contact form limits requests per visitor using `x-forwarded-for`, so the site must
+run behind a proxy that sets that header.
+
 ```bash
 npm run db:migrate
+npm run content:import
 npm run admin:add -- you@example.com
 npm run dev
 ```
+
+To add an agent without admin rights: `npm run admin:add -- person@example.com agent`.
 
 To take someone off the team: `npm run admin:remove -- you@example.com`.
 

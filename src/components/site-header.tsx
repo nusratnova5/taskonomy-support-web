@@ -9,8 +9,8 @@ export function SiteHeader() {
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2" aria-label="Taskonomy Support home">
-          <Image src="/brand/logo-black-sm.webp" alt="" width={130} height={28} className="hidden h-7 w-auto [.light_&]:block" />
-          <Image src="/brand/logo-light-sm.webp" alt="" width={130} height={28} className="h-7 w-auto [.light_&]:hidden" />
+          <Image loading="eager" src="/brand/logo-black-sm.webp" alt="" width={130} height={28} className="hidden h-7 w-auto [.light_&]:block" />
+          <Image loading="eager" src="/brand/logo-light-sm.webp" alt="" width={130} height={28} className="h-7 w-auto [.light_&]:hidden" />
           <span className="text-sm text-muted-foreground">Support</span>
         </Link>
         <nav className="flex items-center gap-4 text-sm" aria-label="Main">

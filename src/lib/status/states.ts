@@ -13,3 +13,15 @@ export const INCIDENT_LABEL: Record<IncidentState, string> = {
 
 export const worst = (states: ComponentState[]): ComponentState =>
   states.includes("down") ? "down" : states.includes("degraded") ? "degraded" : "operational";
+
+const HEADLINE: Record<ComponentState, string> = {
+  operational: "All parts are working",
+  degraded: "Some parts are slower or partly affected",
+  down: "Part of Taskonomy is down",
+};
+
+export const headline = (overall: ComponentState, openIncidents: number) =>
+  overall === "operational" && openIncidents > 0 ? "There is an open incident" : HEADLINE[overall];
+
+/** Today as "2026-12-21" where the team is. */
+export const today = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });

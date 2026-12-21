@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { when } from "@/components/conversation";
 import { StatusBadge } from "@/components/status-badge";
 import { status } from "@/lib/content/cached";
-import { INCIDENT_LABEL } from "@/lib/status/states";
+import { headline, INCIDENT_LABEL } from "@/lib/status/states";
 
 export const metadata: Metadata = { title: "Status", description: "Whether Taskonomy is working." };
 
-const HEADLINE = {
-  operational: "All parts are working",
-  degraded: "Some parts are slower or partly affected",
-  down: "Part of Taskonomy is down",
-};
+export default function StatusPage() {
+  return (
+    <section className="mx-auto max-w-2xl">
+      <h1 className="text-2xl font-bold">Status</h1>
+      <Suspense fallback={<p className="mt-2">Loading…</p>}>
+        <Current />
+      </Suspense>
+    </section>
+  );
+}
 
-export default async function StatusPage() {
+async function Current() {
   const { components, overall, active, past } = await status();
   const list = (title: string, incidents: typeof active) => (
     <div className="mt-10">
@@ -35,13 +41,14 @@ export default async function StatusPage() {
     </div>
   );
   return (
-    <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Status</h1>
-      {components.length === 0 ? (
+    <>
+      {components.length === 0 && active.length === 0 ? (
         <p className="mt-4 text-muted-foreground">No status information yet.</p>
       ) : (
+        <p className="mt-2 text-lg">{headline(overall, active.length)}</p>
+      )}
+      {components.length > 0 && (
         <>
-          <p className="mt-2 text-lg">{HEADLINE[overall]}</p>
           <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
             {components.map((component) => (
               <li key={component.id} className="flex justify-between gap-3 p-4">
@@ -55,6 +62,6 @@ export default async function StatusPage() {
       )}
       {active.length > 0 && list("Current incidents", active)}
       {past.length > 0 && list("Past 90 days", past)}
-    </section>
+    </>
   );
 }

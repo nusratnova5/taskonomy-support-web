@@ -38,7 +38,7 @@ it("refuses anyone who is not on the team", async () => {
   const calls = [
     actions.submitEntry({}, form({})),
     actions.removeEntry(form({ id: "1" })),
-    actions.changeComponent(form({ id: "1", state: "down" })),
+    actions.changeComponent({}, form({ id: "1", state: "down" })),
     actions.addComponent({}, form({ name: "x" })),
     actions.removeComponent(form({ id: "1" })),
     actions.openIncident({}, form({})),

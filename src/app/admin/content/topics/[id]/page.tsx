@@ -25,8 +25,8 @@ async function Editor({ params, searchParams }: PageProps<"/admin/content/topics
   const [topic] = id ? await getDb().select().from(topics).where(eq(topics.id, id)) : [];
   if (id && !topic) notFound();
   return (
-    <EditorPage title={id ? "Edit topic" : "New topic"} saved={saved} error={error}>
-      <EditorForm key={id ?? "new"} action={submitTopic}>
+    <EditorPage title={id ? "Edit topic" : "New topic"} error={error}>
+      <EditorForm key={id ?? "new"} saved={saved} action={submitTopic}>
         <input type="hidden" name="id" value={id ?? ""} />
         <Field label="Title"><input name="title" required maxLength={100} defaultValue={topic?.title} className={field} /></Field>
         <Field label="Address (left empty, it is made from the title)"><input name="slug" maxLength={100} defaultValue={topic?.slug} className={field} /></Field>

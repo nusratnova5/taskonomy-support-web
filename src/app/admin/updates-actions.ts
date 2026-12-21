@@ -54,11 +54,16 @@ export async function removeEntry(data: FormData) {
   redirect("/admin/changelog");
 }
 
-export async function changeComponent(data: FormData) {
+export async function changeComponent(state: FormState, data: FormData): Promise<FormState> {
   const who = await actor();
-  const input = z.object({ id: rowId, state: z.enum(COMPONENT_STATES) }).parse(Object.fromEntries(data));
-  await team.setComponentState(getDb(), who, input.id, input.state);
+  const parsed = z
+    .object({ id: rowId, state: z.enum(COMPONENT_STATES), seen: z.enum(COMPONENT_STATES) })
+    .safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const result = await team.setComponentState(getDb(), who, parsed.data.id, parsed.data.state, parsed.data.seen);
+  // Also after a refusal, so the page shows what the colleague set.
   updateTag(STATUS_TAG);
+  return finish(result, state);
 }
 
 export async function addComponent(state: FormState, data: FormData): Promise<FormState> {
@@ -83,9 +88,12 @@ export async function openIncident(state: FormState, data: FormData): Promise<Fo
 
 export async function postUpdate(state: FormState, data: FormData): Promise<FormState> {
   const who = await actor();
-  const parsed = z.object({ id: rowId, ...update }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ id: rowId, seen: rowId, ...update }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  return finish(await team.addIncidentUpdate(getDb(), who, parsed.data.id, parsed.data.state, parsed.data.body), state);
+  const { id, state: stage, body, seen } = parsed.data;
+  const result = await team.addIncidentUpdate(getDb(), who, id, stage, body, seen);
+  updateTag(STATUS_TAG);
+  return finish(result, state);
 }
 
 export async function removeIncident(data: FormData) {

@@ -30,14 +30,21 @@ export const deleteEntry = (db: Database, actor: string, id: number) =>
 
 export const addComponent = (db: Database, actor: string, name: string) =>
   change(db, actor, "add status part", { "23505": "There is already a part with this name." }, async (tx) => {
-    const position = await tx.$count(components);
+    const [{ position }] = await tx.select({ position: sql<number>`coalesce(max(${components.position}), -1) + 1` }).from(components);
     return (await tx.insert(components).values({ name, position }).returning({ id: components.id, target: components.name }))[0];
   });
 
-export const setComponentState = (db: Database, actor: string, id: number, state: ComponentState) =>
-  change(db, actor, `set status ${state}`, {}, async (tx) =>
-    (await tx.update(components).set({ state, updatedAt: new Date() }).where(eq(components.id, id)).returning({ id: components.id, target: components.name }))[0],
-  );
+const MOVED = "Someone else changed this while you were looking. Check it and try again.";
+
+/** `seen` is the state the agent's page showed. */
+export const setComponentState = (db: Database, actor: string, id: number, state: ComponentState, seen?: ComponentState) =>
+  change(db, actor, `set status ${state}`, {}, async (tx) => {
+    const [part] = await tx.select().from(components).where(eq(components.id, id)).for("update");
+    if (!part) return undefined;
+    if (seen && part.state !== seen) return { error: MOVED };
+    await tx.update(components).set({ state, updatedAt: new Date() }).where(eq(components.id, id));
+    return { id, target: part.name };
+  });
 
 export const deleteComponent = (db: Database, actor: string, id: number) =>
   change(db, actor, "delete status part", {}, async (tx) =>
@@ -54,15 +61,22 @@ export const openIncident = (db: Database, actor: string, input: { title: string
     return row;
   });
 
-export const addIncidentUpdate = (db: Database, actor: string, id: number, state: IncidentState, body: string) =>
+/** `seen` is the newest update the agent's page showed. */
+export const addIncidentUpdate = (db: Database, actor: string, id: number, state: IncidentState, body: string, seen?: number) =>
   change(db, actor, `incident ${state}`, {}, async (tx) => {
-    const [row] = await tx
-      .update(incidents)
-      .set({ resolvedAt: state === "resolved" ? new Date() : null })
-      .where(eq(incidents.id, id))
-      .returning({ id: incidents.id, target: incidents.title });
-    if (row) await tx.insert(incidentUpdates).values({ incidentId: id, state, body });
-    return row;
+    // The lock makes two posts wait for each other, so the check below holds.
+    const [incident] = await tx.select().from(incidents).where(eq(incidents.id, id)).for("update");
+    if (!incident) return undefined;
+    const [latest] = await tx
+      .select({ id: incidentUpdates.id })
+      .from(incidentUpdates)
+      .where(eq(incidentUpdates.incidentId, id))
+      .orderBy(desc(incidentUpdates.id))
+      .limit(1);
+    if (seen && latest?.id !== seen) return { error: MOVED };
+    await tx.update(incidents).set({ resolvedAt: state === "resolved" ? new Date() : null }).where(eq(incidents.id, id));
+    await tx.insert(incidentUpdates).values({ incidentId: id, state, body });
+    return { id, target: incident.title };
   });
 
 export const deleteIncident = (db: Database, actor: string, id: number) =>

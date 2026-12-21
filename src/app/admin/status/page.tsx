@@ -43,21 +43,19 @@ async function Manage() {
         {components.map((component) => (
           <li key={component.id} className="flex flex-wrap items-center gap-3 py-3">
             <span className="mr-auto">{component.name}</span>
-            <form action={changeComponent} key={component.state} className="flex gap-2">
+            <ActionForm action={changeComponent} submit="Set" done="Set." inline fieldsKey={component.state}>
               <input type="hidden" name="id" value={component.id} />
+              <input type="hidden" name="seen" value={component.state} />
               <select name="state" defaultValue={component.state} aria-label={`State of ${component.name}`} className="rounded-md border border-input bg-card px-2 py-1">
                 {COMPONENT_STATES.map((s) => <option key={s} value={s}>{COMPONENT_LABEL[s]}</option>)}
               </select>
-              <button type="submit" className="rounded-md border border-border px-3 py-1">
-                Set <span className="sr-only">{component.name}</span>
-              </button>
-            </form>
-            <form action={removeComponent}>
-              <input type="hidden" name="id" value={component.id} />
-              <button type="submit" className="text-sm text-danger underline">
-                Remove <span className="sr-only">{component.name}</span>
-              </button>
-            </form>
+            </ActionForm>
+            <DeleteForm
+              action={removeComponent}
+              id={component.id}
+              className="text-sm"
+              label={<>Remove <span className="sr-only">{component.name}</span></>}
+            />
           </li>
         ))}
       </ul>
@@ -88,8 +86,9 @@ async function Manage() {
           <p className="mb-3 text-sm text-muted-foreground">
             {INCIDENT_LABEL[incident.updates[0]?.state ?? "investigating"]}: {incident.updates[0]?.body}
           </p>
-          <ActionForm action={postUpdate} submit="Post update" done="Posted." fieldsKey={incident.updates[0]?.state}>
+          <ActionForm action={postUpdate} submit="Post update" done="Posted." fieldsKey={String(incident.updates[0]?.id)}>
             <input type="hidden" name="id" value={incident.id} />
+            <input type="hidden" name="seen" value={incident.updates[0]?.id} />
             <StateSelect value={incident.updates[0]?.state} />
             <label className="block">
               Update

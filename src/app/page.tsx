@@ -1,17 +1,15 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
 import { popular, status, topics } from "@/lib/content/cached";
 
 export default async function HomePage() {
-  const [topicList, popularList, { overall, active }] = await Promise.all([topics(), popular(), status()]);
+  const [topicList, popularList] = await Promise.all([topics(), popular()]);
   return (
     <>
-      {(overall !== "operational" || active.length > 0) && (
-        <p className="mb-4 rounded-lg border border-warning p-3 text-center">
-          {active[0]?.title ?? "Some parts of Taskonomy are affected."}{" "}
-          <Link href="/status" className="underline">See status</Link>
-        </p>
-      )}
+      <Suspense fallback={null}>
+        <StatusNotice />
+      </Suspense>
       <section className="mx-auto max-w-2xl py-6 text-center">
         <h1 className="mb-6 text-3xl font-bold text-balance sm:text-4xl">How can we help?</h1>
         <SearchForm />
@@ -51,5 +49,17 @@ export default async function HomePage() {
         </ul>
       </section>
     </>
+  );
+}
+
+/** On its own, because status is cached briefly and must not hold up the page. */
+async function StatusNotice() {
+  const { overall, active } = await status();
+  if (overall === "operational" && active.length === 0) return null;
+  return (
+    <p className="mb-4 rounded-lg border border-warning p-3 text-center">
+      {active[0]?.title ?? "Some parts of Taskonomy are affected."}{" "}
+      <Link href="/status" className="underline">See status</Link>
+    </p>
   );
 }

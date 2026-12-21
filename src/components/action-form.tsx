@@ -11,6 +11,10 @@ type Props = {
   done?: string;
   /** Changing it redraws the fields, to show newly saved values. */
   fieldsKey?: string;
+  /** Lays the fields and button out in one line. */
+  inline?: boolean;
+  /** The page was just reached by saving. */
+  saved?: boolean;
   children: ReactNode;
 };
 
@@ -20,7 +24,7 @@ export function ActionForm(props: Props) {
   return <Form key={bfcacheId} {...props} />;
 }
 
-function Form({ action, submit, done, fieldsKey, children }: Props) {
+function Form({ action, submit, done, fieldsKey, inline, saved, children }: Props) {
   const [state, run, busy] = useActionState(action, {});
   const [waiting, setWaiting] = useState(false);
 
@@ -35,11 +39,11 @@ function Form({ action, submit, done, fieldsKey, children }: Props) {
   }
 
   return (
-    <form onSubmit={send} className="space-y-4">
+    <form onSubmit={send} className={inline ? "flex flex-wrap items-center gap-2" : "space-y-4"}>
       {/* Outside the redrawn fields, so screen readers hear changes and focus stays. */}
       {state.error && <p role="alert" className="text-danger">{state.error}</p>}
-      <p role="status">{state.sent && !state.error ? (state.message ?? done) : ""}</p>
-      <div key={`${state.sent ?? 0}-${fieldsKey}`} className="space-y-4">{children}</div>
+      <p role="status">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>
+      <div key={`${state.sent ?? 0}-${fieldsKey}`} className={inline ? "flex items-center gap-2" : "space-y-4"}>{children}</div>
       {waiting && <p role="alert" className="text-danger">A file is still uploading. Send again when it has finished.</p>}
       <button type="submit" disabled={busy} className="rounded-md bg-brand px-5 py-2 font-medium text-brand-foreground disabled:opacity-60">
         {busy ? "Sending…" : submit}

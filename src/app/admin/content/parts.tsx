@@ -33,12 +33,11 @@ export function TopicAndState({ topics, value }: { topics: { id: number; title: 
   );
 }
 
-export function EditorPage({ title, saved, error, children }: { title: string; saved: boolean; error?: string; children: ReactNode }) {
+export function EditorPage({ title, error, children }: { title: string; error?: string; children: ReactNode }) {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin/content" className="text-sm underline">All content</Link>
       <h1 className="mt-2 mb-4 text-2xl font-bold">{title}</h1>
-      {saved && <p role="status" className="mb-4">Saved.</p>}
       {error && <p role="alert" className="mb-4 text-danger">{error}</p>}
       {children}
     </section>

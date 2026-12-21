@@ -55,6 +55,7 @@ export async function changelog() {
 export async function status() {
   "use cache";
   cacheTag(STATUS_TAG);
-  cacheLife("minutes");
+  // Short `stale`, so visitors moving between pages see a status change within half a minute.
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
   return statusOverview(getDb());
 }

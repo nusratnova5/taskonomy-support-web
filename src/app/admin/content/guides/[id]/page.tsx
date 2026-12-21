@@ -29,8 +29,8 @@ async function Editor({ params, searchParams }: PageProps<"/admin/content/guides
   ]);
   if (id && !guide) notFound();
   return (
-    <EditorPage title={id ? "Edit guide" : "New guide"} saved={saved} error={error}>
-      <EditorForm key={guide?.updatedAt.toISOString() ?? "new"} action={submitGuide}>
+    <EditorPage title={id ? "Edit guide" : "New guide"} error={error}>
+      <EditorForm key={guide?.updatedAt.toISOString() ?? "new"} saved={saved} action={submitGuide}>
         <input type="hidden" name="id" value={id ?? ""} />
         <input type="hidden" name="version" value={guide?.updatedAt.toISOString() ?? ""} />
         <Field label="Title"><input name="title" required maxLength={200} defaultValue={guide?.title} className={field} /></Field>

@@ -57,3 +57,28 @@ it("shows the worst state, and incidents until they are resolved", async () => {
 it("says so when the incident is gone", async () => {
   expect(await team.addIncidentUpdate(db, actor, 999, "resolved", "x")).toHaveProperty("error");
 });
+
+it("does not let an old page reopen a resolved incident", async () => {
+  const { id } = (await team.openIncident(db, actor, { title: "T", state: "investigating", body: "b" })) as { id: number };
+  const seen = (await statusOverview(db)).active[0].updates[0].id;
+  await team.addIncidentUpdate(db, actor, id, "resolved", "Fixed.", seen);
+  expect(await team.addIncidentUpdate(db, actor, id, "investigating", "note", seen)).toHaveProperty("error");
+  expect((await statusOverview(db)).active).toEqual([]);
+});
+
+it("does not let an old page undo a colleague's state change", async () => {
+  await importUpdates(db, []);
+  const [part] = (await statusOverview(db)).components;
+  await team.setComponentState(db, actor, part.id, "down", "operational");
+  expect(await team.setComponentState(db, actor, part.id, "operational", "operational")).toHaveProperty("error");
+  expect((await statusOverview(db)).components[0].state).toBe("down");
+});
+
+it("adds a new part at the end, even after removals", async () => {
+  await importUpdates(db, []);
+  const [first, second] = (await statusOverview(db)).components;
+  await team.deleteComponent(db, actor, first.id);
+  await team.deleteComponent(db, actor, second.id);
+  await team.addComponent(db, actor, "New");
+  expect((await statusOverview(db)).components.at(-1)?.name).toBe("New");
+});

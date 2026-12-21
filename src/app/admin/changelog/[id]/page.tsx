@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
 import { changelogEntries } from "@/db/schema";
+import { today } from "@/lib/status/states";
 import { DeleteForm } from "../../content/forms";
 import { editorRequest } from "../../content/load";
 import { removeEntry, submitEntry } from "../../updates-actions";
@@ -31,8 +32,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/changelog/[id]
     <section className="mx-auto max-w-2xl">
       <Link href="/admin/changelog" className="text-sm underline">All updates</Link>
       <h1 className="mt-2 mb-4 text-2xl font-bold">{id ? "Edit update" : "New update"}</h1>
-      {saved && <p role="status" className="mb-4">Saved.</p>}
-      <ActionForm action={submitEntry} submit="Save" fieldsKey={version}>
+      <ActionForm action={submitEntry} submit="Save" fieldsKey={version} saved={saved}>
         <input type="hidden" name="id" value={id ?? ""} />
         <input type="hidden" name="version" value={version} />
         <label className="block">
@@ -42,7 +42,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/changelog/[id]
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             Date
-            <input type="date" name="releasedOn" required defaultValue={entry?.releasedOn ?? new Date().toISOString().slice(0, 10)} className={field} />
+            <input type="date" name="releasedOn" required defaultValue={entry?.releasedOn ?? today()} className={field} />
           </label>
           <label className="block">
             State

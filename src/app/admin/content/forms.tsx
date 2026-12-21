@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "./actions";
 
-type EditorProps = { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode };
+type EditorProps = { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode; saved?: boolean };
 
 /** Next keeps pages alive between visits; a new visit by link must start with a fresh form. */
 export function EditorForm(props: EditorProps) {
@@ -12,7 +12,7 @@ export function EditorForm(props: EditorProps) {
   return <Editor key={bfcacheId} {...props} />;
 }
 
-function Editor({ action, children }: EditorProps) {
+function Editor({ action, children, saved }: EditorProps) {
   const [state, run, busy] = useActionState(action, null);
 
   // Submitted by hand: a form `action` would clear what was typed when saving fails.
@@ -25,6 +25,7 @@ function Editor({ action, children }: EditorProps) {
   return (
     <form onSubmit={submit} className="space-y-4">
       {state?.error && <p role="alert" className="text-danger">{state.error}</p>}
+      <p role="status">{saved && !state ? "Saved." : ""}</p>
       {children}
       <button type="submit" disabled={busy} className="rounded-md bg-brand px-5 py-2 font-medium text-brand-foreground disabled:opacity-60">
         {busy ? "Saving…" : "Save"}
@@ -33,11 +34,21 @@ function Editor({ action, children }: EditorProps) {
   );
 }
 
-export function DeleteForm({ action, id }: { action: (data: FormData) => Promise<void>; id: number }) {
+export function DeleteForm({
+  action,
+  id,
+  label = "Delete",
+  className = "mt-6",
+}: {
+  action: (data: FormData) => Promise<void>;
+  id: number;
+  label?: ReactNode;
+  className?: string;
+}) {
   return (
-    <form action={action} onSubmit={(event) => { if (!confirm("Delete this? It cannot be undone.")) event.preventDefault(); }} className="mt-6">
+    <form action={action} onSubmit={(event) => { if (!confirm("Delete this? It cannot be undone.")) event.preventDefault(); }} className={className}>
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-danger underline">Delete</button>
+      <button type="submit" className="text-danger underline">{label}</button>
     </form>
   );
 }

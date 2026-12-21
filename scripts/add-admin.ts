@@ -1,5 +1,5 @@
 import { loadEnvConfig } from "@next/env";
-import { addAgent } from "../src/db/agents";
+import { saveMember } from "../src/db/team";
 import { getDb } from "../src/db/client";
 
 async function main() {
@@ -11,8 +11,12 @@ async function main() {
   }
   loadEnvConfig(process.cwd());
   const db = getDb();
-  await addAgent(db, email, role);
+  const result = await saveMember(db, "command line", email, role);
   await db.$client.end();
+  if ("error" in result) {
+    console.error(result.error);
+    process.exit(1);
+  }
   console.log(`Added as ${role}.`);
 }
 

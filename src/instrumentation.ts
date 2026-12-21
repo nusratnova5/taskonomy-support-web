@@ -1,13 +1,9 @@
 import type { Instrumentation } from "next";
-import { readEnv } from "@/lib/env";
 
-/** A production server with missing settings stops at once, not at the first visitor. */
-export function register() {
+export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.NODE_ENV !== "production") return;
-  readEnv(process.env);
-  if (!process.env.SMTP_URL || !process.env.MAIL_FROM) {
-    console.error("SMTP_URL or MAIL_FROM is missing: no email will be sent.");
-  }
+  // Loaded only here: it uses Node, which the other runtime does not have.
+  (await import("./instrumentation-node")).checkSettings();
 }
 
 /** One line per server error, easy for a log service to collect. */

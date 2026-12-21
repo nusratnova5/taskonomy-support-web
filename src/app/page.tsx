@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
 import { popular, status, topics } from "@/lib/content/cached";
 
-export default function HomePage() {
+// Rendered in full on the server, so it reads without JavaScript.
+export const instant = false;
+
+export default async function HomePage() {
+  // Read for each visit (from cache), so the site builds without a database.
+  await connection();
+  const [notice, guides] = await Promise.all([StatusNotice(), Guides()]);
   return (
     <>
-      <Suspense fallback={null}>
-        <StatusNotice />
-      </Suspense>
+      {notice}
       <section className="mx-auto max-w-2xl py-6 text-center">
         <h1 className="mb-6 text-3xl font-bold text-balance sm:text-4xl">How can we help?</h1>
         <SearchForm />
@@ -20,16 +23,12 @@ export default function HomePage() {
         </p>
       </section>
 
-      <Suspense fallback={<p className="mt-8">Loading…</p>}>
-        <Guides />
-      </Suspense>
+      {guides}
     </>
   );
 }
 
-/** Read for each visit (from cache), so the site builds without a database. */
 async function Guides() {
-  await connection();
   const [topicList, popularList] = await Promise.all([topics(), popular()]);
   return (
     <>
@@ -65,9 +64,7 @@ async function Guides() {
   );
 }
 
-/** On its own, because status is cached briefly and must not hold up the page. */
 async function StatusNotice() {
-  await connection();
   const { overall, active } = await status();
   if (overall === "operational" && active.length === 0) return null;
   return (

@@ -106,3 +106,17 @@ it("saves nothing if a file it should carry has gone", async () => {
   await expect(mine.replyAsCustomer(db, ann, id, "see file", [gone])).rejects.toThrow("Attach the files again");
   expect((await team.getTicket(db, id))?.messages).toHaveLength(1);
 });
+
+it("keeps the solve date when a finished ticket is edited", async () => {
+  const id = await open();
+  const set = (status: "solved" | "closed" | "open", priority: "normal" | "low" = "normal") =>
+    team.updateTicket(db, agent.email, id, { status, priority, assignee: null });
+  await set("solved");
+  const solvedAt = (await team.getTicket(db, id))!.solvedAt;
+  expect(solvedAt).not.toBeNull();
+  await set("closed");
+  await set("closed", "low");
+  expect((await team.getTicket(db, id))!.solvedAt).toEqual(solvedAt);
+  await set("open");
+  expect((await team.getTicket(db, id))!.solvedAt).toBeNull();
+});

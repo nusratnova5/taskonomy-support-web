@@ -1,5 +1,5 @@
 import { loadEnvConfig } from "@next/env";
-import { removeAgent } from "../src/db/agents";
+import { removeMember } from "../src/db/team";
 import { getDb } from "../src/db/client";
 
 async function main() {
@@ -10,9 +10,9 @@ async function main() {
   }
   loadEnvConfig(process.cwd());
   const db = getDb();
-  const removed = await removeAgent(db, email);
+  const result = await removeMember(db, "command line", email);
   await db.$client.end();
-  console.log(removed ? "Removed from the team." : "That address was not on the team.");
+  console.log("error" in result ? result.error : "Removed from the team.");
 }
 
 void main();

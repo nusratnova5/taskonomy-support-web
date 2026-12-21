@@ -88,8 +88,15 @@ export async function updateTicket(
       .update(tickets)
       .set({
         ...change,
-        // Keep the date only while it stays solved; solving again starts the seven days afresh.
-        solvedAt: change.status !== "solved" ? null : before.status === "solved" ? before.solvedAt : new Date(),
+        // Reopening clears the date, closing keeps it, and solving again starts the seven days afresh.
+        solvedAt:
+          change.status === "closed"
+            ? before.solvedAt
+            : change.status !== "solved"
+              ? null
+              : before.status === "solved"
+                ? before.solvedAt
+                : new Date(),
         // Only a status change moves the ticket in the queue.
         updatedAt: change.status === before.status ? before.updatedAt : new Date(),
       })

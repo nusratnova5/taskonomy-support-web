@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { topic as getTopic } from "@/lib/content/cached";
 
 export async function generateMetadata({ params }: PageProps<"/docs/[topic]">): Promise<Metadata> {
@@ -9,15 +8,10 @@ export async function generateMetadata({ params }: PageProps<"/docs/[topic]">): 
   return { title: topic?.title ?? "Not found", description: topic && `Taskonomy guides: ${topic.title}.` };
 }
 
-export default function TopicPage({ params }: PageProps<"/docs/[topic]">) {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Topic params={params} />
-    </Suspense>
-  );
-}
+// Checked before anything is sent, so a missing page answers 404.
+export const instant = false;
 
-async function Topic({ params }: Pick<PageProps<"/docs/[topic]">, "params">) {
+export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic]">, "params">) {
   const topic = await getTopic((await params).topic);
   if (!topic) notFound();
   return (

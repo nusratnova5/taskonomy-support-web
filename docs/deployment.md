@@ -27,7 +27,8 @@ docker compose up -d --build
 
 ## Backups
 
-The `backup` service writes to `./backups` once a day and keeps 14 days. These are on the
+The `backup` service writes to `./backups` once a day and keeps 14 days. Only root can read
+them. These are on the
 same server: **copy them somewhere else** (another server or object storage), or losing the
 server loses the backups. With S3 file storage, turn on versioning in the bucket.
 
@@ -36,11 +37,15 @@ To restore (this replaces the current data):
 ```bash
 docker compose stop app housekeeping
 docker compose run --rm --no-deps -v taskonomy-support_files:/restore -e FILES_DIR=/restore backup sh /deploy/restore.sh /backups/db-DATE.dump /backups/files-DATE.tar.gz
+docker compose run --rm setup        # brings an older backup up to the current tables
 docker compose start app housekeeping
 ```
 
 ## Watching it
 
 - Point an uptime monitor at `https://support.taskonomy.app/api/health`.
+- Backups and housekeeping log `FAILED:` when they do not work (`docker compose logs backup
+  housekeeping`). Nothing alerts you by itself.
+- Check the sign-in rate limits in Supabase: sign-in goes straight there, not through this site.
 - Server errors appear in `docker compose logs app`, one line each. Send them to a log or
   error service if you want alerts.

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
 import { topics } from "@/db/schema";
+import { requireAgent } from "@/lib/auth/session";
 import { removeTopic, submitTopic } from "../../actions";
 import { DeleteForm, EditorForm } from "../../forms";
 import { editorRequest } from "../../load";
@@ -22,6 +23,7 @@ export default function TopicEditor(props: PageProps<"/admin/content/topics/[id]
 
 async function Editor({ params, searchParams }: PageProps<"/admin/content/topics/[id]">) {
   const { id, saved, error } = await editorRequest(params, searchParams);
+  if ((await requireAgent()).role !== "admin") notFound();
   const [topic] = id ? await getDb().select().from(topics).where(eq(topics.id, id)) : [];
   if (id && !topic) notFound();
   return (

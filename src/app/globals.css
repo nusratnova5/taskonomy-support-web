@@ -62,7 +62,7 @@
   --destructive-foreground: oklch(0.98 0 0);
 
   --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.09);
+  --input: oklch(0.55 0.012 150);
   --ring: oklch(0.62 0.12 155);
 
   --sidebar: oklch(0.125 0.006 150);
@@ -100,7 +100,7 @@
   --ring: oklch(0.42 0.11 155);
 
   --border: oklch(0.2 0.012 150 / 0.16);
-  --input: oklch(0.2 0.012 150 / 0.14);
+  --input: oklch(0.6 0.012 150);
   --sidebar: oklch(0.97 0.005 150);
   --sidebar-foreground: oklch(0.2 0.012 150);
   --sidebar-primary: oklch(0.42 0.11 155);

@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { faqList } from "@/lib/content/cached";
 import { OpenTarget } from "./open-target";
 
 export const metadata: Metadata = { title: "FAQ", description: "Short answers about Taskonomy." };
 
-export default function FaqPage() {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Content />
-    </Suspense>
-  );
-}
+// Rendered in full on the server, so it reads without JavaScript.
+export const instant = false;
 
-async function Content() {
+export default async function FaqPage() {
   await connection();
   const byTopic = Map.groupBy(await faqList(), (faq) => faq.topic);
   return (

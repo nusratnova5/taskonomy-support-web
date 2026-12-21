@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { when } from "@/components/conversation";
 import { StatusBadge } from "@/components/status-badge";
 import { status } from "@/lib/content/cached";
@@ -8,18 +7,10 @@ import { headline, INCIDENT_LABEL } from "@/lib/status/states";
 
 export const metadata: Metadata = { title: "Status", description: "Whether Taskonomy is working." };
 
-export default function StatusPage() {
-  return (
-    <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Status</h1>
-      <Suspense fallback={<p className="mt-2">Loading…</p>}>
-        <Current />
-      </Suspense>
-    </section>
-  );
-}
+// Rendered in full on the server, so it reads without JavaScript.
+export const instant = false;
 
-async function Current() {
+export default async function StatusPage() {
   await connection();
   const { components, overall, active, past } = await status();
   const list = (title: string, incidents: typeof active) => (
@@ -43,7 +34,8 @@ async function Current() {
     </div>
   );
   return (
-    <>
+    <section className="mx-auto max-w-2xl">
+      <h1 className="text-2xl font-bold">Status</h1>
       {components.length === 0 && active.length === 0 ? (
         <p className="mt-4 text-muted-foreground">No status information yet.</p>
       ) : (
@@ -64,6 +56,6 @@ async function Current() {
       )}
       {active.length > 0 && list("Current incidents", active)}
       {past.length > 0 && list("Past 90 days", past)}
-    </>
+    </section>
   );
 }

@@ -29,7 +29,7 @@ export async function submitContact(state: FormState, data: FormData): Promise<F
   const allowed =
     (await hit(db, `contact-ip:${await visitorAddress()}`, 5, HOUR)) &&
     (await hit(db, `contact-to:${inbox(email)}`, 3, HOUR)) &&
-    (await hit(db, "contact-all", 60, HOUR));
+    (await hit(db, "contact-all", 300, HOUR));
   if (!allowed) return { error: TOO_MANY };
 
   const ticket = await mine.createGuestTicket(db, { name, email, body: message });

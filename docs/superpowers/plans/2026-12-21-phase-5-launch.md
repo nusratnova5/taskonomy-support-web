@@ -26,3 +26,10 @@
 
 1. Reports, settings, limits. 2. Build without database, Docker, health check, housekeeping, backup and restore.
 3. Headers, accessibility check. 4. Independent review.
+
+## Checked, and still open
+
+- Docker image and compose file: not run (no Docker on the build machine).
+- Missing guide or topic pages answered status 200 on the local production server.
+- No screen reader or keyboard-only pass. Error monitoring is log lines only.
+- Real Supabase, SMTP and S3: not tried.

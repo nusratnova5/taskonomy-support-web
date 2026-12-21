@@ -32,7 +32,7 @@ services:
       POSTGRES_DB: support
     volumes: [db:/var/lib/postgresql]
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "support"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "support", "-d", "support"]
       interval: 5s
       retries: 20
 

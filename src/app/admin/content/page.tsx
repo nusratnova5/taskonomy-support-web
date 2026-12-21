@@ -18,7 +18,7 @@ export default function ContentPage() {
 }
 
 async function Content() {
-  await requireAgent();
+  const { role } = await requireAgent();
   const db = getDb();
   const [topicList, guideList, faqList] = await Promise.all([
     allTopics(),
@@ -28,7 +28,9 @@ async function Content() {
   const groups = [
     { name: "Guides", path: "guides", items: guideList },
     { name: "FAQs", path: "faqs", items: faqList },
-    { name: "Topics", path: "topics", items: topicList.map((t) => ({ id: t.id, title: t.title, status: "" })) },
+    ...(role === "admin"
+      ? [{ name: "Topics", path: "topics", items: topicList.map((t) => ({ id: t.id, title: t.title, status: "" })) }]
+      : []),
   ];
   return (
     <section className="mx-auto max-w-2xl">

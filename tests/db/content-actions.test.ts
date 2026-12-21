@@ -3,11 +3,14 @@ import { articles } from "@/db/schema";
 import { close, db, empty, setup } from "./helpers";
 import { seed } from "./seed";
 
-const agent = { allowed: false };
+const agent = { allowed: false, role: "agent" };
 const updateTag = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ updateTag, cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("not-found");
+  },
   redirect: (url: string) => {
     throw new Error(`redirect:${url}`);
   },
@@ -16,11 +19,11 @@ vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () =
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!agent.allowed) throw new Error("not-found");
-    return { email: "agent@x.com", role: "agent" };
+    return { email: "agent@x.com", role: agent.role };
   },
 }));
 
-const { removeGuide, submitGuide } = await import("@/app/admin/content/actions");
+const { removeGuide, removeTopic, submitGuide, submitTopic } = await import("@/app/admin/content/actions");
 
 beforeAll(setup);
 beforeEach(async () => {
@@ -62,4 +65,13 @@ it("edits with the version the editor was opened with, and insists on one", asyn
   const values = { id: String(live.id), topicId: String(topic.id), title: "New title", body: "y", status: "published" };
   expect(await submitGuide(null, form(values))).toEqual({ error: "Reload the page and try again." });
   await expect(submitGuide(null, form({ ...values, version: live.updatedAt.toISOString() }))).rejects.toThrow("redirect:");
+});
+
+it("leaves topics to admins", async () => {
+  Object.assign(agent, { allowed: true, role: "agent" });
+  const { topic } = await seed();
+  await expect(submitTopic(null, form({ title: "New", position: "1" }))).rejects.toThrow("not-found");
+  await expect(removeTopic(form({ id: String(topic.id) }))).rejects.toThrow("not-found");
+  agent.role = "admin";
+  await expect(submitTopic(null, form({ title: "New", position: "1" }))).rejects.toThrow("redirect:");
 });

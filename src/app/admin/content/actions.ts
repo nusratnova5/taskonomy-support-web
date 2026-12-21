@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import * as admin from "@/db/content-admin";
@@ -57,7 +57,13 @@ export async function submitGuide(_: FormState, data: FormData) {
 export async function submitFaq(_: FormState, data: FormData) {
   return save(faq, data, (actor, input) => admin.saveFaq(getDb(), actor, input), "faqs");
 }
+/** The plan gives topics to admins. */
+async function requireAdmin() {
+  if ((await requireAgent()).role !== "admin") notFound();
+}
+
 export async function submitTopic(_: FormState, data: FormData) {
+  await requireAdmin();
   return save(topic, data, (actor, input) => admin.saveTopic(getDb(), actor, input), "topics");
 }
 export async function removeGuide(data: FormData) {
@@ -67,5 +73,6 @@ export async function removeFaq(data: FormData) {
   await remove(data, (actor, key) => admin.deleteFaq(getDb(), actor, key), "faqs");
 }
 export async function removeTopic(data: FormData) {
+  await requireAdmin();
   await remove(data, (actor, key) => admin.deleteTopic(getDb(), actor, key), "topics");
 }

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Database and uploaded files into BACKUP_DIR, keeping KEEP_DAYS days.
 set -eu
+# Backups hold every ticket: readable by the owner only.
+umask 077
 : "${DATABASE_URL:?}" "${BACKUP_DIR:?}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 stamp=$(date -u +%Y%m%d-%H%M%S)

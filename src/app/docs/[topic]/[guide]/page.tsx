@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { article as getArticle } from "@/lib/content/cached";
 import { headings } from "@/lib/content/headings";
@@ -20,15 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: article.title, description: article.body.replace(/[#*_`>\[\]]/g, "").slice(0, 155) };
 }
 
-export default function GuidePage({ params }: Props) {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Guide params={params} />
-    </Suspense>
-  );
-}
+// Checked before anything is sent, so a missing page answers 404.
+export const instant = false;
 
-async function Guide({ params }: Pick<Props, "params">) {
+export default async function GuidePage({ params }: Pick<Props, "params">) {
   const article = await load(params);
   if (!article) notFound();
   const contents = headings(article.body);

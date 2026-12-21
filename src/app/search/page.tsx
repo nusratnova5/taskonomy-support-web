@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
 import { getDb } from "@/db/client";
@@ -22,6 +22,8 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
+  // Without this the component also runs while the page is pre-built, counting twice.
+  await connection();
   const { q } = await searchParams;
   const query = (typeof q === "string" ? q : "").trim().slice(0, 200);
   if (query && !(await hit(getDb(), `search:${await visitorAddress()}`, 60, 60_000))) {

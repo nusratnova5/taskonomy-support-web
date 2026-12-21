@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { changelog } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "What's new", description: "Product updates in Taskonomy." };
 
-export default function ChangelogPage() {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Content />
-    </Suspense>
-  );
-}
+// Rendered in full on the server, so it reads without JavaScript.
+export const instant = false;
 
-async function Content() {
+export default async function ChangelogPage() {
   await connection();
   const entries = await changelog();
   return (

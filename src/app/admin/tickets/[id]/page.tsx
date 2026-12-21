@@ -44,7 +44,7 @@ async function Ticket({ params }: Pick<PageProps<"/admin/tickets/[id]">, "params
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
       <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight break-words">#{ticket.id} {ticket.subject}</h1>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
+      <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-sm">
         {facts.map(([name, value]) => (
           <div key={name} className="contents">
             <dt className="text-muted-foreground">{name}</dt>

@@ -24,7 +24,7 @@ export function Conversation({ messages, token }: { messages: Message[]; token?:
           </p>
           <p className="mt-2 break-words whitespace-pre-wrap">{message.body}</p>
           {message.files.length > 0 && (
-            <ul className="mt-2 text-sm">
+            <ul className="mt-2 text-sm break-all">
               {message.files.map((file) => (
                 <li key={file.id}>
                   <a href={`/api/attachments/${file.id}${suffix}`} className="underline" download>{file.fileName}</a>

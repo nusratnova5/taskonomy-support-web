@@ -4,7 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { recordSearch } from "@/app/search/actions";
 import type { Hit } from "@/db/search";
 import { enterTarget, isCurrent, moveActive } from "@/lib/search/box";
@@ -21,6 +21,9 @@ type Props = {
   /** Shows the keyboard shortcut inside the box. */
   hint?: boolean;
 };
+
+/** Safari and Firefox on a Mac do not focus a clicked link, so the list would close before the click landed. */
+const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   const [value, setValue] = useState(query);
@@ -97,6 +100,11 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
 
   function keys(event: KeyboardEvent<HTMLInputElement>) {
     const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+    // While an input method is composing, these keys belong to it, not to the results.
+    if (composing) {
+      if (event.key === "Enter") event.preventDefault();
+      return;
+    }
     if ((event.key === "ArrowDown" || event.key === "ArrowUp") && hits.length) {
       event.preventDefault();
       setActive(moveActive(active, event.key, hits.length));
@@ -112,7 +120,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
       onDone();
     } else if (event.key === "Enter") {
       const target = enterTarget({ query: value, active, hits, composing });
-      if (!target) return event.preventDefault();
+      if (!target) return;
       // Without a chosen row the form goes to the full search page by itself.
       if (!hits[active]) return setOpen(false);
       event.preventDefault();
@@ -175,8 +183,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
                   <Link
                     href={hit.href}
                     tabIndex={-1}
-                    // Keeps the cursor in the box, so the list stays open for the click.
-                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseDown={keepFocus}
                     onMouseEnter={() => setActive(index)}
                     // A click that opens a new tab leaves this page as it is.
                     onClick={(event) => (event.metaKey || event.ctrlKey || event.shiftKey ? record() : opened(hit.href))}
@@ -191,8 +198,8 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
           {note && (
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
-              {nothing && <Link href="/tickets/new" onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Open a ticket</Link>}
-              {current?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
+              {nothing && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Open a ticket</Link>}
+              {current?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
             </div>
           )}
         </div>

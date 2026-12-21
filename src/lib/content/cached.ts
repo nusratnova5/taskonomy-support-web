@@ -17,6 +17,11 @@ export async function topics() {
   cached();
   return content.listTopics(getDb());
 }
+export async function navTopics() {
+  "use cache";
+  cached();
+  return content.navTopics(getDb());
+}
 export async function topic(slug: string) {
   "use cache";
   cached();

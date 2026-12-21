@@ -1,14 +1,14 @@
 import Link from "next/link";
+import { SearchBox } from "@/components/search/search-box";
+import { buttonClass } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <section className="text-center">
-      <h1 className="text-2xl font-bold">Page not found</h1>
-      <p className="mt-2">
-        <Link href="/" className="underline">
-          Back to support home
-        </Link>
-      </p>
+    <section className="mx-auto max-w-xl py-10 text-center">
+      <h1 className="text-[1.875rem] font-bold tracking-tight">Page not found</h1>
+      <p className="mt-2 mb-6 text-muted-foreground">Search for what you were looking for.</p>
+      <SearchBox />
+      <Link href="/" className={`${buttonClass("quiet")} mt-6`}>Back to support home</Link>
     </section>
   );
 }

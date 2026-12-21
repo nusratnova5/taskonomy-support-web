@@ -14,6 +14,20 @@ export async function listTopics(db: Database) {
     .orderBy(asc(topics.position), asc(topics.title));
 }
 
+/** Every topic with its published guides; a topic without any is left out. */
+export async function navTopics(db: Database) {
+  const rows = await db
+    .select({ slug: topics.slug, title: topics.title, guide: articles.slug, guideTitle: articles.title })
+    .from(topics)
+    .innerJoin(articles, and(eq(articles.topicId, topics.id), published))
+    .orderBy(asc(topics.position), asc(topics.title), asc(articles.position), asc(articles.title));
+  return [...Map.groupBy(rows, (row) => row.slug)].map(([slug, list]) => ({
+    slug,
+    title: list[0].title,
+    guides: list.map((row) => ({ slug: row.guide, title: row.guideTitle })),
+  }));
+}
+
 const guidesIn = (db: Database, topicId: number) =>
   db
     .select({ slug: articles.slug, title: articles.title })

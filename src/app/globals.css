@@ -97,3 +97,8 @@ body {
 @keyframes open-down { from { opacity: 0; transform: translateY(-6px) scale(0.985); } }
 .search-results { animation: open-down 160ms ease-out; transform-origin: top; }
 dialog[open].panel { animation: open-down 160ms ease-out; }
+
+/* The home page settles in once. Text stays readable while it moves. */
+@keyframes settle { from { opacity: 0.6; transform: translateY(8px); } }
+.settle { animation: settle 300ms ease-out backwards; }
+.settle-late { animation-delay: 100ms; }

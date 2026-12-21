@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { getArticle, getTopic, listFaqs, listTopics, popularArticles, publishedPaths } from "@/db/content";
+import { getArticle, getTopic, listFaqs, listTopics, navTopics, popularArticles, publishedPaths } from "@/db/content";
 import { close, db, empty, setup } from "./helpers";
 import { seed } from "./seed";
 
@@ -23,3 +23,8 @@ it("finds a guide only under its own topic", async () => {
   expect(await getArticle(db, "time", "biometric")).toMatchObject({ topic: { slug: "time" }, related: [] });
   expect(await getArticle(db, "other", "biometric")).toBeNull();
 });
+
+it("lists published guides under their topics, for the home page and sidebar", async () =>
+  expect(await navTopics(db)).toEqual([
+    { slug: "time", title: "Time", guides: [{ slug: "biometric", title: "Biometric attendance devices" }] },
+  ]));

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -153,8 +153,9 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
             onKeyDown={keys}
             className="min-w-0 flex-1 bg-transparent py-2 outline-none"
           />
-          <button type="submit" className="rounded-field bg-brand px-4 py-2 font-medium text-brand-foreground transition duration-[120ms] hover:brightness-110">
-            Search
+          <button type="submit" className="rounded-field bg-brand px-3 py-2 font-medium text-brand-foreground transition duration-[120ms] hover:brightness-110 sm:px-4">
+            <ArrowRight aria-hidden className="size-5 sm:hidden" />
+            <span className="sr-only sm:not-sr-only">Search</span>
           </button>
         </div>
       </Form>

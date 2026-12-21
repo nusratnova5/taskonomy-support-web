@@ -1,15 +1,21 @@
 "use client";
 
+import Link from "next/link";
+import { SearchBox } from "@/components/search/search-box";
+import { buttonClass } from "@/components/ui/button";
+
 export default function ErrorPage({ retry }: { error: Error; retry: () => void }) {
   return (
-    <section className="text-center">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
+    <section className="mx-auto max-w-xl py-10 text-center">
+      <h1 className="text-[1.875rem] font-bold tracking-tight">Something went wrong</h1>
       <p className="mt-2 text-muted-foreground">
         Please try again. If it keeps happening, email info@taskonomy.app.
       </p>
-      <button type="button" onClick={() => retry()} className="mt-6 rounded-md border border-border px-4 py-2">
+      <button type="button" onClick={() => retry()} className={`${buttonClass("secondary")} my-6`}>
         Try again
       </button>
+      <SearchBox />
+      <Link href="/" className={`${buttonClass("quiet")} mt-6`}>Back to support home</Link>
     </section>
   );
 }

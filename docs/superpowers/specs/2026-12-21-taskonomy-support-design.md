@@ -118,7 +118,7 @@ Items below are my proposals unless marked as your choice.
 | Framework | **Next.js** (your choice), App Router, TypeScript |
 | Database | **PostgreSQL** (your choice), a separate database for support, using Drizzle ORM |
 | Design | Tailwind, Figtree font and Taskonomy colours, light and dark, mobile first |
-| Sign-in | Existing Taskonomy accounts through your app's Supabase Auth: password, email code, Google |
+| Sign-in | Existing Taskonomy accounts through your app's Supabase Auth: password or email code |
 | Search | PostgreSQL full-text search |
 | Email | SMTP |
 | Files | Private S3-compatible storage, opened through short-lived links |
@@ -126,6 +126,7 @@ Items below are my proposals unless marked as your choice.
 
 **Sign-in and account details**
 
+- No Google sign-in: it would create a new Taskonomy account for someone who has none. Customers who use Google in the app sign in here with an email code.
 - The support site stores no passwords. It keeps the Taskonomy user ID, name and email.
 - When a ticket is created, the site reads workspace name, plan and role using the customer's own login, so your app's access rules still apply. It saves a copy on the ticket.
 - Agents sign in the same way. Only people listed in the support database get the team area. The first admin is added with a setup command.

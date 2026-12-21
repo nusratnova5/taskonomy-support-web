@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { emailCodeError } from "@/lib/auth/email-code";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { button, field, secondaryButton } from "@/components/form-styles";
+import { button, field } from "@/components/form-styles";
 
 type Mode = "password" | "code" | "verify";
 
@@ -56,15 +56,6 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
     });
   }
 
-  const google = () =>
-    run(async () => {
-      const { error } = await createBrowserSupabase().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: callback() },
-      });
-      return error?.message ?? null;
-    });
-
   return (
     <div className="mt-6 space-y-4">
       {error && (
@@ -107,9 +98,9 @@ export function LoginForm({ next, linkFailed }: { next: string; linkFailed: bool
       <button type="button" className="block text-sm underline" onClick={() => setMode(mode === "password" ? "code" : "password")}>
         {mode === "password" ? "Sign in with an email code instead" : "Sign in with a password instead"}
       </button>
-      <button type="button" disabled={busy} onClick={google} className={secondaryButton}>
-        Continue with Google
-      </button>
+      <p className="text-sm text-muted-foreground">
+        Usually sign in to Taskonomy with Google? Use an email code.
+      </p>
       <p className="text-sm">
         <a className="underline" href="https://taskonomy.app/auth?mode=forgot-password">
           Forgot password?

@@ -184,4 +184,6 @@ it.each([
 
 ## Not yet verified
 
-Task 4 step 7 (password, email code, Google, two-step and team-area checks in a browser) has not been run: it needs the Supabase settings.
+Task 4 step 7 (password, email code, two-step and team-area checks in a browser) has not been run: it needs the Supabase settings.
+
+Changed after phase 1 was built: Google sign-in was removed, so the steps above that mention Google no longer apply.

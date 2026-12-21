@@ -27,7 +27,7 @@ export default async function HomePage() {
       <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-14">
         <h1 className="mb-7 text-[1.875rem] leading-tight font-bold tracking-tight text-balance sm:text-[2.75rem]">How can we help?</h1>
         <div data-home-search>
-          <SearchBox />
+          <SearchBox hint />
         </div>
         {guides.length > 0 && (
           <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

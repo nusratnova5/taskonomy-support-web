@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
+import { Shortcut } from "./shortcut";
 
 const trigger = "flex items-center gap-2 rounded-field border border-border p-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint";
 
@@ -44,7 +45,7 @@ function Panel() {
         // A plain link until the script has loaded.
         <a href="/search" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={(event) => { event.preventDefault(); show(); }}>
           <Search aria-hidden className="size-4" />
-          <kbd aria-hidden className="hidden font-sans text-xs xl:inline">⌘K</kbd>
+          <Shortcut className="hidden xl:inline" />
         </a>
       )}
       <dialog

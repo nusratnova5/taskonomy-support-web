@@ -9,6 +9,7 @@ import { recordSearch } from "@/app/search/actions";
 import type { Hit } from "@/db/search";
 import { enterTarget, isCurrent, moveActive } from "@/lib/search/box";
 import { ResultRow } from "./result-row";
+import { Shortcut } from "./shortcut";
 
 type Answer = { query: string; hits: Hit[]; state: "ok" | "limited" | "failed" };
 
@@ -17,9 +18,11 @@ type Props = {
   autoFocus?: boolean;
   /** A result was opened, or Esc was pressed with nothing left to close. */
   onDone?: () => void;
+  /** Shows the keyboard shortcut inside the box. */
+  hint?: boolean;
 };
 
-export function SearchBox({ query = "", autoFocus, onDone }: Props) {
+export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   const [value, setValue] = useState(query);
   const [answer, setAnswer] = useState<Answer>();
   const [open, setOpen] = useState(false);
@@ -43,10 +46,12 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
     const timer = setTimeout(async () => {
       try {
         const response = await fetch(`/api/search?q=${encodeURIComponent(typed)}`, { signal: request.signal });
+        if (request.signal.aborted) return;
         if (response.status === 429) return setAnswer({ query: typed, hits: [], state: "limited" });
         if (!response.ok) throw new Error();
         const body: { hits: Hit[] } = await response.json();
-        setAnswer({ query: typed, hits: body.hits, state: "ok" });
+        // A late answer for older text must not replace a newer one.
+        if (!request.signal.aborted) setAnswer({ query: typed, hits: body.hits, state: "ok" });
       } catch {
         if (!request.signal.aborted) setAnswer({ query: typed, hits: [], state: "failed" });
       }
@@ -138,7 +143,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
             maxLength={200}
             autoFocus={autoFocus}
             autoComplete="off"
-            placeholder="Search guides and answers"
+            placeholder="Search guides and answers…"
             aria-label="Search guides and answers"
             role="combobox"
             aria-expanded={hits.length > 0}
@@ -153,6 +158,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
             onKeyDown={keys}
             className="min-w-0 flex-1 bg-transparent py-2 outline-none"
           />
+          {hint && !value && <Shortcut className="hidden border border-border px-1.5 py-0.5 sm:inline" />}
           <button type="submit" className="rounded-field bg-brand px-3 py-2 font-medium text-brand-foreground transition duration-[120ms] hover:brightness-110 sm:px-4">
             <ArrowRight aria-hidden className="size-5 sm:hidden" />
             <span className="sr-only sm:not-sr-only">Search</span>
@@ -161,8 +167,8 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
       </Form>
       {shown && (
         <div className="search-results absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-panel border border-border bg-surface shadow-float">
-          <div className="relative max-h-[min(26rem,60vh)] overflow-y-auto">
-            <div ref={highlight} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bg-tint opacity-0 transition-all duration-[160ms]" />
+          <div className="relative max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain">
+            <div ref={highlight} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bg-tint opacity-0 transition-[transform,height,opacity] duration-[160ms]" />
             <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Results" className="relative">
               {hits.map((hit, index) => (
                 <li key={hit.href} id={`${id}-${index}`} role="option" aria-selected={index === active}>
@@ -172,7 +178,8 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
                     // Keeps the cursor in the box, so the list stays open for the click.
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseEnter={() => setActive(index)}
-                    onClick={() => opened(hit.href)}
+                    // A click that opens a new tab leaves this page as it is.
+                    onClick={(event) => (event.metaKey || event.ctrlKey || event.shiftKey ? record() : opened(hit.href))}
                     className="block px-4 py-3"
                   >
                     <ResultRow hit={hit} />

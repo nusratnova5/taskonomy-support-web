@@ -25,7 +25,7 @@ async function Settings() {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 mb-4 text-2xl font-bold">Team</h1>
+      <h1 className="mt-2 mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">Team</h1>
       <ul className="divide-y divide-border">
         {team.map((member) => (
           <li key={member.email} className="flex flex-wrap items-center justify-between gap-3 py-3">

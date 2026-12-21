@@ -38,9 +38,9 @@ export function FilePicker() {
 
   return (
     <div>
-      <label className="block">
+      <label className="block rounded-field border border-dashed border-input p-4 transition-colors duration-[120ms] hover:bg-tint">
         Files (images or PDF, up to 5, 10 MB each)
-        <input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" disabled={busy} onChange={add} className="mt-1 block w-full text-sm" />
+        <input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
       </label>
       <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}
@@ -48,7 +48,7 @@ export function FilePicker() {
       {message && <p role="alert" className="text-sm text-danger">{message}</p>}
       <ul className="text-sm">
         {files.map((file) => (
-          <li key={file.id} className="flex gap-3">
+          <li key={file.id} className="flex gap-3 break-all">
             <input type="hidden" name="file" value={file.id} />
             {file.name}
             <button type="button" className="underline" onClick={() => setFiles((list) => list.filter((f) => f.id !== file.id))}>

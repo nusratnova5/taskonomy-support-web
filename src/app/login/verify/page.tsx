@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Two-step sign-in", robots: { index: 
 
 export default function VerifyPage({ searchParams }: PageProps<"/login/verify">) {
   return (
-    <section className="mx-auto max-w-sm">
-      <h1 className="text-2xl font-bold">Two-step sign-in</h1>
+    <section className="mx-auto max-w-sm rounded-panel border border-border bg-surface p-6 sm:p-8">
+      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Two-step sign-in</h1>
       <p className="mt-2 text-muted-foreground">Enter the code from your authenticator app.</p>
       <Suspense fallback={<p className="mt-6">Loading…</p>}>
         <Verify searchParams={searchParams} />

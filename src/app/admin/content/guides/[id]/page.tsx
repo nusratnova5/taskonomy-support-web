@@ -40,7 +40,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/content/guides
       </EditorForm>
       {guide && (
         <>
-          <section aria-labelledby="preview" className="mt-10 rounded-lg border border-border p-4">
+          <section aria-labelledby="preview" className="mt-10 rounded-panel border border-border p-4">
             <h2 id="preview" className="mb-3 text-sm text-muted-foreground">Preview of the saved text</h2>
             <Markdown source={guide.body} />
           </section>

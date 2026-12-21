@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "./actions";
@@ -27,7 +28,7 @@ function Editor({ action, children, saved }: EditorProps) {
       {state?.error && <p role="alert" className="text-danger">{state.error}</p>}
       <p role="status">{saved && !state ? "Saved." : ""}</p>
       {children}
-      <button type="submit" disabled={busy} className="rounded-md bg-brand px-5 py-2 font-medium text-brand-foreground disabled:opacity-60">
+      <button type="submit" disabled={busy} className={buttonClass()}>
         {busy ? "Saving…" : "Save"}
       </button>
     </form>

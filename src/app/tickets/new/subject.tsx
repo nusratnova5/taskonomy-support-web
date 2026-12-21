@@ -30,7 +30,7 @@ export function Subject() {
       </label>
       <div role="status">
         {guides.length > 0 && (
-          <div className="mt-2 rounded-lg border border-border p-3 text-sm">
+          <div className="mt-2 rounded-panel border border-border p-3 text-sm">
             <p>These guides may answer it:</p>
             <ul>
               {guides.map((guide) => (

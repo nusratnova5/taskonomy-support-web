@@ -29,14 +29,14 @@ async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">
   if (!ticket) {
     return (
       <section className="mx-auto max-w-md">
-        <h1 className="text-2xl font-bold">This link has expired</h1>
+        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">This link has expired</h1>
         <p className="mt-2">Please <Link href="/contact" className="underline">send us a new message</Link>.</p>
       </section>
     );
   }
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Your request #{ticket.id}</h1>
+      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Your request #{ticket.id}</h1>
       <p className="mt-1 mb-6 text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
       <Conversation messages={ticket.messages} token={token} />
       {ticket.status !== "closed" && (

@@ -43,7 +43,7 @@ async function Ticket({ params }: Pick<PageProps<"/admin/tickets/[id]">, "params
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 text-2xl font-bold break-words">#{ticket.id} {ticket.subject}</h1>
+      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight break-words">#{ticket.id} {ticket.subject}</h1>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
         {facts.map(([name, value]) => (
           <div key={name} className="contents">
@@ -52,7 +52,7 @@ async function Ticket({ params }: Pick<PageProps<"/admin/tickets/[id]">, "params
           </div>
         ))}
       </dl>
-      <div className="my-6 rounded-lg border border-border p-4">
+      <div className="my-6 rounded-panel border border-border p-4">
         {/* Keyed by the saved values, so the fields always show what is stored. */}
         <ActionForm action={changeTicket} submit="Update" fieldsKey={`${ticket.status}-${ticket.priority}-${ticket.assignee}`}>
           <input type="hidden" name="seenStatus" value={ticket.status} />

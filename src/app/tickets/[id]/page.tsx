@@ -35,7 +35,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/tickets" className="text-sm underline">My tickets</Link>
-      <h1 className="mt-2 text-2xl font-bold break-words">#{ticket.id} {ticket.subject}</h1>
+      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight break-words">#{ticket.id} {ticket.subject}</h1>
       <p className="mt-1 mb-6 text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
       <Conversation messages={ticket.messages} />
 

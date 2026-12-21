@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false } }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <section className="mx-auto max-w-sm">
-      <h1 className="text-2xl font-bold">Sign in</h1>
+    <section className="mx-auto max-w-sm rounded-panel border border-border bg-surface p-6 sm:p-8">
+      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Sign in</h1>
       <p className="mt-2 text-muted-foreground">Use your Taskonomy account.</p>
       <p className="mt-2 text-sm">
         Cannot sign in? <a href="/contact" className="underline">Contact us</a>.

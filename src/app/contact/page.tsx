@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Contact us", description: "Reach the
 
 export default function ContactPage() {
   return (
-    <section className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold">Contact us</h1>
+    <section className="mx-auto max-w-md rounded-panel border border-border bg-surface p-6 sm:p-8">
+      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Contact us</h1>
       <p className="mt-2 mb-4 text-muted-foreground">
         For when you cannot sign in. If you can, <Link href="/tickets/new" className="underline">open a ticket</Link> instead.
       </p>

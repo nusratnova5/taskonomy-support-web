@@ -35,7 +35,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 text-2xl font-bold">Reports</h1>
+      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight">Reports</h1>
       <nav aria-label="Period" className="mt-2 flex gap-4 text-sm">
         {PERIODS.map((period) => (
           <Link key={period} href={`/admin/reports?days=${period}`} aria-current={period === days ? "page" : undefined} className={period === days ? "font-bold" : "underline"}>
@@ -45,7 +45,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
       </nav>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         {facts.map(([name, value]) => (
-          <div key={name} className="rounded-lg border border-border p-4">
+          <div key={name} className="rounded-panel border border-border p-4">
             <dt className="text-sm text-muted-foreground">{name}</dt>
             <dd className="text-xl font-semibold">{value}</dd>
           </div>

@@ -35,7 +35,7 @@ async function Manage() {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 text-2xl font-bold">Status</h1>
+      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight">Status</h1>
       <p className="text-muted-foreground">Changes show on the public page at once.</p>
 
       <h2 className="mt-6 text-lg font-semibold">Parts</h2>
@@ -46,7 +46,7 @@ async function Manage() {
             <ActionForm action={changeComponent} submit="Set" done="Set." inline fieldsKey={component.state}>
               <input type="hidden" name="id" value={component.id} />
               <input type="hidden" name="seen" value={component.state} />
-              <select name="state" defaultValue={component.state} aria-label={`State of ${component.name}`} className="rounded-md border border-input bg-card px-2 py-1">
+              <select name="state" defaultValue={component.state} aria-label={`State of ${component.name}`} className="rounded-field border border-input bg-card px-2 py-1">
                 {COMPONENT_STATES.map((s) => <option key={s} value={s}>{COMPONENT_LABEL[s]}</option>)}
               </select>
             </ActionForm>
@@ -81,7 +81,7 @@ async function Manage() {
 
       <h2 className="mt-10 text-lg font-semibold">Incidents</h2>
       {[...active, ...past].map((incident) => (
-        <article key={incident.id} className="mt-4 rounded-lg border border-border p-4">
+        <article key={incident.id} className="mt-4 rounded-panel border border-border p-4">
           <h3 className="font-medium">{incident.title}</h3>
           <p className="mb-3 text-sm text-muted-foreground">
             {INCIDENT_LABEL[incident.updates[0]?.state ?? "investigating"]}: {incident.updates[0]?.body}

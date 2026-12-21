@@ -34,7 +34,7 @@ async function Content() {
   ];
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Content</h1>
+      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Content</h1>
       {groups.map((group) => (
         <div key={group.path} className="mt-8">
           <div className="flex items-center justify-between">

@@ -15,9 +15,9 @@ export const when = (date: Date) =>
 export function Conversation({ messages, token }: { messages: Message[]; token?: string }) {
   const suffix = token ? `?token=${encodeURIComponent(token)}` : "";
   return (
-    <ol className="space-y-3">
+    <ol className="space-y-4">
       {messages.map((message) => (
-        <li key={message.id} className={`rounded-lg border p-4 ${message.internal ? "border-dashed border-brand" : "border-border"} ${message.authorKind === "agent" ? "bg-card" : ""}`}>
+        <li key={message.id} className={`rounded-panel border p-4 ${message.internal ? "border-dashed border-brand" : "border-border"} ${message.authorKind === "agent" ? "bg-tint sm:mr-8" : "bg-surface sm:ml-8"}`}>
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{message.authorName}</span>
             {message.internal && " · Internal note"} · {when(message.createdAt)}

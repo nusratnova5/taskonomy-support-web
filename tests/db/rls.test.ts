@@ -3,8 +3,8 @@ import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 
-// Supabase serves the public schema over its web API, so a table without
-// row level security can be read with the publishable key.
+// Managed Postgres hosts can serve the public schema over a web API, where a table
+// without row level security is readable by anyone.
 describe("row level security", () => {
   it("is on for every table", () => {
     const tables = Object.values(schema as Record<string, unknown>).filter((value) => is(value, PgTable));

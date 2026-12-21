@@ -11,12 +11,15 @@ cd taskonomy-support-web
 cp .env.production.example .env
 ```
 
-Fill in `.env`. In Supabase, allow the redirect `https://support.taskonomy.app/auth/callback**`.
+Fill in `.env`: the database password, `AUTH_SECRET` (`openssl rand -base64 32`), and
+`SMTP_URL` with `MAIL_FROM`. Without email nobody can create an account.
 
 ```bash
 docker compose up -d --build
 docker compose run --rm setup npm run admin:add -- you@example.com
 ```
+
+Then create an account with that address at `/signup` and confirm it.
 
 ## Update
 
@@ -46,6 +49,5 @@ docker compose start app housekeeping
 - Point an uptime monitor at `https://support.taskonomy.app/api/health`.
 - Backups and housekeeping log `FAILED:` when they do not work (`docker compose logs backup
   housekeeping`). Nothing alerts you by itself.
-- Check the sign-in rate limits in Supabase: sign-in goes straight there, not through this site.
 - Server errors appear in `docker compose logs app`, one line each. Send them to a log or
   error service if you want alerts.

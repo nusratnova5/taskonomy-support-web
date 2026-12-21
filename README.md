@@ -19,19 +19,20 @@ Fill in `.env.local`:
 | Name | Value |
 |---|---|
 | `DATABASE_URL` | `postgres://localhost:5432/taskonomy_support` |
-| `NEXT_PUBLIC_SUPABASE_URL` | the Taskonomy app's Supabase project address |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | its publishable key (never the service role key) |
+| `AUTH_SECRET` | a long random value: `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
 
-In Supabase, add `http://localhost:3000/auth/callback**` to the allowed redirect addresses. The `**` is needed because the address carries `?next=`.
-
 Email and file storage settings are explained in `.env.example`. Set `SMTP_URL` and
-`MAIL_FROM` before launch: without them nobody is told about replies, and the contact
-form cannot send its private link.
+`MAIL_FROM` before launch: without them nobody can confirm a new account or reset a
+password, nobody is told about replies, and the contact form cannot send its private
+link. In development the email is printed in the terminal instead.
 
-The contact form limits requests per visitor using `x-forwarded-for`, so the site must
-run behind a proxy that sets `x-real-ip`, or appends the visitor's address to
-`x-forwarded-for`. Only the last address in that header is trusted.
+People create their own account at `/signup`. A team address added with `admin:add`
+gets the team area once that person has signed up and confirmed it.
+
+Requests are limited per visitor, so the site must run behind a proxy that sets
+`x-real-ip`. The contact form also accepts the last address in `x-forwarded-for`; the
+per-visitor limit on sign-in does not.
 A CAPTCHA is not built in; add one if the form is abused.
 
 ```bash

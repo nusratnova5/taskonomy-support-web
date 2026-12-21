@@ -1,3 +1,4 @@
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -35,7 +36,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight">Reports</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>Reports</h1>
       <nav aria-label="Period" className="mt-2 flex gap-4 text-sm">
         {PERIODS.map((period) => (
           <Link key={period} href={`/admin/reports?days=${period}`} aria-current={period === days ? "page" : undefined} className={period === days ? "font-bold" : "underline"}>
@@ -51,7 +52,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
           </div>
         ))}
       </dl>
-      <h2 className="mt-8 text-lg font-semibold">Searches that found nothing</h2>
+      <h2 className={`mt-8 ${sectionTitle}`}>Searches that found nothing</h2>
       {data.noResults.length === 0 && <p className="text-muted-foreground">None.</p>}
       <ul className="divide-y divide-border">
         {data.noResults.map((row) => (
@@ -61,7 +62,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
           </li>
         ))}
       </ul>
-      <h2 className="mt-8 text-lg font-semibold">Guide ratings, most unhelpful first</h2>
+      <h2 className={`mt-8 ${sectionTitle}`}>Guide ratings, most unhelpful first</h2>
       {data.guides.length === 0 && <p className="text-muted-foreground">No votes yet.</p>}
       <ul className="divide-y divide-border">
         {data.guides.map((guide) => (

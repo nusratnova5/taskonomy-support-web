@@ -1,3 +1,4 @@
+import { sectionTitle } from "@/components/ui/styles";
 import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -30,7 +31,7 @@ export default async function FaqPage() {
       )}
       {[...byTopic].map(([topic, list]) => (
         <div key={topic} id={anchor(topic)} className="mt-10 scroll-mt-6">
-          <h2 className="mb-1 text-[1.0625rem] font-semibold">{topic}</h2>
+          <h2 className={`mb-1 ${sectionTitle}`}>{topic}</h2>
           {list.map((faq) => (
             <details key={faq.id} id={`faq-${faq.id}`} className="fold group border-b border-border">
               <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-medium hover:text-brand [&::-webkit-details-marker]:hidden">

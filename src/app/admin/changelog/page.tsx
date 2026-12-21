@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -23,7 +24,7 @@ async function Entries() {
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Changelog</h1>
+        <h1 className={pageTitle}>Changelog</h1>
         <Link href="/admin/changelog/new" className="underline">Add new</Link>
       </div>
       <ul className="mt-4 divide-y divide-border">

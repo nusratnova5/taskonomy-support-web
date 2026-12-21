@@ -1,3 +1,4 @@
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,8 +26,11 @@ async function Settings() {
   const [team, tags] = await Promise.all([listTeam(getDb()), listTags(getDb())]);
   return (
     <section className="mx-auto max-w-2xl">
-      <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">Team</h1>
+      <p className="flex gap-4 text-sm">
+        <Link href="/admin" className="underline">All tickets</Link>
+        <Link href="/admin/design" className="underline">Design system</Link>
+      </p>
+      <h1 className={`mt-2 mb-4 ${pageTitle}`}>Team</h1>
       <ul className="divide-y divide-border">
         {team.map((member) => (
           <li key={member.email} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -39,7 +43,7 @@ async function Settings() {
           </li>
         ))}
       </ul>
-      <h2 className="mt-8 mb-2 text-lg font-semibold">Add or change someone</h2>
+      <h2 className={`mt-8 mb-2 ${sectionTitle}`}>Add or change someone</h2>
       <ActionForm action={addMember} submit="Save" done="Saved.">
         <label className="block">
           Email they sign up with here
@@ -53,7 +57,7 @@ async function Settings() {
           </select>
         </label>
       </ActionForm>
-      <h2 className="mt-10 mb-2 text-lg font-semibold">Ticket tags</h2>
+      <h2 className={`mt-10 mb-2 ${sectionTitle}`}>Ticket tags</h2>
       {tags.length === 0 && <p className="text-muted-foreground">No tags yet. Add one from a ticket.</p>}
       <ul className="divide-y divide-border">
         {tags.map((tag) => (

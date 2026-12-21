@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { field } from "@/components/form-styles";
@@ -37,7 +38,7 @@ export function EditorPage({ title, error, children }: { title: string; error?: 
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin/content" className="text-sm underline">All content</Link>
-      <h1 className="mt-2 mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">{title}</h1>
+      <h1 className={`mt-2 mb-4 ${pageTitle}`}>{title}</h1>
       {error && <p role="alert" className="mb-4 text-danger">{error}</p>}
       {children}
     </section>

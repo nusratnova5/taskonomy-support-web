@@ -1,3 +1,4 @@
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -35,10 +36,10 @@ async function Manage() {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 text-[1.875rem] leading-tight font-bold tracking-tight">Status</h1>
+      <h1 className={`mt-2 ${pageTitle}`}>Status</h1>
       <p className="text-muted-foreground">Changes show on the public page at once.</p>
 
-      <h2 className="mt-6 text-lg font-semibold">Parts</h2>
+      <h2 className={`mt-6 ${sectionTitle}`}>Parts</h2>
       <ul className="divide-y divide-border">
         {components.map((component) => (
           <li key={component.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -66,7 +67,7 @@ async function Manage() {
         </label>
       </ActionForm>
 
-      <h2 className="mt-10 mb-2 text-lg font-semibold">New incident</h2>
+      <h2 className={`mt-10 mb-2 ${sectionTitle}`}>New incident</h2>
       <ActionForm action={openIncident} submit="Publish incident" done="Published.">
         <label className="block">
           Title
@@ -79,7 +80,7 @@ async function Manage() {
         </label>
       </ActionForm>
 
-      <h2 className="mt-10 text-lg font-semibold">Incidents</h2>
+      <h2 className={`mt-10 ${sectionTitle}`}>Incidents</h2>
       {[...active, ...past].map((incident) => (
         <article key={incident.id} className="mt-4 rounded-panel border border-border p-4">
           <h3 className="font-medium">{incident.title}</h3>

@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { asc } from "drizzle-orm";
 import { Suspense } from "react";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "New ticket", robots: { index: false 
 export default function NewTicketPage() {
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">New ticket</h1>
+      <h1 className={`mb-4 ${pageTitle}`}>New ticket</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <NewTicket />
       </Suspense>

@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
@@ -31,7 +32,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/changelog/[id]
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin/changelog" className="text-sm underline">All updates</Link>
-      <h1 className="mt-2 mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">{id ? "Edit update" : "New update"}</h1>
+      <h1 className={`mt-2 mb-4 ${pageTitle}`}>{id ? "Edit update" : "New update"}</h1>
       <ActionForm action={submitEntry} submit="Save" fieldsKey={version} saved={saved}>
         <input type="hidden" name="id" value={id ?? ""} />
         <input type="hidden" name="version" value={version} />

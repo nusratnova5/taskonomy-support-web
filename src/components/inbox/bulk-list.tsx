@@ -1,5 +1,6 @@
 "use client";
 
+import { chip } from "@/components/ui/styles";
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
 import { bulkChange } from "@/app/admin/actions";
@@ -25,7 +26,7 @@ export type ListRow = {
 
 type Props = { rows: ListRow[]; agents: string[]; tags: { id: number; name: string }[] };
 
-const control = "rounded-full bg-muted px-2.5 py-1 text-xs font-medium";
+const control = chip();
 
 export function BulkList({ rows, agents, tags }: Props) {
   const [picked, setPicked] = useState<number[]>([]);
@@ -61,7 +62,7 @@ export function BulkList({ rows, agents, tags }: Props) {
 
   const urgent = rows.filter((row) => row.priority === "urgent");
   const item = (row: ListRow) => (
-    <li key={row.id} className={`group flex items-start gap-2.5 rounded-xl px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
+    <li key={row.id} className={`group flex items-start gap-2.5 rounded-field px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
       {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun. */}
       <label className="relative mt-0.5 flex size-9 shrink-0 cursor-pointer items-center justify-center">
         <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible"}`} />
@@ -73,14 +74,14 @@ export function BulkList({ rows, agents, tags }: Props) {
           onChange={(e) => setPicked(e.target.checked ? [...chosen, row.id] : chosen.filter((id) => id !== row.id))}
         />
       </label>
-      <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control text-[0.8125rem] leading-snug">
+      <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control text-sm leading-snug">
         <span className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{row.customer}</span>
-          <span className="shrink-0 text-[0.6875rem] text-muted-foreground">{row.age}</span>
+          <span className="shrink-0 text-2xs text-muted-foreground">{row.age}</span>
         </span>
         <span className="block truncate font-medium">{row.subject}</span>
         <span className="block truncate text-muted-foreground">{row.preview}</span>
-        <span className="mt-1 flex items-center gap-1 overflow-hidden text-[0.6875rem] whitespace-nowrap">
+        <span className="mt-1 flex items-center gap-1 overflow-hidden text-2xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
           {row.status !== "open" && <span className="rounded-full border border-border px-1.5">{TEAM_STATUS_LABEL[row.status]}</span>}
           {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-1.5">{t.name}</span>)}
@@ -115,7 +116,7 @@ export function BulkList({ rows, agents, tags }: Props) {
         </div>
       )}
       {urgent.length > 0 && (
-        <div className="m-2 rounded-2xl bg-warning/10 p-1">
+        <div className="m-2 rounded-panel bg-warning/10 p-1">
           <h2 className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold">
             <Zap aria-hidden className="size-3.5 text-warning" /> Urgent
           </h2>

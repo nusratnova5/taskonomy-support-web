@@ -22,17 +22,17 @@ export function Conversation({ messages, token }: Props) {
   return (
     <ol className="space-y-2.5">
       {messages.map((message) => (
-        <li key={message.id} className={`rounded-2xl border p-3.5 shadow-sm ${message.internal ? "border-warning bg-warning/10" : "border-border bg-surface"}`}>
+        <li key={message.id} className={`rounded-panel border p-3.5 shadow-sm ${message.internal ? "border-warning bg-warning/10" : "border-border bg-surface"}`}>
           <div className="flex items-center gap-2.5">
             <Avatar name={message.authorName} className="size-8 text-xs" />
             {/* The name gives way on a phone, never the "Team note" label. */}
             <p className="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold">
               <span className="truncate">{message.authorName}</span>
-              {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-[0.6875rem] font-semibold">Team note</span>}
+              {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-2xs font-semibold">Team note</span>}
             </p>
             <span className="shrink-0 text-xs text-muted-foreground">{when(message.createdAt)}</span>
           </div>
-          <p className="mt-2.5 text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
+          <p className="mt-2.5 text-base leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
           {message.files.length > 0 && (
             <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
               {message.files.map((file) => (

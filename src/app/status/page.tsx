@@ -1,3 +1,4 @@
+import { sectionTitle } from "@/components/ui/styles";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -18,7 +19,7 @@ export default async function StatusPage() {
   const { components, overall, active, past } = await status();
   const list = (title: string, incidents: typeof active) => (
     <div className="mt-12">
-      <h2 className="text-[1.0625rem] font-semibold">{title}</h2>
+      <h2 className={sectionTitle}>{title}</h2>
       {incidents.map((incident) => (
         <article key={incident.id} className="mt-5">
           <h3 className="font-medium break-words">{incident.title}</h3>

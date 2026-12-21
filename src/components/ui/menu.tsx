@@ -44,7 +44,7 @@ export function Menu({ label, value, items, onPick, disabled, trigger, className
         {trigger}
       </summary>
       {/* Focusable, so a click inside does not count as leaving in Safari. */}
-      <div tabIndex={-1} className={`absolute ${panel} z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1 text-sm text-foreground shadow-float`}>
+      <div tabIndex={-1} className={`absolute ${panel} z-20 mt-1 max-h-64 overflow-y-auto rounded-field border border-border bg-surface p-1 text-sm text-foreground shadow-float`}>
         {items.map((item) =>
           item.href ? (
             <Link key={item.value} href={item.href} scroll={false} aria-current={item.value === value ? "true" : undefined} onClick={(e) => close(e.currentTarget)} className={row(item)}>

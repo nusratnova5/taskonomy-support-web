@@ -1,3 +1,4 @@
+import { iconButton, overline } from "@/components/ui/styles";
 import { asc } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL } from "@/lib/t
 import { FieldSelect, TagEditor, TicketColumns } from "./controls";
 import { ReplyBox } from "./reply-box";
 
-const heading = "mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
+const heading = `mb-2 ${overline}`;
 
 /** The caller has checked that `me` is on the team. */
 export async function TicketPane({ id, query, me }: { id: number; query: InboxQuery; me: string }) {
@@ -86,7 +87,7 @@ export async function TicketPane({ id, query, me }: { id: number; query: InboxQu
   );
 
   const back = (
-    <Link href={inboxHref(query)} aria-label="Back to tickets" data-tip="Back to tickets" data-tip-side="start" className="flex size-8 shrink-0 items-center justify-center rounded-lg text-brand hover:bg-tint lg:hidden">
+    <Link href={inboxHref(query)} aria-label="Back to tickets" data-tip="Back to tickets" data-tip-side="start" className={`${iconButton} lg:hidden`}>
       <ArrowLeft aria-hidden className="size-5" />
     </Link>
   );

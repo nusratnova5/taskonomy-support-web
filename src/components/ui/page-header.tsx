@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -22,7 +23,7 @@ export function PageHeader({ title, description, crumbs, actions }: Props) {
         </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="min-w-0 text-[1.875rem] leading-tight font-bold tracking-tight text-balance break-words">{title}</h1>
+        <h1 className={pageTitle}>{title}</h1>
         {actions}
       </div>
       {description && <p className="mt-2 text-muted-foreground">{description}</p>}

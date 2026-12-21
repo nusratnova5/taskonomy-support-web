@@ -63,7 +63,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
       {/* A new key after each send empties the box and the files. */}
       <div key={state.sent ?? 0} className="flex items-end gap-1.5">
         {files && <FilePicker compact />}
-        <div className="flex min-w-0 flex-1 items-end rounded-[1.25rem] bg-muted pr-1 focus-within:outline-2 focus-within:outline-ring">
+        <div className="flex min-w-0 flex-1 items-end rounded-panel bg-muted pr-1 focus-within:outline-2 focus-within:outline-ring">
           <textarea
             ref={text}
             name="body"
@@ -73,7 +73,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
             aria-label={label}
             placeholder={placeholder}
             onKeyDown={keys}
-            className="field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[0.9375rem] leading-snug outline-none"
+            className="field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-base leading-snug outline-none"
           />
           {saved.length > 0 && (
             <select aria-label="Insert a saved reply" value="" onChange={(e) => insert(e.target.value)} className="mb-1 h-7 w-20 shrink-0 rounded-full bg-surface px-2 text-xs">

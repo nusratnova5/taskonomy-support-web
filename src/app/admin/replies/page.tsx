@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -24,7 +25,7 @@ async function Replies() {
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/admin" className="text-sm underline">All tickets</Link>
-      <h1 className="mt-2 mb-4 text-[1.875rem] leading-tight font-bold tracking-tight">Saved replies</h1>
+      <h1 className={`mt-2 mb-4 ${pageTitle}`}>Saved replies</h1>
       <ul className="mb-8 divide-y divide-border">
         {list.map((reply) => (
           <li key={reply.id} className="py-3">

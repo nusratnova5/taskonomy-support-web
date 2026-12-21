@@ -1,3 +1,4 @@
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { asc } from "drizzle-orm";
 import Link from "next/link";
@@ -34,11 +35,11 @@ async function Content() {
   ];
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Content</h1>
+      <h1 className={pageTitle}>Content</h1>
       {groups.map((group) => (
         <div key={group.path} className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{group.name}</h2>
+            <h2 className={sectionTitle}>{group.name}</h2>
             <Link href={`/admin/content/${group.path}/new`} className="underline">Add new</Link>
           </div>
           <ul className="mt-2 divide-y divide-border">

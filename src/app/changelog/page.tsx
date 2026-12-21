@@ -1,3 +1,4 @@
+import { sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Markdown } from "@/components/markdown";
@@ -24,7 +25,7 @@ export default async function ChangelogPage() {
             <time dateTime={entry.releasedOn}>{day(entry.releasedOn)}</time>
           </p>
           <div className="min-w-0 pb-10 sm:border-l sm:border-border sm:pl-8">
-            <h2 className="mb-3 text-xl font-semibold text-balance break-words">{entry.title}</h2>
+            <h2 className={`mb-3 text-balance break-words ${sectionTitle}`}>{entry.title}</h2>
             <Markdown source={entry.body} />
           </div>
         </article>

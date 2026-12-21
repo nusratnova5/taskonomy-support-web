@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { RowLink } from "@/components/ui/row-link";
@@ -27,7 +28,7 @@ async function Tickets() {
   return (
     <section className="mx-auto max-w-2xl">
       <div className="flex items-center justify-between">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">My tickets</h1>
+        <h1 className={pageTitle}>My tickets</h1>
         <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>
       </div>
       {list.length === 0 && (

@@ -1,12 +1,14 @@
 "use client";
 
+import { buttonClass } from "@/components/ui/button";
+import { iconButton, quietField } from "@/components/ui/styles";
 import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
 import { bulkChange, changeTicket } from "@/app/admin/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 
-const control = "w-full min-w-0 rounded-full bg-muted px-3 py-1.5 text-sm";
+const control = quietField;
 
 const formOf = (values: Record<string, string>) => {
   const data = new FormData();
@@ -77,7 +79,7 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { change("addTag", name); setName(""); } }} className="flex gap-1">
         <input value={name} onChange={(e) => setName(e.target.value)} list={list} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={control} />
         <datalist id={list}>{all.map((tag) => <option key={tag} value={tag} />)}</datalist>
-        <button type="submit" disabled={busy} className="shrink-0 rounded-full px-3 text-sm font-semibold text-brand hover:bg-tint">Add</button>
+        <button type="submit" disabled={busy} className={buttonClass("quiet", false, "sm")}>Add</button>
       </form>
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
     </div>
@@ -95,8 +97,6 @@ type ToolbarProps = {
   people: [string, string][];
 };
 
-const tool = "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground";
-
 /** The icon actions above the conversation. */
 function Toolbar({ ticketId, status, priority, assignee, me, statuses, priorities, people }: ToolbarProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
@@ -105,15 +105,15 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
   const items = (list: [string, string][]) => list.map(([value, label]) => ({ value, label }));
   return (
     <>
-      <button type="button" disabled={busy} data-tip={solved ? "Reopen" : "Solve"} data-tip-side="start" aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={tool}>
+      <button type="button" disabled={busy} data-tip={solved ? "Reopen" : "Solve"} data-tip-side="start" aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={iconButton}>
         {solved ? <RotateCcw aria-hidden className="size-4.5" /> : <Check aria-hidden className="size-4.5" />}
       </button>
-      <Menu tip="Status" label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
-      <Menu tip="Priority" label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={tool} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
+      <Menu tip="Status" label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
+      <Menu tip="Priority" label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
       {assignee !== me && (
-        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className="rounded-full px-2 py-1 text-xs font-semibold text-brand hover:bg-tint">
+        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className={buttonClass("quiet", false, "sm")}>
           Assign to me
         </button>
       )}
@@ -129,7 +129,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
         className="flex h-8 items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
         trigger={
           <>
-            {assignee ? <Avatar name={assignee} className="size-5 text-[0.5625rem]" /> : <UserPlus aria-hidden className="size-4" />}
+            {assignee ? <Avatar name={assignee} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}
             <span className="max-w-24 truncate max-sm:sr-only">{assignee ? assignee.split("@")[0] : "Assign"}</span>
           </>
         }
@@ -146,7 +146,7 @@ export function TicketColumns({ back, actions, thread, composer, details }: { ba
       <div className="relative flex min-w-0 items-center gap-1 border-b border-border bg-surface px-3 py-2">
         {back}
         <Toolbar {...actions} />
-        <button type="button" aria-expanded={open} aria-label="Ticket details and tags" data-tip="Details and tags" data-tip-side="end" onClick={() => setOpen(!open)} className={`${tool} ${open ? "bg-tint text-brand" : ""}`}>
+        <button type="button" aria-expanded={open} aria-label="Ticket details and tags" data-tip="Details and tags" data-tip-side="end" onClick={() => setOpen(!open)} className={`${iconButton} ${open ? "bg-tint text-brand" : ""}`}>
           <PanelRight aria-hidden className="size-4.5" />
         </button>
       </div>

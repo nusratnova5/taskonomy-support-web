@@ -25,7 +25,7 @@ export default async function HomePage() {
       )}
 
       <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-14">
-        <h1 className="mb-7 text-[1.875rem] leading-tight font-bold tracking-tight text-balance sm:text-[2.75rem]">How can we help?</h1>
+        <h1 className="mb-7 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
         <div data-home-search>
           <SearchBox hint />
         </div>
@@ -46,7 +46,7 @@ export default async function HomePage() {
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {topics.map((topic) => (
             <li key={topic.slug}>
-              <h3 className="flex items-center gap-3 text-[1.0625rem] font-semibold">
+              <h3 className="flex items-center gap-3 text-heading font-semibold">
                 <TopicIcon slug={topic.slug} />
                 <Link href={`/docs/${topic.slug}`} className="hover:text-brand">{topic.title}</Link>
               </h3>

@@ -39,7 +39,7 @@ function save(open: boolean) {
   listeners.forEach((listener) => listener());
 }
 
-const item = "flex h-10 shrink-0 items-center gap-3 rounded-xl transition-colors hover:bg-white/10";
+const item = "flex h-10 shrink-0 items-center gap-3 rounded-field transition-colors hover:bg-white/10";
 
 /** Collapsed, the name is a hover label; expanded, it is written out from the medium width up. */
 function shape(open: boolean, label: string) {
@@ -78,7 +78,7 @@ export function Rail({ admin }: { admin: boolean }) {
   const Toggle = open ? PanelLeftClose : PanelLeftOpen;
   const toggle = open ? "Collapse sidebar" : "Expand sidebar";
   return (
-    <nav aria-label="Team area" className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto bg-[oklch(0.19_0.012_155)] px-2 text-[oklch(0.85_0.01_150)] md:h-auto md:flex-col md:items-stretch md:overflow-visible md:py-3 ${open ? "md:w-48" : "md:w-14"}`}>
+    <nav aria-label="Team area" className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto bg-rail px-2 text-rail-foreground md:h-auto md:flex-col md:items-stretch md:overflow-visible md:py-3 ${open ? "md:w-48" : "md:w-14"}`}>
       <button type="button" aria-expanded={open} onClick={() => save(!open)} {...shape(open, toggle)} className={`${shape(open, toggle).className} max-md:hidden`}>
         <Toggle aria-hidden className="size-5 shrink-0" />
         <Name open={open}>Collapse</Name>

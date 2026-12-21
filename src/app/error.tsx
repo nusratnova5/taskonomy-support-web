@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTitle } from "@/components/ui/styles";
 import Link from "next/link";
 import { SearchBox } from "@/components/search/search-box";
 import { buttonClass } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { buttonClass } from "@/components/ui/button";
 export default function ErrorPage({ retry }: { error: Error; retry: () => void }) {
   return (
     <section className="mx-auto max-w-xl py-10 text-center">
-      <h1 className="text-[1.875rem] font-bold tracking-tight">Something went wrong</h1>
+      <h1 className={pageTitle}>Something went wrong</h1>
       <p className="mt-2 text-muted-foreground">
         Please try again. If it keeps happening, email info@taskonomy.app.
       </p>

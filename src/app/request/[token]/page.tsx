@@ -1,3 +1,4 @@
+import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -28,7 +29,7 @@ async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">
   if (!ticket) {
     return (
       <section className="mx-auto max-w-md">
-        <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">This link has expired</h1>
+        <h1 className={pageTitle}>This link has expired</h1>
         <p className="mt-2">Please <Link href="/contact" className="underline">send us a new message</Link>.</p>
       </section>
     );

@@ -1,3 +1,5 @@
+import { Panel } from "@/components/ui/panel";
+import { pageTitle, sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { Suspense } from "react";
@@ -12,7 +14,7 @@ export const metadata: Metadata = { title: "Account", robots: { index: false } }
 export default function AccountPage() {
   return (
     <section className="mx-auto max-w-sm">
-      <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight">Account</h1>
+      <h1 className={pageTitle}>Account</h1>
       <Suspense fallback={<p className="mt-4">Loading…</p>}>
         <Account />
       </Suspense>
@@ -30,13 +32,15 @@ async function Account() {
   return (
     <>
       <p className="mt-2 break-words text-muted-foreground">{user.email}</p>
-      <h2 className="mt-8 text-[1.0625rem] font-bold">Change password</h2>
-      <PasswordForm />
+      <Panel className="mt-6">
+        <h2 className={sectionTitle}>Change password</h2>
+        <PasswordForm />
+      </Panel>
       {role && (
-        <>
-          <h2 className="mt-8 text-[1.0625rem] font-bold">Two-step sign-in</h2>
+        <Panel className="mt-4">
+          <h2 className={sectionTitle}>Two-step sign-in</h2>
           <SecondStep enabled={Boolean(row?.secondStep)} />
-        </>
+        </Panel>
       )}
     </>
   );

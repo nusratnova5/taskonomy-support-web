@@ -16,6 +16,17 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-heading: 1.0625rem;
+  --text-heading--line-height: 1.5rem;
+  --text-title: 1.875rem;
+  --text-title--line-height: 2.25rem;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.1;
+  /* Three corner sizes: small controls, fields and buttons, panels. Anything else is fully round. */
   --radius-control: 8px;
   --radius-field: 12px;
   --radius-panel: 16px;
@@ -25,6 +36,9 @@
 /* Brand green from the Taskonomy app, on lighter, quieter surfaces of our own. */
 :root {
   color-scheme: dark;
+  /* The team sidebar stays dark in both themes. */
+  --rail: oklch(0.19 0.012 155);
+  --rail-foreground: oklch(0.85 0.01 150);
   --background: oklch(0.16 0.008 155);
   --foreground: oklch(0.95 0.006 150);
   --surface: oklch(0.205 0.01 155);

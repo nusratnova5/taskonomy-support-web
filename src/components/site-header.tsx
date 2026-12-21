@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountMenu } from "@/components/account-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
@@ -13,7 +15,9 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-4 text-sm" aria-label="Main">
           <a href="https://taskonomy.app/">taskonomy.app</a>
-          <Link href="/login">Sign in</Link>
+          <Suspense fallback={<Link href="/login">Sign in</Link>}>
+            <AccountMenu />
+          </Suspense>
           <ThemeToggle />
         </nav>
       </div>

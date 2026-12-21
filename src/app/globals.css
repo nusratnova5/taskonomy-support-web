@@ -22,13 +22,60 @@
 }
 
 :root {
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-right: env(safe-area-inset-right, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-left: env(safe-area-inset-left, 0px);
+  color-scheme: dark;
+  --radius: 0.625rem;
+
+  /* Charcoal neutrals — near-zero chroma (no purple cast) */
+  --background: oklch(0.145 0.006 150);
+  --foreground: oklch(0.96 0.005 150);
+  --surface: oklch(0.185 0.007 150);
+  --surface-2: oklch(0.235 0.008 150);
+
+  --card: oklch(0.185 0.007 150);
+  --card-foreground: oklch(0.96 0.005 150);
+  --popover: oklch(0.2 0.007 150);
+  --popover-foreground: oklch(0.96 0.005 150);
+
+  --primary: oklch(0.96 0.005 150);
+  --primary-foreground: oklch(0.16 0.008 150);
+
+  --secondary: oklch(0.265 0.008 150);
+  --secondary-foreground: oklch(0.96 0.005 150);
+
+  --muted: oklch(0.25 0.007 150);
+  --muted-foreground: oklch(0.68 0.012 150);
+
+  --accent: oklch(0.255 0.01 155);
+  --accent-foreground: oklch(0.96 0.005 150);
+
+  /* Deep green brand — restrained chroma */
+  --brand: oklch(0.62 0.12 155);
+  --brand-foreground: oklch(0.14 0.02 155);
+
+  --success: oklch(0.7 0.13 155);
+  /* Restrained professional blue — status “in progress” (distinct from green success) */
+  --info: oklch(0.62 0.1 250);
+  --warning: oklch(0.78 0.12 80);
+  --danger: oklch(0.64 0.18 25);
+  --destructive: oklch(0.64 0.18 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.09);
+  --ring: oklch(0.62 0.12 155);
+
+  --sidebar: oklch(0.125 0.006 150);
+  --sidebar-foreground: oklch(0.92 0.005 150);
+  --sidebar-primary: oklch(0.62 0.12 155);
+  --sidebar-primary-foreground: oklch(0.14 0.02 155);
+  --sidebar-accent: oklch(0.2 0.008 150);
+  --sidebar-accent-foreground: oklch(0.96 0.005 150);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --sidebar-ring: oklch(0.62 0.12 155);
 }
 
 .light {
+  color-scheme: light;
   --background: oklch(0.965 0.005 150);
   --foreground: oklch(0.2 0.012 150);
   --surface: oklch(1 0 0);

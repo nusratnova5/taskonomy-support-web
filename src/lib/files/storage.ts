@@ -22,7 +22,8 @@ function s3() {
 /** Keys are our own UUIDs; anything else is refused so no path can escape. */
 function localPath(key: string): string {
   if (!/^[0-9a-f-]{36}$/.test(key)) throw new Error("Bad file key");
-  return path.join(process.env.STORAGE_DIR || path.join(process.cwd(), ".storage"), key);
+  // The folder is chosen at run time; the build must not try to bundle it.
+  return path.join(/*turbopackIgnore: true*/ process.env.STORAGE_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), ".storage"), key);
 }
 
 export async function putFile(key: string, bytes: Uint8Array, contentType: string) {
@@ -39,7 +40,7 @@ export async function putFile(key: string, bytes: Uint8Array, contentType: strin
 /** With S3 this is a link that works for one minute. */
 export async function getFile(key: string, disposition: string): Promise<Download> {
   const bucket = s3();
-  if (!bucket) return { bytes: await readFile(localPath(key)) };
+  if (!bucket) return { bytes: await readFile(/*turbopackIgnore: true*/ localPath(key)) };
   const command = new GetObjectCommand({ Bucket: bucket.bucket, Key: key, ResponseContentDisposition: disposition });
   return { url: await getSignedUrl(bucket.client, command, { expiresIn: 60 }) };
 }

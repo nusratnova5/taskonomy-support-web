@@ -13,6 +13,9 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <section className="mx-auto max-w-sm">
       <h1 className="text-2xl font-bold">Sign in</h1>
       <p className="mt-2 text-muted-foreground">Use your Taskonomy account.</p>
+      <p className="mt-2 text-sm">
+        Cannot sign in? <a href="/contact" className="underline">Contact us</a>.
+      </p>
       <Suspense fallback={<p className="mt-6">Loading…</p>}>
         <Login searchParams={searchParams} />
       </Suspense>

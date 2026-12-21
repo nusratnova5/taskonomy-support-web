@@ -44,3 +44,18 @@ export async function searchContent(db: Database, query: string): Promise<Hit[]>
 export async function logSearch(db: Database, query: string, results: number): Promise<void> {
   await db.insert(searchLog).values({ query: query.slice(0, MAX_QUERY), results });
 }
+
+/** Guides sharing any word with a ticket subject. Looser than search on purpose. */
+export async function suggestGuides(db: Database, subject: string): Promise<{ title: string; href: string }[]> {
+  const words = (subject.slice(0, MAX_QUERY).match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => word.length > 2);
+  if (!words.length) return [];
+  const match = sql`to_tsquery('english', ${words.map((word) => `${word}:*`).join(" | ")})`;
+  const { rows } = await db.execute<{ title: string; href: string }>(sql`
+    select a.title, '/docs/' || t.slug || '/' || a.slug as href
+    from articles a join topics t on t.id = a.topic_id
+    where a.status = 'published' and a.search @@ ${match}
+    order by ts_rank(a.search, ${match}) desc, a.title
+    limit 4
+  `);
+  return rows;
+}

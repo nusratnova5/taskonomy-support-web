@@ -1,0 +1,67 @@
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { tickets } from "@/db/schema";
+import { close, db, empty, setup } from "./helpers";
+
+const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann" };
+let signedIn: typeof ann | null = ann;
+const told = vi.fn();
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "1.2.3.4" }) }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`redirect:${url}`);
+  },
+}));
+vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
+vi.mock("@/lib/auth/session", () => ({
+  requireUser: async () => {
+    if (!signedIn) throw new Error("redirect:/login");
+    return signedIn;
+  },
+}));
+vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told }));
+vi.mock("@/lib/workspace", () => ({ myWorkspaces: async () => [{ id: "w1", name: "Mine", plan: "Growth", role: "owner" }] }));
+
+const { submitTicket, submitReply } = await import("@/app/tickets/actions");
+const { submitContact } = await import("@/app/contact/actions");
+
+beforeAll(setup);
+beforeEach(async () => {
+  await empty();
+  signedIn = ann;
+  told.mockClear();
+});
+afterAll(close);
+
+const form = (values: Record<string, string>) => {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(values)) data.set(key, value);
+  return data;
+};
+const ticket = { subject: "S", body: "B", priority: "normal", workspace: "someone-elses" };
+
+it("needs a signed-in customer", async () => {
+  signedIn = null;
+  await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/login");
+  await expect(submitReply({}, form({ id: "1", body: "x" }))).rejects.toThrow("redirect:/login");
+});
+
+it("saves the ticket with the workspace it read itself", async () => {
+  await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
+  expect(await db.select().from(tickets)).toMatchObject([{ workspaceName: "Mine", workspacePlan: "Growth", requesterId: ann.id }]);
+  expect(told).toHaveBeenCalledTimes(2);
+});
+
+const contact = (email: string, extra: Record<string, string> = {}) => submitContact({}, form({ name: "V", email, message: "Locked out", ...extra }));
+
+it("ignores scripts that fill the hidden field", async () => {
+  expect(await contact("v@x.com", { website: "spam" })).toEqual({ sent: 1 });
+  expect(await db.select().from(tickets)).toHaveLength(0);
+});
+
+it("will not email one address over and over", async () => {
+  for (let i = 0; i < 3; i++) expect(await contact("v@x.com")).toEqual({ sent: 1 });
+  expect(await contact("V@x.com")).toHaveProperty("error");
+  expect(await db.select().from(tickets)).toHaveLength(3);
+});

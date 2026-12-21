@@ -41,7 +41,7 @@ async function Settings() {
       <h2 className="mt-8 mb-2 text-lg font-semibold">Add or change someone</h2>
       <ActionForm action={addMember} submit="Save" done="Saved.">
         <label className="block">
-          Email of their Taskonomy account
+          Email they sign up with here
           <input type="email" name="email" required maxLength={200} className={field} />
         </label>
         <label className="block">

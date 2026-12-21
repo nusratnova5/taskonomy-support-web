@@ -1,54 +1,32 @@
 import "server-only";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { getAgentRole, type AgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
-import { upsertUser } from "@/db/users";
-import { AUTH_DEADLINE_MS, withDeadline } from "@/lib/deadline";
-import { createServerSupabase } from "@/lib/supabase/server";
-import { assuranceLevel, needsSecondStep } from "./assurance";
-import { toSessionUser, type SessionUser } from "./session-user";
+import { getAuth } from "./server";
 
-export type { SessionUser };
+export type SessionUser = { id: string; email: string; name: string | null };
 
-type Session = { user: SessionUser | null; secondStepPending: boolean };
-
-const SIGNED_OUT: Session = { user: null, secondStepPending: false };
-
-/** getUser() asks Supabase, so a forged or stale cookie does not count. */
-export const readSession = cache(async (): Promise<Session> => {
-  const supabase = await createServerSupabase();
-  if (!supabase) return SIGNED_OUT;
-
-  let pending = false;
-  const load = async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return null;
-    const claims = (await supabase.auth.getClaims()).data?.claims;
-    pending = needsSecondStep(assuranceLevel(data.user.factors, claims?.aal));
-    return data.user;
-  };
-  const user = await toSessionUser(() => withDeadline(load(), AUTH_DEADLINE_MS));
-  if (!user) return SIGNED_OUT;
-  if (pending) return { user: null, secondStepPending: true };
-
+/** Looked up in the database, so a revoked or forged cookie does not count. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const request = await headers();
   try {
-    await upsertUser(getDb(), user);
+    // Renewing is left to proxy.ts, which can also send the new cookie.
+    const session = await getAuth().api.getSession({ headers: request, query: { disableRefresh: true } });
+    // Team roles go by address, so an unproven address is nobody.
+    if (!session?.user.emailVerified) return null;
+    return { id: session.user.id, email: session.user.email, name: session.user.name || null };
   } catch (error) {
-    console.error("Could not save the user", error);
+    console.error("Could not read the signed-in user", error);
+    return null;
   }
-  return { user, secondStepPending: false };
 });
 
-export async function getSessionUser(): Promise<SessionUser | null> {
-  return (await readSession()).user;
-}
-
 export async function requireUser(next: string): Promise<SessionUser> {
-  const { user, secondStepPending } = await readSession();
+  const user = await getSessionUser();
   if (user) return user;
-  const page = secondStepPending ? "/login/verify" : "/login";
-  redirect(`${page}?next=${encodeURIComponent(next)}`);
+  redirect(`/login?next=${encodeURIComponent(next)}`);
 }
 
 export async function requireAgent(): Promise<SessionUser & { role: AgentRole }> {

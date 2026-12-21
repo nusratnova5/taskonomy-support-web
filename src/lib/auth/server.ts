@@ -9,6 +9,7 @@ import { getDb, type Database } from "@/db/client";
 import { normalizeEmail } from "@/db/email";
 import { hit } from "@/db/rate-limit";
 import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/db/schema";
+import { readEnv } from "@/lib/env";
 import { HOUR } from "@/lib/form";
 import { confirmMail, existingMail, resetMail } from "@/lib/mail/account";
 import { sendMail, type Mail } from "@/lib/mail/send";
@@ -92,8 +93,9 @@ let instance: Auth | undefined;
 
 /** Built on first use, so `npm run build` needs no database or settings. */
 export function getAuth(): Auth {
-  const { AUTH_SECRET, NEXT_PUBLIC_SITE_URL } = process.env;
-  if (!AUTH_SECRET || !NEXT_PUBLIC_SITE_URL) throw new Error("Missing or invalid settings: AUTH_SECRET, NEXT_PUBLIC_SITE_URL");
-  instance ??= createAuth(getDb(), { secret: AUTH_SECRET, siteUrl: NEXT_PUBLIC_SITE_URL, send: sendMail });
+  if (!instance) {
+    const { authSecret, siteUrl } = readEnv(process.env);
+    instance = createAuth(getDb(), { secret: authSecret, siteUrl, send: sendMail });
+  }
   return instance;
 }

@@ -1,111 +1,40 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { emailCodeError } from "@/lib/auth/email-code";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
+import Link from "next/link";
+import { useState } from "react";
 import { button, field } from "@/components/form-styles";
+import { useSubmit } from "@/components/use-submit";
+import { authClient } from "@/lib/auth/client";
 
-type Mode = "password" | "code" | "verify";
-
-export function LoginForm({ next, linkFailed }: { next: string; linkFailed: boolean }) {
-  const [mode, setMode] = useState<Mode>("password");
+export function LoginForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(linkFailed ? "That sign-in link did not work. Please try again, or sign in with an email code." : "");
-
-  const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-  // A full page load, so the server sees the new session cookie.
-  const done = () => window.location.assign(next);
-
-  async function run(task: () => Promise<string | null>) {
-    setBusy(true);
-    setError("");
-    try {
-      setError((await task()) ?? "");
-    } catch {
-      setError("We could not reach the sign-in service. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    void run(async () => {
-      const { auth } = createBrowserSupabase();
-      if (mode === "password") {
-        const { error } = await auth.signInWithPassword({ email, password });
-        if (error) return error.message;
-        done();
-      } else if (mode === "code") {
-        const { error } = await auth.signInWithOtp({
-          email,
-          options: { shouldCreateUser: false, emailRedirectTo: callback() },
-        });
-        const message = emailCodeError(error);
-        if (message) return message;
-        setMode("verify");
-      } else {
-        const { error } = await auth.verifyOtp({ email, token: code.trim(), type: "email" });
-        if (error) return error.message;
-        done();
-      }
-      return null;
-    });
-  }
+  const { busy, error, submit } = useSubmit(async () => {
+    const { data, error } = await authClient.signIn.email({ email, password });
+    if (error?.code === "EMAIL_NOT_VERIFIED") return "Confirm your email first. We have sent you a new link.";
+    if (error) return error.message ?? "Sign-in failed.";
+    // A full page load, so the server sees the new session cookie.
+    const second = data && "twoFactorRedirect" in data;
+    window.location.assign(second ? `/login/verify?next=${encodeURIComponent(next)}` : next);
+    return null;
+  });
 
   return (
     <div className="mt-6 space-y-4">
-      {error && (
-        <p role="alert" className="text-danger">
-          {error}
-        </p>
-      )}
-      {/* Always present, so screen readers announce the text when it appears. */}
-      <p role="status">
-        {mode === "verify" && "If that address has an account, we have sent a code."}
-      </p>
+      {error && <p role="alert" className="text-danger">{error}</p>}
       <form onSubmit={submit} className="space-y-4">
-        {mode !== "verify" && (
-          <label className="block">
-            Email
-            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-          </label>
-        )}
-        {mode === "password" && (
-          <label className="block">
-            Password
-            <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
-          </label>
-        )}
-        {mode === "verify" && (
-          <label className="block">
-            Code from the email
-            <input autoFocus inputMode="numeric" required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className={field} />
-          </label>
-        )}
-        <button type="submit" disabled={busy} className={button}>
-          {mode === "code" ? "Email me a code" : "Sign in"}
-        </button>
+        <label className="block">
+          Email
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+        </label>
+        <label className="block">
+          Password
+          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+        </label>
+        <button type="submit" disabled={busy} className={button}>Sign in</button>
       </form>
-      {mode === "verify" && (
-        <button type="button" className="block text-sm underline" onClick={() => setMode("code")}>
-          Send a new code
-        </button>
-      )}
-      <button type="button" className="block text-sm underline" onClick={() => setMode(mode === "password" ? "code" : "password")}>
-        {mode === "password" ? "Sign in with an email code instead" : "Sign in with a password instead"}
-      </button>
-      <p className="text-sm text-muted-foreground">
-        Usually sign in to Taskonomy with Google? Use an email code.
-      </p>
-      <p className="text-sm">
-        <a className="underline" href="https://taskonomy.app/auth?mode=forgot-password">
-          Forgot password?
-        </a>
-      </p>
+      <p className="text-sm"><Link className="underline" href="/forgot-password">Forgot password?</Link></p>
+      <p className="text-sm">New here? <Link className="underline" href="/signup">Create an account</Link>.</p>
     </div>
   );
 }

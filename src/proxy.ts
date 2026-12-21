@@ -1,28 +1,14 @@
-import { createServerClient } from "@supabase/ssr";
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_DEADLINE_MS, withDeadline } from "@/lib/deadline";
-import { cookieOptions, supabaseConfig } from "@/lib/supabase/config";
+import { getAuth } from "@/lib/auth/server";
 
-/** Keeps the session cookie fresh. Access checks stay in the pages. */
+/** Renews the session cookie while it is used. Access checks stay in the pages. */
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const config = supabaseConfig();
-  if (!config) return response;
-
-  const supabase = createServerClient(config.url, config.key, {
-    cookieOptions,
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list, headers) => {
-        list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value));
-      },
-    },
-  });
+  const response = NextResponse.next();
+  if (!getSessionCookie(request)) return response;
   try {
-    await withDeadline(supabase.auth.getClaims(), AUTH_DEADLINE_MS);
+    const { headers } = await getAuth().api.getSession({ headers: request.headers, returnHeaders: true });
+    headers.getSetCookie().forEach((cookie) => response.headers.append("set-cookie", cookie));
   } catch (error) {
     console.error("Could not refresh the session", error);
   }
@@ -31,5 +17,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Uploads check the session themselves; see api/attachments/route.ts.
-  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|api/attachments|api/health).*)"],
+  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|api/attachments|api/auth|api/health).*)"],
 };

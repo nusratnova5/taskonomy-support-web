@@ -2,15 +2,13 @@ import { z } from "zod";
 
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
-  NEXT_PUBLIC_SUPABASE_URL: z.url(),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  AUTH_SECRET: z.string().min(32),
   NEXT_PUBLIC_SITE_URL: z.url(),
 });
 
 export type Env = {
   databaseUrl: string;
-  supabaseUrl: string;
-  supabaseKey: string;
+  authSecret: string;
   siteUrl: string;
 };
 
@@ -23,8 +21,7 @@ export function readEnv(source: Record<string, string | undefined>): Env {
   }
   return {
     databaseUrl: parsed.data.DATABASE_URL,
-    supabaseUrl: parsed.data.NEXT_PUBLIC_SUPABASE_URL,
-    supabaseKey: parsed.data.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    authSecret: parsed.data.AUTH_SECRET,
     siteUrl: parsed.data.NEXT_PUBLIC_SITE_URL,
   };
 }

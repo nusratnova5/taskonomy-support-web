@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = { factors: [] as { status: string }[], aal: "aal1" as string | undefined, role: null as string | null, hang: false };
+type Found = { user: { id: string; email: string; name: string; emailVerified: boolean } } | null;
+const state = { session: null as Found, role: null as string | null, broken: false };
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`redirect:${url}`);
@@ -12,45 +14,39 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
-vi.mock("@/db/users", () => ({ upsertUser: async () => {} }));
 vi.mock("@/db/agents", () => ({ getAgentRole: async () => state.role }));
-vi.mock("@/lib/supabase/server", () => ({
-  createServerSupabase: async () => ({
-    auth: {
-      getUser: async () => state.hang ? new Promise<never>(() => {}) : ({ data: { user: { id: "1", email: "a@x.com", factors: state.factors } } }),
-      getClaims: async () => ({ data: { claims: { aal: state.aal } } }),
+vi.mock("@/lib/auth/server", () => ({
+  getAuth: () => ({
+    api: {
+      getSession: async () => {
+        if (state.broken) throw new Error("no database");
+        return state.session;
+      },
     },
   }),
 }));
 
 const { getSessionUser, requireAgent, requireUser } = await import("@/lib/auth/session");
 
-beforeEach(() => Object.assign(state, { factors: [], aal: "aal1", role: null, hang: false }));
+const user = { id: "1", email: "a@x.com", name: "A", emailVerified: true };
+beforeEach(() => Object.assign(state, { session: { user }, role: null, broken: false }));
 
 describe("access", () => {
-  it("does not count a password alone when two-step sign-in is on", async () => {
-    state.factors = [{ status: "verified" }];
-    expect(await getSessionUser()).toBeNull();
-    await expect(requireUser("/tickets")).rejects.toThrow("redirect:/login/verify?next=%2Ftickets");
+  it("sends a visitor without a session to sign in", async () => {
+    state.session = null;
+    await expect(requireUser("/tickets")).rejects.toThrow("redirect:/login?next=%2Ftickets");
   });
-  it("counts the user after the second step", async () => {
-    Object.assign(state, { factors: [{ status: "verified" }], aal: "aal2" });
-    expect((await getSessionUser())?.email).toBe("a@x.com");
-  });
-  it("stays signed out if the level cannot be read", async () => {
-    state.aal = undefined;
+  it("does not count an unconfirmed address", async () => {
+    state.session = { user: { ...user, emailVerified: false } };
     expect(await getSessionUser()).toBeNull();
   });
-  it("treats a silent auth service as signed out", async () => {
-    state.hang = true;
-    vi.useFakeTimers();
-    const user = getSessionUser();
-    await vi.advanceTimersByTimeAsync(3000);
-    expect(await user).toBeNull();
-    vi.useRealTimers();
+  it("is signed out when the session cannot be read", async () => {
+    state.broken = true;
+    expect(await getSessionUser()).toBeNull();
   });
-  it("hides the team area from customers", async () =>
-    await expect(requireAgent()).rejects.toThrow("not-found"));
+  it("hides the team area from customers", async () => {
+    await expect(requireAgent()).rejects.toThrow("not-found");
+  });
   it("opens the team area to agents", async () => {
     state.role = "admin";
     expect((await requireAgent()).role).toBe("admin");

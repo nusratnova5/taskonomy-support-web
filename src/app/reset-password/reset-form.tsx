@@ -1,0 +1,30 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { button, field } from "@/components/form-styles";
+import { useSubmit } from "@/components/use-submit";
+import { authClient } from "@/lib/auth/client";
+
+export function ResetForm({ token }: { token: string }) {
+  const [password, setPassword] = useState("");
+  const router = useRouter();
+  const { busy, error, submit } = useSubmit(async () => {
+    const { error } = await authClient.resetPassword({ newPassword: password, token });
+    if (error?.code === "INVALID_TOKEN") return "This link is not valid or has expired.";
+    if (error) return error.message ?? "That did not work. Please try again.";
+    router.push("/login?reset=1");
+    return null;
+  });
+
+  return (
+    <form onSubmit={submit} className="mt-6 space-y-4">
+      {error && <p role="alert" className="text-danger">{error}</p>}
+      <label className="block">
+        New password (at least 10 characters)
+        <input type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+      </label>
+      <button type="submit" disabled={busy} className={button}>Change password</button>
+    </form>
+  );
+}

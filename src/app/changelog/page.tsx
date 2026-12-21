@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { changelog } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "What's new", description: "Product updates in Taskonomy." };
 
-export default async function ChangelogPage() {
+export default function ChangelogPage() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Content />
+    </Suspense>
+  );
+}
+
+async function Content() {
+  await connection();
   const entries = await changelog();
   return (
     <section className="mx-auto max-w-2xl">

@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
 import { popular, status, topics } from "@/lib/content/cached";
 
-export default async function HomePage() {
-  const [topicList, popularList] = await Promise.all([topics(), popular()]);
+export default function HomePage() {
   return (
     <>
       <Suspense fallback={null}>
@@ -20,6 +20,19 @@ export default async function HomePage() {
         </p>
       </section>
 
+      <Suspense fallback={<p className="mt-8">Loading…</p>}>
+        <Guides />
+      </Suspense>
+    </>
+  );
+}
+
+/** Read for each visit (from cache), so the site builds without a database. */
+async function Guides() {
+  await connection();
+  const [topicList, popularList] = await Promise.all([topics(), popular()]);
+  return (
+    <>
       <section aria-labelledby="topics" className="mt-8">
         <h2 id="topics" className="text-xl font-semibold">Topics</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,6 +67,7 @@ export default async function HomePage() {
 
 /** On its own, because status is cached briefly and must not hold up the page. */
 async function StatusNotice() {
+  await connection();
   const { overall, active } = await status();
   if (overall === "operational" && active.length === 0) return null;
   return (

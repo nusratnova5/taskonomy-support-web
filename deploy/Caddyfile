@@ -1,0 +1,12 @@
+{$SITE_HOST} {
+	encode gzip
+	# Uploads are at most 10 MB each.
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy app:3000 {
+		# The app trusts these for rate limits, so whatever the visitor sent is replaced.
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+	}
+}

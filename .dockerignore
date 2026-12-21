@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+.env*
+.storage
+backups
+.claude
+.agents
+docs
+tests

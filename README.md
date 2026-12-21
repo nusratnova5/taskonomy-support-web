@@ -45,6 +45,8 @@ To add an agent without admin rights: `npm run admin:add -- person@example.com a
 
 To take someone off the team: `npm run admin:remove -- you@example.com`.
 
+Deployment, backups and restore: [docs/deployment.md](docs/deployment.md).
+
 ## Checks
 
 ```bash

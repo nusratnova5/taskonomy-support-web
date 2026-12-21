@@ -1,0 +1,46 @@
+# Putting the site online
+
+Needs a Linux server with Docker and Docker Compose, ports 80 and 443 open, and a DNS
+record for `support.taskonomy.app` pointing to it.
+
+## First time
+
+```bash
+git clone https://github.com/nusratnova5/taskonomy-support-web.git
+cd taskonomy-support-web
+cp .env.production.example .env
+```
+
+Fill in `.env`. In Supabase, allow the redirect `https://support.taskonomy.app/auth/callback**`.
+
+```bash
+docker compose up -d --build
+docker compose run --rm setup npm run admin:add -- you@example.com
+```
+
+## Update
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+## Backups
+
+The `backup` service writes to `./backups` once a day and keeps 14 days. These are on the
+same server: **copy them somewhere else** (another server or object storage), or losing the
+server loses the backups. With S3 file storage, turn on versioning in the bucket.
+
+To restore (this replaces the current data):
+
+```bash
+docker compose stop app housekeeping
+docker compose run --rm --no-deps -v taskonomy-support_files:/restore -e FILES_DIR=/restore backup sh /deploy/restore.sh /backups/db-DATE.dump /backups/files-DATE.tar.gz
+docker compose start app housekeeping
+```
+
+## Watching it
+
+- Point an uptime monitor at `https://support.taskonomy.app/api/health`.
+- Server errors appear in `docker compose logs app`, one line each. Send them to a log or
+  error service if you want alerts.

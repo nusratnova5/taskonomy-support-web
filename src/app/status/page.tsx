@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { when } from "@/components/conversation";
 import { StatusBadge } from "@/components/status-badge";
@@ -19,6 +20,7 @@ export default function StatusPage() {
 }
 
 async function Current() {
+  await connection();
   const { components, overall, active, past } = await status();
   const list = (title: string, incidents: typeof active) => (
     <div className="mt-10">

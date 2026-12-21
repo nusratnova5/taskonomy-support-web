@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { faqList } from "@/lib/content/cached";
 import { OpenTarget } from "./open-target";
 
 export const metadata: Metadata = { title: "FAQ", description: "Short answers about Taskonomy." };
 
-export default async function FaqPage() {
+export default function FaqPage() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Content />
+    </Suspense>
+  );
+}
+
+async function Content() {
+  await connection();
   const byTopic = Map.groupBy(await faqList(), (faq) => faq.topic);
   return (
     <section className="mx-auto max-w-2xl">

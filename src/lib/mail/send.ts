@@ -8,7 +8,8 @@ export async function sendMail(mail: Mail): Promise<void> {
   try {
     if (!SMTP_URL || !MAIL_FROM) {
       // The text can hold a private link, so it is only printed on a developer's machine.
-      console.warn(`Email not sent (SMTP_URL or MAIL_FROM missing): ${mail.subject}`);
+      const log = NODE_ENV === "production" ? console.error : console.warn;
+      log(`Email not sent (SMTP_URL or MAIL_FROM missing): ${mail.subject}`);
       if (NODE_ENV === "development") console.warn(mail.text);
       return;
     }

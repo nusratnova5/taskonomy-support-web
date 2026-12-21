@@ -4,6 +4,12 @@ import { statusAfterReply } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { attachments, ticketMessages, tickets } from "./schema";
 
+export class FilesGone extends Error {
+  constructor() {
+    super("Some files are no longer there. Attach the files again.");
+  }
+}
+
 export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type Ticket = typeof tickets.$inferSelect;
 
@@ -29,12 +35,16 @@ export async function addMessage(
   files: { ids: string[]; uploader: string } | null,
 ) {
   const [row] = await tx.insert(ticketMessages).values(message).returning({ id: ticketMessages.id });
-  if (files?.ids.length) {
+  const ids = [...new Set(files?.ids)];
+  if (files && ids.length) {
     // Only the sender's own, not yet used uploads can be attached.
-    await tx
+    const claimed = await tx
       .update(attachments)
       .set({ messageId: row.id })
-      .where(and(inArray(attachments.id, files.ids), eq(attachments.uploader, files.uploader), isNull(attachments.messageId)));
+      .where(and(inArray(attachments.id, ids), eq(attachments.uploader, files.uploader), isNull(attachments.messageId)))
+      .returning({ id: attachments.id });
+    // Throwing undoes the whole message: better than sending it without its files.
+    if (claimed.length !== ids.length) throw new FilesGone();
   }
 }
 

@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { FilesGone } from "@/db/conversation";
 import { hit } from "@/db/rate-limit";
 import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
@@ -32,11 +33,17 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   // Read again here: the browser only says which one, never what it contains.
   const workspaces = await myWorkspaces(user.id);
   const chosen = workspaces.find((w) => w.id === parsed.data.workspace) ?? workspaces[0];
-  const created = await mine.createTicket(db, user, {
-    ...parsed.data,
-    topicId: parsed.data.topicId ?? null,
-    workspace: chosen ? { name: chosen.name, plan: chosen.plan, role: chosen.role } : null,
-  });
+  let created;
+  try {
+    created = await mine.createTicket(db, user, {
+      ...parsed.data,
+      topicId: parsed.data.topicId ?? null,
+      workspace: chosen ? { name: chosen.name, plan: chosen.plan, role: chosen.role } : null,
+    });
+  } catch (error) {
+    if (error instanceof FilesGone) return { error: error.message };
+    throw error;
+  }
   tellCustomer("received", created);
   tellTeam("new", created);
   redirect(`/tickets/${created.id}`);
@@ -51,7 +58,13 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
   const db = getDb();
   if (!(await hit(db, `reply:${user.id}`, 30, HOUR))) return { error: TOO_MANY };
   await mine.closeStale(db);
-  const updated = await mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments);
+  let updated;
+  try {
+    updated = await mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments);
+  } catch (error) {
+    if (error instanceof FilesGone) return { error: error.message };
+    throw error;
+  }
   if (!updated) return { error: "This ticket is closed. Please open a new one." };
   tellTeam("reply", updated);
   refresh();

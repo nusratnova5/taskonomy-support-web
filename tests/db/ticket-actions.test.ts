@@ -4,10 +4,11 @@ import { close, db, empty, setup } from "./helpers";
 
 const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann" };
 let signedIn: typeof ann | null = ann;
+let forwarded = "1.2.3.4";
 const told = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "1.2.3.4" }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": forwarded }) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`redirect:${url}`);
@@ -56,12 +57,22 @@ it("saves the ticket with the workspace it read itself", async () => {
 const contact = (email: string, extra: Record<string, string> = {}) => submitContact({}, form({ name: "V", email, message: "Locked out", ...extra }));
 
 it("ignores scripts that fill the hidden field", async () => {
-  expect(await contact("v@x.com", { website: "spam" })).toEqual({ sent: 1 });
+  expect(await contact("v@x.com", { website: "spam" })).toMatchObject({ sent: 1 });
   expect(await db.select().from(tickets)).toHaveLength(0);
 });
 
 it("will not email one address over and over", async () => {
-  for (let i = 0; i < 3; i++) expect(await contact("v@x.com")).toEqual({ sent: 1 });
-  expect(await contact("V@x.com")).toHaveProperty("error");
+  for (let i = 0; i < 3; i++) expect(await contact("v@x.com")).toMatchObject({ sent: 1, message: expect.stringContaining("#") });
+  expect(await contact("V+again@x.com")).toHaveProperty("error");
   expect(await db.select().from(tickets)).toHaveLength(3);
+});
+
+it("cannot be fooled by a made-up visitor address", async () => {
+  const results = [];
+  for (let i = 0; i < 6; i++) {
+    forwarded = `10.0.0.${i}, 1.2.3.4`;
+    results.push(await contact(`p${i}@x.com`));
+  }
+  expect(results[5]).toHaveProperty("error");
+  forwarded = "1.2.3.4";
 });

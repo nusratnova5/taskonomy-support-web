@@ -13,7 +13,7 @@ export default function ContactPage() {
       <p className="mt-2 mb-4 text-muted-foreground">
         For when you cannot sign in. If you can, <Link href="/tickets/new" className="underline">open a ticket</Link> instead.
       </p>
-      <ActionForm action={submitContact} submit="Send" done="Thank you. We have emailed you a private link to your request.">
+      <ActionForm action={submitContact} submit="Send" done="Thank you.">
         <label className="block">
           Name
           <input name="name" required maxLength={100} autoComplete="name" className={field} />

@@ -43,6 +43,8 @@ export function FilePicker() {
         <input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" disabled={busy} onChange={add} className="mt-1 block w-full text-sm" />
       </label>
       <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
+      {/* The form refuses to send while this is here. */}
+      {busy && <span data-uploading hidden />}
       {message && <p role="alert" className="text-sm text-danger">{message}</p>}
       <ul className="text-sm">
         {files.map((file) => (

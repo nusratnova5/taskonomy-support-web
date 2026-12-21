@@ -71,8 +71,11 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
         <button type="submit" className="self-end rounded-md border border-border px-4 py-2">Filter</button>
       </form>
       {list.length === 0 && <p className="mt-6 text-muted-foreground">No tickets match.</p>}
+      {list.length > team.QUEUE_SIZE && (
+        <p className="mt-4">Showing the first {team.QUEUE_SIZE}. Use the filters to see the rest.</p>
+      )}
       <ul className="mt-4 divide-y divide-border">
-        {list.map((ticket) => (
+        {list.slice(0, team.QUEUE_SIZE).map((ticket) => (
           <li key={ticket.id} className="py-3">
             <Link href={`/admin/tickets/${ticket.id}`} className="underline break-words">#{ticket.id} {ticket.subject}</Link>
             {ticket.priority === "urgent" && <span className="ml-2 text-sm font-medium text-danger">Urgent</span>}

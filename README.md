@@ -30,7 +30,9 @@ Email and file storage settings are explained in `.env.example`. Set `SMTP_URL` 
 form cannot send its private link.
 
 The contact form limits requests per visitor using `x-forwarded-for`, so the site must
-run behind a proxy that sets that header.
+run behind a proxy that sets `x-real-ip`, or appends the visitor's address to
+`x-forwarded-for`. Only the last address in that header is trusted.
+A CAPTCHA is not built in; add one if the form is abused.
 
 ```bash
 npm run db:migrate

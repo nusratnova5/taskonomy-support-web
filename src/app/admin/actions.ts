@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import * as team from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
+import { FilesGone } from "@/db/conversation";
 import { closeStale } from "@/db/tickets";
 import { requireAgent } from "@/lib/auth/session";
 import { fileIds, required, rowId, type FormState } from "@/lib/form";
@@ -31,7 +32,13 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
     return (await team.addNote(db, agent, id, body)) ? next(state) : { error: GONE };
   }
   await closeStale(db);
-  const updated = await team.agentReply(db, agent, id, body, attachments, agent.id);
+  let updated;
+  try {
+    updated = await team.agentReply(db, agent, id, body, attachments, agent.id);
+  } catch (error) {
+    if (error instanceof FilesGone) return { error: error.message };
+    throw error;
+  }
   if (!updated) return { error: "This ticket is closed, so no reply can be sent." };
   tellCustomer("replied", updated);
   return next(state);
@@ -40,14 +47,27 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
 export async function changeTicket(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const parsed = z
-    .object({ id: rowId, status: z.enum(STATUSES), priority: z.enum(PRIORITIES), assignee: z.string().max(200) })
+    .object({
+      id: rowId,
+      status: z.enum(STATUSES),
+      priority: z.enum(PRIORITIES),
+      assignee: z.string().max(200),
+      seenStatus: z.enum(STATUSES),
+      seenPriority: z.enum(PRIORITIES),
+      seenAssignee: z.string().max(200),
+    })
     .safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { id, assignee, ...change } = parsed.data;
+  const { id, assignee, status, priority } = parsed.data;
+  const seen = { status: parsed.data.seenStatus, priority: parsed.data.seenPriority, assignee: parsed.data.seenAssignee || null };
   const db = getDb();
   if (assignee && !(await team.listAgents(db)).some((a) => a.email === assignee)) return { error: "That person is not on the team." };
-  const result = await team.updateTicket(db, agent.email, id, { ...change, assignee: assignee || null });
+  const result = await team.updateTicket(db, agent.email, id, { status, priority, assignee: assignee || null }, seen);
   if (!result) return { error: GONE };
+  if ("stale" in result) {
+    refresh();
+    return { error: "This ticket changed while you were looking at it. Check it and update again." };
+  }
   if (result.becameSolved) tellCustomer("solved", result.ticket);
   return next(state);
 }

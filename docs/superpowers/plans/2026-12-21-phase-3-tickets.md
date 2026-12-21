@@ -33,3 +33,9 @@
 5. Browser check with a local stand-in, then one independent review.
 
 Not in this phase: managing agents on screen (use `npm run admin:add` / `admin:remove`), reports (phase 5).
+
+## Left for later
+
+- Before launch: real SMTP, S3 settings and a check of workspace lookup against Supabase.
+- CAPTCHA on the contact form if it is abused.
+- Unsent uploads are removed when anyone uploads; a scheduled sweep can come with hosting.

@@ -8,6 +8,8 @@ import { agents, auditLog, savedReplies, tickets, topics } from "./schema";
 type Agent = { email: string; name: string | null };
 export type QueueFilter = { status?: Status; priority?: Priority; topicId?: number; plan?: string; assignee?: string };
 
+export const QUEUE_SIZE = 200;
+
 /** Urgent first, then whoever has waited longest. */
 export async function queue(db: Database, filter: QueueFilter) {
   return db
@@ -34,7 +36,8 @@ export async function queue(db: Database, filter: QueueFilter) {
       ),
     )
     .orderBy(sql`case ${tickets.priority} when 'urgent' then 0 when 'normal' then 1 else 2 end`, asc(tickets.updatedAt))
-    .limit(200);
+    // One more than shown, so the page can say the list is cut off.
+    .limit(QUEUE_SIZE + 1);
 }
 
 export async function getTicket(db: Database, id: number) {
@@ -63,22 +66,30 @@ export async function addNote(db: Database, agent: Agent, id: number, body: stri
   });
 }
 
+type Fields = { status: Status; priority: Priority; assignee: string | null };
+
 /** `becameSolved` tells the caller to email the customer. */
 export async function updateTicket(
   db: Database,
   actor: string,
   id: number,
-  change: { status: Status; priority: Priority; assignee: string | null },
+  change: Fields,
+  /** What the agent's page showed. A difference means someone else changed the ticket. */
+  seen?: Fields,
 ) {
   return db.transaction(async (tx) => {
     const [before] = await tx.select().from(tickets).where(eq(tickets.id, id)).for("update");
     if (!before) return null;
+    if (seen && (before.status !== seen.status || before.priority !== seen.priority || before.assignee !== seen.assignee)) {
+      return { stale: true as const };
+    }
     const becameSolved = change.status === "solved" && before.status !== "solved";
     const [after] = await tx
       .update(tickets)
       .set({
         ...change,
-        solvedAt: change.status === "solved" ? (before.solvedAt ?? new Date()) : null,
+        // Keep the date only while it stays solved; solving again starts the seven days afresh.
+        solvedAt: change.status !== "solved" ? null : before.status === "solved" ? before.solvedAt : new Date(),
         // Only a status change moves the ticket in the queue.
         updatedAt: change.status === before.status ? before.updatedAt : new Date(),
       })

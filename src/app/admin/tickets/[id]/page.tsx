@@ -54,7 +54,10 @@ async function Ticket({ params }: Pick<PageProps<"/admin/tickets/[id]">, "params
       </dl>
       <div className="my-6 rounded-lg border border-border p-4">
         {/* Keyed by the saved values, so the fields always show what is stored. */}
-        <ActionForm key={`${ticket.status}-${ticket.priority}-${ticket.assignee}`} action={changeTicket} submit="Update">
+        <ActionForm action={changeTicket} submit="Update" fieldsKey={`${ticket.status}-${ticket.priority}-${ticket.assignee}`}>
+          <input type="hidden" name="seenStatus" value={ticket.status} />
+          <input type="hidden" name="seenPriority" value={ticket.priority} />
+          <input type="hidden" name="seenAssignee" value={ticket.assignee ?? ""} />
           <input type="hidden" name="id" value={ticket.id} />
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-sm">

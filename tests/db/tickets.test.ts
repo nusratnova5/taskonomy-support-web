@@ -82,3 +82,27 @@ it("stops after the limit, per key", async () => {
   expect(results).toEqual([true, true, false]);
   expect(await hit(db, "b", 2, 60_000)).toBe(true);
 });
+
+it("refuses a team change made from an out-of-date page", async () => {
+  const id = await open();
+  await team.agentReply(db, agent, id, "Try this", []);
+  const seen = { status: "waiting" as const, priority: "normal" as const, assignee: null };
+  await mine.replyAsCustomer(db, ann, id, "Still broken", []);
+  expect(await team.updateTicket(db, agent.email, id, { ...seen, priority: "urgent" }, seen)).toEqual({ stale: true });
+  expect((await team.getTicket(db, id))?.status).toBe("open");
+});
+
+it("gives a re-solved ticket a fresh seven days", async () => {
+  const id = await open();
+  await db.update(tickets).set({ status: "closed", solvedAt: new Date(2000, 0, 1) }).where(eq(tickets.id, id));
+  await team.updateTicket(db, agent.email, id, { status: "solved", priority: "normal", assignee: null });
+  await mine.closeStale(db);
+  expect((await team.getTicket(db, id))?.status).toBe("solved");
+});
+
+it("saves nothing if a file it should carry has gone", async () => {
+  const id = await open();
+  const gone = "99999999-9999-4999-8999-999999999999";
+  await expect(mine.replyAsCustomer(db, ann, id, "see file", [gone])).rejects.toThrow("Attach the files again");
+  expect((await team.getTicket(db, id))?.messages).toHaveLength(1);
+});

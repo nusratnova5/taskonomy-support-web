@@ -32,7 +32,7 @@ async function NewTicket() {
     myWorkspaces(user.id),
   ]);
   return (
-    <ActionForm action={submitTicket} submit="Send">
+    <ActionForm key={user.id} action={submitTicket} submit="Send">
       {workspaces.length > 1 && (
         <label className="block">
           Workspace

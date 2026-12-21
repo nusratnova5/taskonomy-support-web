@@ -54,10 +54,10 @@ it("emails the customer for a reply, never for a note", async () => {
 
 it("emails once when solved, and only assigns real team members", async () => {
   await db.insert(agents).values({ email: "agent@x.com", role: "agent" });
-  const values = { id: String(id), status: "solved", priority: "normal", assignee: "agent@x.com" };
+  const values = { id: String(id), status: "solved", priority: "normal", assignee: "agent@x.com", seenStatus: "open", seenPriority: "normal", seenAssignee: "" };
   expect(await actions.changeTicket({}, form({ ...values, assignee: "stranger@x.com" }))).toHaveProperty("error");
   await actions.changeTicket({}, form(values));
-  await actions.changeTicket({}, form(values));
+  await actions.changeTicket({}, form({ ...values, seenStatus: "solved", seenAssignee: "agent@x.com" }));
   expect(told).toHaveBeenCalledTimes(1);
   expect((await db.select().from(auditLog)).length).toBe(2);
 });

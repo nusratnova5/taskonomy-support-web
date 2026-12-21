@@ -14,10 +14,17 @@ const request = z.object({
   message: required(5000, "message"),
 });
 
-/** The first address is the visitor when the host's proxy sets this header. */
+/**
+ * The last address is the one our own proxy added. Anything before it came from
+ * the visitor and can be made up.
+ */
 async function visitorAddress() {
-  return (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const all = await headers();
+  return all.get("x-real-ip") || all.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
 }
+
+/** "a+tag@x.com" reaches the same inbox as "a@x.com". */
+const inbox = (email: string) => email.toLowerCase().replace(/\+[^@]*@/, "@");
 
 export async function submitContact(state: FormState, data: FormData): Promise<FormState> {
   const done = { sent: (state.sent ?? 0) + 1 };
@@ -30,14 +37,14 @@ export async function submitContact(state: FormState, data: FormData): Promise<F
   const db = getDb();
   const allowed =
     (await hit(db, `contact-ip:${await visitorAddress()}`, 5, HOUR)) &&
-    (await hit(db, `contact-to:${email.toLowerCase()}`, 3, HOUR)) &&
+    (await hit(db, `contact-to:${inbox(email)}`, 3, HOUR)) &&
     (await hit(db, "contact-all", 60, HOUR));
   if (!allowed) return { error: TOO_MANY };
 
   const ticket = await mine.createGuestTicket(db, { name, email, body: message });
   tellCustomer("received", ticket);
   tellTeam("new", ticket);
-  return done;
+  return { ...done, message: `Thank you. Your request is #${ticket.id}. We will email you a private link to it.` };
 }
 
 export async function replyToRequest(state: FormState, data: FormData): Promise<FormState> {

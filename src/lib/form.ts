@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** `sent` changes on each success, which clears the form. */
-export type FormState = { error?: string; sent?: number };
+export type FormState = { error?: string; sent?: number; message?: string };
 
 export const rowId = z.coerce.number().int().positive().max(2_147_483_647);
 export const required = (max: number, name: string) =>

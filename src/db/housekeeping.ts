@@ -1,0 +1,17 @@
+import { lt } from "drizzle-orm";
+import { dropUnsent } from "./attachments";
+import type { Database } from "./client";
+import { guestLinks, rateEvents, searchLog } from "./schema";
+import { closeStale } from "./tickets";
+
+const DAY = 86_400_000;
+const SEARCH_LOG_DAYS = 90;
+
+/** Daily tidy-up. Returns the keys of files whose records were removed. */
+export async function housekeeping(db: Database, now = new Date()): Promise<string[]> {
+  await closeStale(db, now);
+  await db.delete(guestLinks).where(lt(guestLinks.expiresAt, now));
+  await db.delete(searchLog).where(lt(searchLog.createdAt, new Date(now.getTime() - SEARCH_LOG_DAYS * DAY)));
+  await db.delete(rateEvents).where(lt(rateEvents.createdAt, new Date(now.getTime() - DAY)));
+  return dropUnsent(db, new Date(now.getTime() - DAY));
+}

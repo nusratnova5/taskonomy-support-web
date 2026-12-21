@@ -4,7 +4,9 @@ import { after } from "next/server";
 import { Suspense } from "react";
 import { SearchForm } from "@/components/search-form";
 import { getDb } from "@/db/client";
+import { hit } from "@/db/rate-limit";
 import { logSearch, searchContent } from "@/db/search";
+import { visitorAddress } from "@/lib/visitor";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false } };
 
@@ -22,6 +24,14 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
   const { q } = await searchParams;
   const query = (typeof q === "string" ? q : "").trim().slice(0, 200);
+  if (query && !(await hit(getDb(), `search:${await visitorAddress()}`, 60, 60_000))) {
+    return (
+      <>
+        <SearchForm query={query} />
+        <p role="status" className="mt-4">Too many searches in a short time. Wait a minute and try again.</p>
+      </>
+    );
+  }
   const hits = await searchContent(getDb(), query);
   if (query) {
     after(() => logSearch(getDb(), query, hits.length).catch((error) => console.error("Search not logged", error)));

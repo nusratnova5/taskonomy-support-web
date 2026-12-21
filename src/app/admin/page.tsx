@@ -56,11 +56,13 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Tickets</h1>
-        <p className="flex gap-4 text-sm">
+        <p className="flex flex-wrap gap-4 text-sm">
           <Link href="/admin/content" className="underline">Content</Link>
           <Link href="/admin/changelog" className="underline">Changelog</Link>
           <Link href="/admin/status" className="underline">Status</Link>
           <Link href="/admin/replies" className="underline">Saved replies</Link>
+          <Link href="/admin/reports" className="underline">Reports</Link>
+          {agent.role === "admin" && <Link href="/admin/settings" className="underline">Team</Link>}
         </p>
       </div>
       <p className="text-sm text-muted-foreground">Signed in as {agent.email} ({agent.role}).</p>

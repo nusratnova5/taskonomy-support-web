@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ActionForm } from "@/components/action-form";
+import { field } from "@/components/form-styles";
+import { getDb } from "@/db/client";
+import { listTeam } from "@/db/team";
+import { requireAgent } from "@/lib/auth/session";
+import { addMember, dropMember } from "./actions";
+
+export const metadata: Metadata = { title: "Team settings", robots: { index: false } };
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Settings />
+    </Suspense>
+  );
+}
+
+async function Settings() {
+  if ((await requireAgent()).role !== "admin") notFound();
+  const team = await listTeam(getDb());
+  return (
+    <section className="mx-auto max-w-2xl">
+      <Link href="/admin" className="text-sm underline">All tickets</Link>
+      <h1 className="mt-2 mb-4 text-2xl font-bold">Team</h1>
+      <ul className="divide-y divide-border">
+        {team.map((member) => (
+          <li key={member.email} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span className="break-all">
+              {member.email} <span className="text-sm text-muted-foreground">({member.role})</span>
+            </span>
+            <ActionForm action={dropMember} submit={`Remove ${member.email}`} inline>
+              <input type="hidden" name="email" value={member.email} />
+            </ActionForm>
+          </li>
+        ))}
+      </ul>
+      <h2 className="mt-8 mb-2 text-lg font-semibold">Add or change someone</h2>
+      <ActionForm action={addMember} submit="Save" done="Saved.">
+        <label className="block">
+          Email of their Taskonomy account
+          <input type="email" name="email" required maxLength={200} className={field} />
+        </label>
+        <label className="block">
+          Role
+          <select name="role" defaultValue="agent" className={field}>
+            <option value="agent">Agent: tickets and content</option>
+            <option value="admin">Admin: also manages the team</option>
+          </select>
+        </label>
+      </ActionForm>
+    </section>
+  );
+}

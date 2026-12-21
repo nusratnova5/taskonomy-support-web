@@ -10,6 +10,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "housekeeping": "tsx scripts/housekeeping.ts",
     "admin:add": "tsx scripts/add-admin.ts",
     "admin:remove": "tsx scripts/remove-admin.ts",
     "content:import": "tsx scripts/import-content.ts"

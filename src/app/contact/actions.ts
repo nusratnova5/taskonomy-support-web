@@ -1,27 +1,18 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import * as mine from "@/db/tickets";
 import { HOUR, required, TOO_MANY, type FormState } from "@/lib/form";
 import { tellCustomer, tellTeam } from "@/lib/mail/notify";
+import { visitorAddress } from "@/lib/visitor";
 
 const request = z.object({
   name: required(100, "name"),
   email: z.email("Enter a valid email address.").max(200),
   message: required(5000, "message"),
 });
-
-/**
- * The last address is the one our own proxy added. Anything before it came from
- * the visitor and can be made up.
- */
-async function visitorAddress() {
-  const all = await headers();
-  return all.get("x-real-ip") || all.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
-}
 
 /** "a+tag@x.com" reaches the same inbox as "a@x.com". */
 const inbox = (email: string) => email.toLowerCase().replace(/\+[^@]*@/, "@");

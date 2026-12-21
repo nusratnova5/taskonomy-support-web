@@ -3,7 +3,9 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { hit } from "@/db/rate-limit";
 import { rateArticle } from "@/db/ratings";
+import { visitorAddress } from "@/lib/visitor";
 
 const input = z.object({ articleId: z.number().int().positive().max(2_147_483_647), helpful: z.boolean() });
 
@@ -11,6 +13,7 @@ const input = z.object({ articleId: z.number().int().positive().max(2_147_483_64
 export async function rate(articleId: number, helpful: boolean): Promise<boolean> {
   const parsed = input.safeParse({ articleId, helpful });
   if (!parsed.success) return false;
+  if (!(await hit(getDb(), `vote:${await visitorAddress()}`, 30, 60 * 60 * 1000))) return false;
   const store = await cookies();
   const saved = z.uuid().safeParse(store.get("visitor")?.value);
   const visitor = saved.success ? saved.data : crypto.randomUUID();

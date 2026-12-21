@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   customType,
+  date,
   index,
   integer,
   pgTable,
@@ -209,4 +210,56 @@ export const rateEvents = pgTable(
   "rate_events",
   { id: id(), key: text("key").notNull(), createdAt: createdAt() },
   (table) => [index("rate_events_key_idx").on(table.key, table.createdAt)],
+);
+
+export const changelogEntries = pgTable(
+  "changelog_entries",
+  {
+    id: id(),
+    releasedOn: date("released_on").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    status: status(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    check("changelog_entries_status_check", sql`${table.status} in ('draft', 'published')`),
+    index("changelog_entries_date_idx").on(table.releasedOn),
+  ],
+);
+
+export const components = pgTable(
+  "components",
+  {
+    id: id(),
+    name: text("name").notNull().unique(),
+    state: text("state", { enum: ["operational", "degraded", "down"] }).notNull().default("operational"),
+    position: position(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [check("components_state_check", sql`${table.state} in ('operational', 'degraded', 'down')`)],
+);
+
+export const incidents = pgTable("incidents", {
+  id: id(),
+  title: text("title").notNull(),
+  createdAt: createdAt(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+});
+
+export const incidentUpdates = pgTable(
+  "incident_updates",
+  {
+    id: id(),
+    incidentId: integer("incident_id")
+      .notNull()
+      .references(() => incidents.id, { onDelete: "cascade" }),
+    state: text("state", { enum: ["investigating", "identified", "monitoring", "resolved"] }).notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check("incident_updates_state_check", sql`${table.state} in ('investigating', 'identified', 'monitoring', 'resolved')`),
+    index("incident_updates_incident_idx").on(table.incidentId),
+  ],
 );

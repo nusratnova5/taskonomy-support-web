@@ -1,7 +1,7 @@
 import { parseGuides } from "@/lib/content/parse-guides";
 import { NEEDS_REVIEW, TOPICS } from "@/lib/content/topics";
 import type { Database } from "./client";
-import { articles, faqs, topics } from "./schema";
+import { articles, changelogEntries, components, faqs, topics } from "./schema";
 
 export type FaqSeed = { topic: string; question: string; answer: string };
 
@@ -51,4 +51,24 @@ export async function importContent(db: Database, markdown: string, faqSeeds: Fa
   }
 
   return { guides: addedGuides, faqs: addedFaqs };
+}
+
+export type ChangelogSeed = { date: string; title: string; body: string };
+
+const PARTS = ["Web app", "Sign-in", "Meetings", "Email"];
+
+/** First-time fill only, like importContent. */
+export async function importUpdates(db: Database, seeds: ChangelogSeed[]) {
+  const [hasEntries, hasParts] = await Promise.all([db.$count(changelogEntries), db.$count(components)]);
+  const entries =
+    hasEntries || !seeds.length
+      ? []
+      : await db
+          .insert(changelogEntries)
+          .values(seeds.map(({ date, title, body }) => ({ releasedOn: date, title, body, status: "published" as const })))
+          .returning({ id: changelogEntries.id });
+  const parts = hasParts
+    ? []
+    : await db.insert(components).values(PARTS.map((name, position) => ({ name, position }))).returning({ id: components.id });
+  return { entries: entries.length, components: parts.length };
 }

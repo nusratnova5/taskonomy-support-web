@@ -15,6 +15,8 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-4 text-sm" aria-label="Main">
           <Link href="/faq">FAQ</Link>
+          <Link href="/changelog">What&apos;s new</Link>
+          <Link href="/status">Status</Link>
           <a href="https://taskonomy.app/">taskonomy.app</a>
           <Suspense fallback={<Link href="/login">Sign in</Link>}>
             <AccountMenu />

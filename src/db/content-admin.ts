@@ -15,8 +15,8 @@ export type TopicInput = { id?: number; slug: string; title: string; position: n
 const UNIQUE = "23505";
 const FOREIGN_KEY = "23503";
 const NO_ADDRESS = "Give it an address using letters or numbers.";
-const GONE = "That item no longer exists.";
-const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
+export const GONE = "That item no longer exists.";
+export const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
 
 const address = (text: string) => slugify(text).slice(0, 100).replace(/-+$/, "");
 
@@ -28,7 +28,7 @@ const code = (error: unknown): string | undefined =>
   (error as { code?: string })?.code ?? (error as { cause?: { code?: string } })?.cause?.code;
 
 /** Makes one change and its audit entry together, or neither. */
-async function change(
+export async function change(
   db: Database,
   actor: string,
   action: string,

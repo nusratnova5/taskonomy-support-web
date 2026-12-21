@@ -58,6 +58,8 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
         <h1 className="text-2xl font-bold">Tickets</h1>
         <p className="flex gap-4 text-sm">
           <Link href="/admin/content" className="underline">Content</Link>
+          <Link href="/admin/changelog" className="underline">Changelog</Link>
+          <Link href="/admin/status" className="underline">Status</Link>
           <Link href="/admin/replies" className="underline">Saved replies</Link>
         </p>
       </div>

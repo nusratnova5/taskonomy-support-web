@@ -18,6 +18,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 

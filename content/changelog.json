@@ -1,0 +1,92 @@
+[
+  {
+    "date": "2026-12-03",
+    "title": "Meeting notes in Docs, a new meeting room, monthly records",
+    "body": "Meetings got their own look and their notes now land in Docs. Timers follow the working day, and Reports shows each person's month.\n\n### AI meeting notes are saved to Docs\n\nSummary, decisions, action items and the transcript become a document in a Meeting notes folder. Owners, admins, HR and the person who turned notes on can read it and share it with others.\n\n### A meeting room of our own\n\nNew Meetings page, pre-join screen and room with labelled controls. If the connection drops, the room tells you why and lets you join again.\n\n### Timers follow the working day\n\nChecking out stops your running timer. A timer also stops when your device has been offline for 15 minutes, at the moment the connection dropped.\n\n### Check-in and check-out reminders\n\nPeople who use attendance are reminded when they are late to check in and when they are still checked in after the day ends. Admins can turn this off.\n\n### Monthly records for every employee\n\nReports has a People tab: promised hours against tracked and checked-in time, attendance, leave, and the projects and tasks the time went to. Download as CSV or print.\n\n### Redesigned emails\n\nEvery email from Taskonomy uses one cleaner layout."
+  },
+  {
+    "date": "2026-11-27",
+    "title": "An assistant that stays on topic, and a clearer Today",
+    "body": "The workspace assistant finds the right project, task or person from the way you name it, and Today shows work instead of money.\n\n### Names as you say them\n\nThe assistant matches projects, folders, tasks and people by name, even with a typo. When several match, it asks which one you mean instead of guessing.\n\n### Work questions only\n\nQuestions that have nothing to do with your workspace get a short refusal.\n\n### Today is about work\n\nCards for open and overdue tasks, tasks done this month, new projects, team hours and joiners. Money figures stay on Finance, Invoices and Sales.\n\n### Search or ask\n\nThe search box suggests questions about the page you are on."
+  },
+  {
+    "date": "2026-11-26",
+    "title": "Five hubs, Today, the assistant and partner finance",
+    "body": "A simpler way around the app, an AI assistant that uses your own provider key, and finance built around the partners who hold the money.\n\n### Five hubs in the sidebar\n\nToday, Work, People, Money and Messages. Each hub's pages are tabs across the top, and Settings lives in the workspace menu.\n\n### Today\n\nOne page for what waits on you: your tasks, mentions, today's schedule and your week, with agency numbers for managers and owners.\n\n### Workspace assistant\n\nAsk about your projects, tasks and time, or have it create and update them. It acts as you, with your permissions, using the AI provider your workspace connects.\n\n### Finance by partner\n\nEach income records who received it and each expense who paid it. Partner balances and settle-up between partners follow from that.\n\n### Workspace rules\n\nRequire two-factor sign-in, limit staff invites to your domains, hide sections you do not use, and give HR access per person.\n\n### Billing inside the app\n\nSee invoices, cancel or keep your subscription without leaving Taskonomy."
+  },
+  {
+    "date": "2026-11-25",
+    "title": "Private projects, a live timer bar and plans with a free trial",
+    "body": "More control over who sees what, the timer where you can always see it, and quieter notifications.\n\n### Projects open or private\n\nA project is open to all staff or private to the people added to it. Guests see only the projects they are added to.\n\n### Timer in the top bar\n\nYour running timer shows the task and a live clock on every page. Managers get Active now: who is working on what, and who is checked in.\n\n### Profile pictures and your logo\n\nAdd a profile picture, and put your agency's logo in the sidebar.\n\n### Quieter notifications\n\nQuiet hours, a daily digest email, snooze, and an inbox grouped by task.\n\n### Finance exports\n\nAny date range, exported as CSV or Excel, or as a page to print.\n\n### Plans with a 7-day free trial\n\nFree, Starter, Growth and Enterprise. Paid plans start with seven days free."
+  },
+  {
+    "date": "2026-11-24",
+    "title": "Taskonomy 2",
+    "body": "Taskonomy has been rebuilt. Your projects, people and time moved over, and the app is faster and updates live.\n\n### Everything updates live\n\nChanges by your team appear as they happen, with no refresh.\n\n### Your data, moved over\n\nWorkspaces, people, projects, tasks and time came across from the previous version.\n\n### Sign in with Google\n\nUse your Google account, or keep your email and password."
+  },
+  {
+    "date": "2026-10-05",
+    "title": "Faster loads, quieter background",
+    "body": "We tuned background housekeeping so the workspace stays snappy during busy hours.\n\n### Snappier everyday actions\n\nBackground activity is lighter, so lists and timers feel quicker.\n\n### Cleaner operational footing\n\nRoutine maintenance keeps long-running workspaces tidy."
+  },
+  {
+    "date": "2026-10-03",
+    "title": "Smoother tasks, calendar and timers",
+    "body": "A polish pass across the views teams live in: task previews, assignees, timers, and calendar.\n\n### Task previews feel calmer\n\nOverlays, spacing, and contrast are cleaner in dark theme too.\n\n### Timers stay in sync\n\nTimer updates are steadier so tracked time stays accurate.\n\n### Calendar reminders only when needed\n\nScheduled nudges check for real work first."
+  },
+  {
+    "date": "2026-10-02",
+    "title": "Mobile-first polish",
+    "body": "Small screens got a lot of love: headers, dates, calendars, and previews.\n\n### Headers that fit\n\nResponsive headers stay readable from phones to desktops.\n\n### Calendars without sideways scroll\n\nSmall-device calendar overflow is fixed.\n\n### Calmer task previews\n\nBalanced spacing makes scanning tasks on mobile easier."
+  },
+  {
+    "date": "2026-10-01",
+    "title": "CRM and calendar control",
+    "body": "More control where teams plan and sell: flexible calendar filters and a tidier CRM.\n\n### Calendar filters your way\n\nPick each calendar filter independently to see exactly the work you want.\n\n### CRM that fits your screen\n\nResponsive fixes keep pipelines clean on tablets and phones."
+  },
+  {
+    "date": "2026-09-30",
+    "title": "Docs and messaging polish",
+    "body": "Small touches that add up: tidier Docs actions and Messages within reach on mobile.\n\n### Docs actions, neatly spaced\n\nAction buttons are easier to find and tap.\n\n### Messages in the mobile header\n\nJump to conversations without hunting through menus."
+  },
+  {
+    "date": "2026-09-29",
+    "title": "Safer actions and cleaner tables",
+    "body": "Confirmations for destructive steps and polished tables across Tasks, Users, and Audit Log.\n\n### Confirm before you delete\n\nFinance and other destructive actions now ask first.\n\n### Tables that read well\n\nUsers, Tasks, and Audit Log handle small screens more gracefully."
+  },
+  {
+    "date": "2026-09-28",
+    "title": "Timers you can trust",
+    "body": "Tracked time updates exactly as expected, with a faster Tasks view behind it.\n\n### Accurate tracked time\n\nTimer totals refresh reliably after you stop the clock.\n\n### Faster Tasks\n\nLong task lists stay smooth while you scroll and filter."
+  },
+  {
+    "date": "2026-09-26",
+    "title": "Project history plus faster Tasks",
+    "body": "Projects keep a clearer activity story, Tasks paginate faster, sign-in recovery is smoother.\n\n### Project activity tracking\n\nFollow what changed across a project without digging.\n\n### Quicker task browsing\n\nPagination improvements make big lists feel light."
+  },
+  {
+    "date": "2026-09-25",
+    "title": "Consistent tables everywhere",
+    "body": "One calm table language across the app: aligned headers and steady type.\n\n### Standard table design\n\nSpacing behaves the same from Finance to Audit Log."
+  },
+  {
+    "date": "2026-09-24",
+    "title": "Feedback everywhere",
+    "body": "Spinners on buttons and timers, clearer selections, smoother theme switching.\n\n### Loading states you can see\n\nButtons and timers show progress instead of leaving you guessing.\n\n### Softer dark mode\n\nHeader hover and theme transitions feel smoother."
+  },
+  {
+    "date": "2026-09-05",
+    "title": "Task Preview, refined",
+    "body": "Opening a task feels faster: bigger click targets and a steadier preview.\n\n### Easier to open tasks\n\nRows and interaction areas behave the way you expect."
+  },
+  {
+    "date": "2026-09-02",
+    "title": "Project views glow-up",
+    "body": "Dashboard, Projects, and task lists got spacing and loading-state upgrades.\n\n### Polished Projects\n\nList and Kanban views plus the detail page feel calmer.\n\n### Loading states for money workflows\n\nLoans, Invoices, and Notices show friendly loading states."
+  },
+  {
+    "date": "2026-09-01",
+    "title": "HR and CRM day-to-day wins",
+    "body": "HR teammates can request leave directly, CRM feels instant, audit history reads cleaner.\n\n### Leave requests for HR\n\nHR roles can now file their own leave without workarounds.\n\n### CRM that feels instant\n\nLoading placeholders keep context while records fetch."
+  }
+]

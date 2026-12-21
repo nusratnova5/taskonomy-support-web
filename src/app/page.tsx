@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { SearchForm } from "@/components/search-form";
-import { popular, topics } from "@/lib/content/cached";
+import { popular, status, topics } from "@/lib/content/cached";
 
 export default async function HomePage() {
-  const [topicList, popularList] = await Promise.all([topics(), popular()]);
+  const [topicList, popularList, { overall, active }] = await Promise.all([topics(), popular(), status()]);
   return (
     <>
+      {(overall !== "operational" || active.length > 0) && (
+        <p className="mb-4 rounded-lg border border-warning p-3 text-center">
+          {active[0]?.title ?? "Some parts of Taskonomy are affected."}{" "}
+          <Link href="/status" className="underline">See status</Link>
+        </p>
+      )}
       <section className="mx-auto max-w-2xl py-6 text-center">
         <h1 className="mb-6 text-3xl font-bold text-balance sm:text-4xl">How can we help?</h1>
         <SearchForm />

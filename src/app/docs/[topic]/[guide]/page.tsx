@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Toc } from "@/components/docs/toc";
 import { Markdown } from "@/components/markdown";
+import { PageHeader } from "@/components/ui/page-header";
+import { RowLink } from "@/components/ui/row-link";
 import { article as getArticle } from "@/lib/content/cached";
 import { headings } from "@/lib/content/headings";
 import { Rating } from "./rating";
@@ -27,44 +30,44 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   if (!article) notFound();
   const contents = headings(article.body);
   return (
-    <article className="mx-auto max-w-2xl">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/" className="underline">Support</Link>
-        {" / "}
-        <Link href={`/docs/${article.topic.slug}`} className="underline">{article.topic.title}</Link>
-      </nav>
-      <h1 className="mt-2 text-2xl font-bold text-balance">{article.title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Last updated{" "}
-        {article.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
-      </p>
+    <article className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,42rem)_14rem] xl:gap-12">
       {contents.length > 1 && (
-        <nav aria-label="Contents" className="mt-6 rounded-lg border border-border p-4">
-          <ul className="space-y-1">
-            {contents.map((heading) => (
-              <li key={heading.id}>
-                <a href={`#${heading.id}`} className="underline">{heading.text}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="xl:sticky xl:top-6 xl:order-2">
+          <Toc items={contents} />
+        </div>
       )}
-      <div className="mt-6">
+      <div className="min-w-0 max-w-2xl">
+        <PageHeader
+          title={article.title}
+          crumbs={[
+            { href: "/", label: "Support" },
+            { href: `/docs/${article.topic.slug}`, label: article.topic.title },
+          ]}
+          description={
+            <span className="text-sm">
+              Last updated{" "}
+              {article.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+            </span>
+          }
+        />
         <Markdown source={article.body} />
+        <Rating key={article.id} articleId={article.id} />
+        {article.related.length > 0 && (
+          <section aria-labelledby="related" className="mt-10">
+            <h2 id="related" className="mb-2 font-semibold">Related guides</h2>
+            <ul className="divide-y divide-border border-y border-border">
+              {article.related.map((guide) => (
+                <li key={guide.slug}>
+                  <RowLink href={`/docs/${article.topic.slug}/${guide.slug}`} title={guide.title} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className="mt-10 text-muted-foreground">
+          Not solved? <Link href="/tickets/new" className="text-brand underline">Open a ticket</Link>
+        </p>
       </div>
-      <Rating key={article.id} articleId={article.id} />
-      {article.related.length > 0 && (
-        <section aria-labelledby="related" className="mt-10">
-          <h2 id="related" className="font-semibold">Related guides</h2>
-          <ul className="mt-2 space-y-1">
-            {article.related.map((guide) => (
-              <li key={guide.slug}>
-                <Link href={`/docs/${article.topic.slug}/${guide.slug}`} className="underline">{guide.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </article>
   );
 }

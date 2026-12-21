@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
+import { RowLink } from "@/components/ui/row-link";
 import { topic as getTopic } from "@/lib/content/cached";
 
 export async function generateMetadata({ params }: PageProps<"/docs/[topic]">): Promise<Metadata> {
@@ -15,17 +16,12 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   const topic = await getTopic((await params).topic);
   if (!topic) notFound();
   return (
-    <section className="mx-auto max-w-2xl">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/" className="underline">Support</Link>
-      </nav>
-      <h1 className="mt-2 text-2xl font-bold">{topic.title}</h1>
-      <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
+    <section className="min-w-0 max-w-2xl">
+      <PageHeader title={topic.title} crumbs={[{ href: "/", label: "Support" }]} />
+      <ul className="divide-y divide-border border-y border-border">
         {topic.articles.map((article) => (
           <li key={article.slug}>
-            <Link href={`/docs/${topic.slug}/${article.slug}`} className="block p-4 hover:bg-card">
-              {article.title}
-            </Link>
+            <RowLink href={`/docs/${topic.slug}/${article.slug}`} title={article.title} />
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { rate } from "./actions";
 
 export function Rating({ articleId }: { articleId: number }) {
@@ -17,14 +18,14 @@ export function Rating({ articleId }: { articleId: number }) {
     });
 
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-      <p>Was this helpful?</p>
+    <div className="mt-10 flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface p-5">
+      <p className="mr-auto font-semibold">Was this helpful?</p>
       {[true, false].map((helpful) => (
-        <button key={String(helpful)} type="button" disabled={busy} onClick={() => vote(helpful)} className="rounded-md border border-border px-4 py-2">
+        <button key={String(helpful)} type="button" disabled={busy} onClick={() => vote(helpful)} className={buttonClass("secondary")}>
           {helpful ? "Yes" : "No"}
         </button>
       ))}
-      <p role="status" className="text-muted-foreground">{message}</p>
+      <p role="status" className="w-full text-muted-foreground empty:hidden">{message}</p>
     </div>
   );
 }

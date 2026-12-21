@@ -102,3 +102,6 @@ dialog[open].panel { animation: open-down 160ms ease-out; }
 @keyframes settle { from { opacity: 0.6; transform: translateY(8px); } }
 .settle { animation: settle 300ms ease-out backwards; }
 .settle-late { animation-delay: 100ms; }
+
+@keyframes open-right { from { transform: translateX(-100%); } }
+dialog[open].drawer { animation: open-right 200ms ease-out; }

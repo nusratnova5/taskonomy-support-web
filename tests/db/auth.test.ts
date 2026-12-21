@@ -114,12 +114,19 @@ describe("limits", () => {
     for (let i = 0; i < 10; i++) await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "UNAUTHORIZED" });
     await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "TOO_MANY_REQUESTS" });
   });
+  it("still sends a reset after someone else used up the other mail", async () => {
+    await signUp("ann@x.com", "set-by-a-stranger");
+    for (let i = 0; i < 4; i++) await expect(signIn("ann@x.com", "set-by-a-stranger")).rejects.toThrow();
+    await mail(3);
+    sent = [];
+    await auth.api.requestPasswordReset({ body: { email: "ann@x.com" } });
+    expect((await mail()).subject).toBe("Reset your password");
+  });
   it("limits mail per address", async () => {
     await confirmed();
     for (let i = 0; i < 6; i++) await auth.api.requestPasswordReset({ body: { email: "ann@x.com" } });
     await mail();
     await new Promise((resolve) => setTimeout(resolve, 300));
-    // The confirm mail used one of the three in this hour.
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(3);
   });
 });

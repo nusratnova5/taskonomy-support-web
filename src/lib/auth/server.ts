@@ -22,8 +22,9 @@ type Options = { secret: string; siteUrl: string; send: (mail: Mail) => Promise<
 export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
   const site = siteUrl.replace(/\/$/, "");
   // Not awaited: how long sending takes would tell whether the address has an account.
-  const deliver = async (mail: Mail) => {
-    void hit(db, `mail:${mail.to}`, 3, HOUR)
+  // Reset has its own allowance, so the other mail cannot be used up to stop someone recovering.
+  const deliver = async (mail: Mail, kind: "reset" | "account" = "account") => {
+    void hit(db, `mail:${kind}:${mail.to}`, 3, HOUR)
       .then((allowed) => (allowed ? send(mail) : undefined))
       .catch((error) => console.error(`Email failed: ${mail.subject}`, error));
   };
@@ -50,7 +51,7 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: 3600,
-      sendResetPassword: ({ user, token }) => deliver(resetMail(user.email, page("/reset-password", token))),
+      sendResetPassword: ({ user, token }) => deliver(resetMail(user.email, page("/reset-password", token)), "reset"),
       onExistingUserSignUp: ({ user }) => deliver(existingMail(user.email, site)),
       // The reset link went to the mailbox, so the address is proven.
       onPasswordReset: async ({ user }) => {

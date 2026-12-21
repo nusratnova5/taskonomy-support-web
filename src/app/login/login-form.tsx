@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next: string }) {
   const [password, setPassword] = useState("");
   const { busy, error, submit } = useSubmit(async () => {
     const { data, error } = await authClient.signIn.email({ email, password });
-    if (error?.code === "EMAIL_NOT_VERIFIED") return "Confirm your email first. We have sent you a new link.";
+    if (error?.code === "EMAIL_NOT_VERIFIED") return "Confirm your email first. Check your inbox for the link; if none arrives, try again in an hour.";
     if (error) return error.message ?? "Sign-in failed.";
     // A full page load, so the server sees the new session cookie.
     const second = data && "twoFactorRedirect" in data;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { ViewTransition } from "react";
+import { HideOnTeam, Main } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -21,12 +22,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
             Skip to content
           </a>
-          <SiteHeader />
-          <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+          <HideOnTeam>
+            <SiteHeader />
+          </HideOnTeam>
+          <Main>
             {/* A short crossfade between pages; header and footer stay still. */}
             <ViewTransition default="page">{children}</ViewTransition>
-          </main>
-          <SiteFooter />
+          </Main>
+          <HideOnTeam>
+            <SiteFooter />
+          </HideOnTeam>
         </ThemeProvider>
       </body>
     </html>

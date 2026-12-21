@@ -1,0 +1,35 @@
+import { PRIORITY_LABEL, TEAM_STATUS_LABEL, type Priority, type Status } from "./rules";
+
+export function age(date: Date, now: Date) {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}h`;
+  if (minutes < 60 * 24 * 30) return `${Math.floor(minutes / (60 * 24))}d`;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+export function describeActivity(action: string) {
+  const [verb, ...rest] = action.replace(/^ticket: /, "").split(" ");
+  const value = rest.join(" ");
+  switch (verb) {
+    case "reply":
+      return "replied";
+    case "note":
+      return "added a team note";
+    case "assignee":
+      return value === "none" ? "unassigned" : `assigned to ${value}`;
+    case "status":
+      return `set status to ${TEAM_STATUS_LABEL[value as Status] ?? value}`;
+    case "priority":
+      return `set priority to ${PRIORITY_LABEL[value as Priority] ?? value}`;
+    case "topicId":
+      return "changed the topic";
+    case "tag":
+      return `added tag ${value}`;
+    case "untag":
+      return `removed tag ${value}`;
+    default:
+      return action;
+  }
+}

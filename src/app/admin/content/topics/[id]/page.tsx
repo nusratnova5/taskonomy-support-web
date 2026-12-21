@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { field } from "@/components/form-styles";
+import { getDb } from "@/db/client";
+import { topics } from "@/db/schema";
+import { removeTopic, submitTopic } from "../../actions";
+import { DeleteForm, EditorForm } from "../../forms";
+import { editorRequest } from "../../load";
+import { EditorPage, Field } from "../../parts";
+
+export const metadata: Metadata = { title: "Edit topic", robots: { index: false } };
+
+export default function TopicEditor(props: PageProps<"/admin/content/topics/[id]">) {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Editor {...props} />
+    </Suspense>
+  );
+}
+
+async function Editor({ params, searchParams }: PageProps<"/admin/content/topics/[id]">) {
+  const { id, saved, error } = await editorRequest(params, searchParams);
+  const [topic] = id ? await getDb().select().from(topics).where(eq(topics.id, id)) : [];
+  if (id && !topic) notFound();
+  return (
+    <EditorPage title={id ? "Edit topic" : "New topic"} saved={saved} error={error}>
+      <EditorForm key={id ?? "new"} action={submitTopic}>
+        <input type="hidden" name="id" value={id ?? ""} />
+        <Field label="Title"><input name="title" required maxLength={100} defaultValue={topic?.title} className={field} /></Field>
+        <Field label="Address (left empty, it is made from the title)"><input name="slug" maxLength={100} defaultValue={topic?.slug} className={field} /></Field>
+        <Field label="Order"><input type="number" name="position" min={0} max={10000} defaultValue={topic?.position ?? 0} className={field} /></Field>
+      </EditorForm>
+      {topic && <DeleteForm action={removeTopic} id={topic.id} />}
+    </EditorPage>
+  );
+}

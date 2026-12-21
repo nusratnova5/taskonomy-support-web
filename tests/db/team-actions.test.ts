@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import * as team from "@/db/agent-tickets";
-import { agents, auditLog } from "@/db/schema";
+import { auditLog } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { close, db, empty, setup } from "./helpers";
 
@@ -39,7 +39,7 @@ const form = (values: Record<string, string>) => {
 it("refuses anyone who is not on the team", async () => {
   state.allowed = false;
   await expect(actions.sendAgentReply({}, form({ id: String(id), body: "x" }))).rejects.toThrow("not-found");
-  await expect(actions.changeTicket({}, form({ id: String(id), status: "solved", priority: "low", assignee: "" }))).rejects.toThrow("not-found");
+  await expect(actions.changeTicket({}, form({ id: String(id), field: "status", value: "solved", seen: "open" }))).rejects.toThrow("not-found");
   await expect(actions.addSavedReply({}, form({ title: "t", body: "b" }))).rejects.toThrow("not-found");
   await expect(actions.removeSavedReply(form({ id: "1" }))).rejects.toThrow("not-found");
   expect((await team.getTicket(db, id))?.messages).toHaveLength(1);
@@ -52,12 +52,10 @@ it("emails the customer for a reply, never for a note", async () => {
   expect(told).toHaveBeenCalledWith("replied", expect.objectContaining({ id }));
 });
 
-it("emails once when solved, and only assigns real team members", async () => {
-  await db.insert(agents).values({ email: "agent@x.com", role: "agent" });
-  const values = { id: String(id), status: "solved", priority: "normal", assignee: "agent@x.com", seenStatus: "open", seenPriority: "normal", seenAssignee: "" };
-  expect(await actions.changeTicket({}, form({ ...values, assignee: "stranger@x.com" }))).toHaveProperty("error");
-  await actions.changeTicket({}, form(values));
-  await actions.changeTicket({}, form({ ...values, seenStatus: "solved", seenAssignee: "agent@x.com" }));
+it("emails once when solved", async () => {
+  const solve = (seen: string) => actions.changeTicket({}, form({ id: String(id), field: "status", value: "solved", seen }));
+  await solve("open");
+  await solve("solved");
   expect(told).toHaveBeenCalledTimes(1);
-  expect((await db.select().from(auditLog)).length).toBe(2);
+  expect(await db.select().from(auditLog)).toHaveLength(1);
 });

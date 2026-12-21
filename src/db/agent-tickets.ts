@@ -1,43 +1,11 @@
 /** Team access. Callers must have checked that the actor is an agent. */
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Priority, Status } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { addMessage, addReply, loadMessages } from "./conversation";
-import { agents, auditLog, savedReplies, tickets, topics } from "./schema";
+import { agents, auditLog, savedReplies, tickets } from "./schema";
 
 type Agent = { email: string; name: string | null };
-export type QueueFilter = { status?: Status; priority?: Priority; topicId?: number; assignee?: string };
-
-export const QUEUE_SIZE = 200;
-
-/** Urgent first, then whoever has waited longest. */
-export async function queue(db: Database, filter: QueueFilter) {
-  return db
-    .select({
-      id: tickets.id,
-      subject: tickets.subject,
-      status: tickets.status,
-      priority: tickets.priority,
-      assignee: tickets.assignee,
-      email: tickets.requesterEmail,
-      topic: topics.title,
-      updatedAt: tickets.updatedAt,
-    })
-    .from(tickets)
-    .leftJoin(topics, eq(tickets.topicId, topics.id))
-    .where(
-      and(
-        filter.status && eq(tickets.status, filter.status),
-        filter.priority && eq(tickets.priority, filter.priority),
-        filter.topicId ? eq(tickets.topicId, filter.topicId) : undefined,
-        filter.assignee === "none" ? isNull(tickets.assignee) : filter.assignee ? eq(tickets.assignee, filter.assignee) : undefined,
-      ),
-    )
-    .orderBy(sql`case ${tickets.priority} when 'urgent' then 0 when 'normal' then 1 else 2 end`, asc(tickets.updatedAt))
-    // One more than shown, so the page can say the list is cut off.
-    .limit(QUEUE_SIZE + 1);
-}
-
 export async function getTicket(db: Database, id: number) {
   const [ticket] = await db.select().from(tickets).where(eq(tickets.id, id));
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, true) } : null;
@@ -48,7 +16,7 @@ export async function agentReply(db: Database, agent: Agent, id: number, body: s
     const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, id)).for("update");
     if (!ticket) return null;
     const updated = await addReply(tx, ticket, "agent", agent.name ?? "Taskonomy team", body, { ids: files, uploader });
-    if (updated) await tx.insert(auditLog).values({ actor: agent.email, action: "reply to ticket", target: String(id) });
+    if (updated) await tx.insert(auditLog).values({ actor: agent.email, action: "ticket: reply", target: String(id) });
     return updated;
   });
 }
@@ -59,48 +27,44 @@ export async function addNote(db: Database, agent: Agent, id: number, body: stri
     const [ticket] = await tx.select({ id: tickets.id }).from(tickets).where(eq(tickets.id, id));
     if (!ticket) return false;
     await addMessage(tx, { ticketId: id, authorKind: "agent", authorName: agent.name ?? agent.email, body, internal: true }, null);
-    await tx.insert(auditLog).values({ actor: agent.email, action: "note on ticket", target: String(id) });
+    await tx.insert(auditLog).values({ actor: agent.email, action: "ticket: note", target: String(id) });
     return true;
   });
 }
 
-type Fields = { status: Status; priority: Priority; assignee: string | null };
+type Fields = { status: Status; priority: Priority; assignee: string | null; topicId: number | null };
 
 /** `becameSolved` tells the caller to email the customer. */
 export async function updateTicket(
   db: Database,
   actor: string,
   id: number,
-  change: Fields,
+  change: Partial<Fields>,
   /** What the agent's page showed. A difference means someone else changed the ticket. */
-  seen?: Fields,
+  seen?: Partial<Fields>,
 ) {
   return db.transaction(async (tx) => {
     const [before] = await tx.select().from(tickets).where(eq(tickets.id, id)).for("update");
     if (!before) return null;
-    if (seen && (before.status !== seen.status || before.priority !== seen.priority || before.assignee !== seen.assignee)) {
-      return { stale: true as const };
-    }
-    const becameSolved = change.status === "solved" && before.status !== "solved";
+    const keys = Object.keys(seen ?? {}) as (keyof Fields)[];
+    if (keys.some((key) => before[key] !== seen![key])) return { stale: true as const };
+    const changed = (Object.keys(change) as (keyof Fields)[]).filter((key) => change[key] !== before[key]);
+    if (!changed.length) return { ticket: before, becameSolved: false };
+    const status = change.status ?? before.status;
+    const becameSolved = status === "solved" && before.status !== "solved";
     const [after] = await tx
       .update(tickets)
       .set({
         ...change,
         // Reopening clears the date, closing keeps it, and solving again starts the seven days afresh.
         solvedAt:
-          change.status === "closed"
-            ? before.solvedAt
-            : change.status !== "solved"
-              ? null
-              : before.status === "solved"
-                ? before.solvedAt
-                : new Date(),
+          status === "closed" ? before.solvedAt : status !== "solved" ? null : before.status === "solved" ? before.solvedAt : new Date(),
         // Only a status change moves the ticket in the queue.
-        updatedAt: change.status === before.status ? before.updatedAt : new Date(),
+        updatedAt: status === before.status ? before.updatedAt : new Date(),
       })
       .where(eq(tickets.id, id))
       .returning();
-    await tx.insert(auditLog).values({ actor, action: `set ${change.status}, ${change.priority}`, target: String(id) });
+    await tx.insert(auditLog).values(changed.map((key) => ({ actor, action: `ticket: ${key} ${change[key] ?? "none"}`, target: String(id) })));
     return { ticket: after, becameSolved };
   });
 }

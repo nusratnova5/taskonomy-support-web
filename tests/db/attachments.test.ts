@@ -3,9 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import * as team from "@/db/agent-tickets";
 import { fileFor } from "@/db/attachments";
-import { attachments } from "@/db/schema";
+import { attachments, tickets } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { close, db, empty, setup } from "./helpers";
 
@@ -72,7 +71,7 @@ it("gives a file only to its owner and the team", async () => {
 it("cannot attach someone else's upload", async () => {
   const { id } = await (await upload("%PDF-1.7 ann")).json();
   await expect(mine.createTicket(db, bob, { ...ticketInput, attachments: [id] })).rejects.toThrow("Attach the files again");
-  expect(await team.queue(db, {})).toEqual([]);
+  expect(await db.select().from(tickets)).toEqual([]);
 });
 
 it("clears out anyone's abandoned uploads", async () => {

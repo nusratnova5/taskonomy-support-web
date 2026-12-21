@@ -1,15 +1,18 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as team from "@/db/agent-tickets";
-import { getDb } from "@/db/client";
+import { getDb, type Database } from "@/db/client";
 import { FilesGone } from "@/db/conversation";
+import { topics } from "@/db/schema";
+import { addTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { requireAgent } from "@/lib/auth/session";
 import { fileIds, required, rowId, type FormState } from "@/lib/form";
 import { tellCustomer } from "@/lib/mail/notify";
-import { PRIORITIES, STATUSES } from "@/lib/tickets/rules";
+import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
 
 // Every action checks the team member itself; a page check does not protect an action.
 
@@ -44,32 +47,76 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
   return next(state);
 }
 
+const FIELDS = ["status", "priority", "assignee", "topicId"] as const;
+type Field = (typeof FIELDS)[number];
+
+/** The form's text as the value to store, or an error to show. */
+async function fieldValue(db: Database, field: Field, text: string) {
+  if (field === "status") return STATUSES.includes(text as Status) ? { value: text as Status } : { error: "Choose a status." };
+  if (field === "priority") return PRIORITIES.includes(text as Priority) ? { value: text as Priority } : { error: "Choose a priority." };
+  if (!text) return { value: null };
+  if (field === "assignee") {
+    return (await team.listAgents(db)).some((a) => a.email === text) ? { value: text } : { error: "That person is not on the team." };
+  }
+  const id = rowId.safeParse(text);
+  if (!id.success) return { error: "Choose a topic." };
+  const [topic] = await db.select({ id: topics.id }).from(topics).where(eq(topics.id, id.data));
+  return topic ? { value: topic.id } : { error: "Choose a topic." };
+}
+
 export async function changeTicket(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const parsed = z
-    .object({
-      id: rowId,
-      status: z.enum(STATUSES),
-      priority: z.enum(PRIORITIES),
-      assignee: z.string().max(200),
-      seenStatus: z.enum(STATUSES),
-      seenPriority: z.enum(PRIORITIES),
-      seenAssignee: z.string().max(200),
-    })
+    .object({ id: rowId, field: z.enum(FIELDS), value: z.string().max(200), seen: z.string().max(200) })
     .safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { id, assignee, status, priority } = parsed.data;
-  const seen = { status: parsed.data.seenStatus, priority: parsed.data.seenPriority, assignee: parsed.data.seenAssignee || null };
+  const { id, field, value, seen } = parsed.data;
   const db = getDb();
-  if (assignee && !(await team.listAgents(db)).some((a) => a.email === assignee)) return { error: "That person is not on the team." };
-  const result = await team.updateTicket(db, agent.email, id, { status, priority, assignee: assignee || null }, seen);
+  const wanted = await fieldValue(db, field, value);
+  if ("error" in wanted) return { error: wanted.error };
+  const shown = !seen ? null : field === "topicId" ? Number(seen) : seen;
+  const result = await team.updateTicket(db, agent.email, id, { [field]: wanted.value }, { [field]: shown });
   if (!result) return { error: GONE };
   if ("stale" in result) {
     refresh();
-    return { error: "This ticket changed while you were looking at it. Check it and update again." };
+    return { error: "This ticket changed while you were looking at it. Check it and change it again." };
   }
   if (result.becameSolved) tellCustomer("solved", result.ticket);
   return next(state);
+}
+
+export async function bulkChange(state: FormState, data: FormData): Promise<FormState> {
+  const agent = await requireAgent();
+  const parsed = z
+    .object({
+      ids: z.array(rowId).min(1, "Choose at least one ticket.").max(50, "Choose up to 50 tickets."),
+      field: z.enum([...FIELDS, "addTag", "removeTag"]),
+      value: z.string().max(200),
+    })
+    .safeParse({ ...Object.fromEntries(data), ids: data.getAll("id") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { ids, field, value } = parsed.data;
+  const db = getDb();
+  let count = 0;
+  if (field === "addTag") {
+    if (!(await addTag(db, agent.email, ids, value))) return { error: `A tag is 1 to ${MAX_TAG} characters.` };
+    count = ids.length;
+  } else if (field === "removeTag") {
+    const tag = rowId.safeParse(value);
+    if (!tag.success) return { error: "Choose a tag." };
+    await removeTag(db, agent.email, ids, tag.data);
+    count = ids.length;
+  } else {
+    const wanted = await fieldValue(db, field, value);
+    if ("error" in wanted) return { error: wanted.error };
+    for (const id of ids) {
+      const result = await team.updateTicket(db, agent.email, id, { [field]: wanted.value });
+      if (!result || "stale" in result) continue;
+      count++;
+      if (result.becameSolved) tellCustomer("solved", result.ticket);
+    }
+  }
+  return { ...next(state), message: `Changed ${count} ${count === 1 ? "ticket" : "tickets"}.` };
 }
 
 export async function addSavedReply(state: FormState, data: FormData): Promise<FormState> {

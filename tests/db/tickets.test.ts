@@ -67,14 +67,6 @@ it("lets a visitor follow their request only through the link", async () => {
   expect(await mine.replyAsGuest(db, "wrong", "x")).toBeNull();
 });
 
-it("filters the team queue", async () => {
-  await open();
-  const { id } = await mine.createTicket(db, bob, { ...input, priority: "urgent" });
-  expect((await team.queue(db, {})).map((t) => t.id)[0]).toBe(id);
-  expect(await team.queue(db, { assignee: "none", priority: "normal" })).toHaveLength(1);
-  expect(await team.queue(db, { status: "solved" })).toHaveLength(0);
-});
-
 it("stops after the limit, per key", async () => {
   const results = [];
   for (let i = 0; i < 3; i++) results.push(await hit(db, "a", 2, 60_000));

@@ -13,7 +13,7 @@ export function SiteHeader() {
           <Image loading="eager" src="/brand/logo-light-sm.webp" alt="" width={130} height={28} className="h-7 w-auto [.light_&]:hidden" />
           <span className="text-sm text-muted-foreground">Support</span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm" aria-label="Main">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm whitespace-nowrap" aria-label="Main">
           <Link href="/faq">FAQ</Link>
           <Link href="/changelog">What&apos;s new</Link>
           <Link href="/status">Status</Link>

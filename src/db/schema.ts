@@ -376,3 +376,50 @@ export const ticketTags = pgTable(
   },
   (table) => [primaryKey({ columns: [table.ticketId, table.tagId] }), index("ticket_tags_tag_idx").on(table.tagId)],
 ).enableRLS();
+
+/** A live chat. Belongs to a signed-in customer or to a visitor's cookie, never both. */
+export const chats = pgTable(
+  "chats",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    /** Hash of the visitor's cookie token; the token itself is never stored. */
+    visitorHash: text("visitor_hash"),
+    name: text("name"),
+    email: text("email"),
+    /** "ai": the assistant answers. "waiting_team": handed off, nobody has answered yet. "team": a person has it. */
+    status: text("status", { enum: ["ai", "waiting_team", "team", "closed"] }).notNull().default("ai"),
+    ticketId: integer("ticket_id").references(() => tickets.id, { onDelete: "set null" }),
+    assignee: text("assignee").references(() => agents.email, { onDelete: "set null" }),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+    lastCustomerAt: timestamp("last_customer_at", { withTimezone: true }),
+    teamSeenAt: timestamp("team_seen_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check("chats_status_check", sql`${table.status} in ('ai', 'waiting_team', 'team', 'closed')`),
+    check("chats_one_owner_check", sql`(${table.userId} is null) <> (${table.visitorHash} is null)`),
+    index("chats_user_idx").on(table.userId),
+    index("chats_visitor_idx").on(table.visitorHash),
+    index("chats_status_idx").on(table.status, table.lastMessageAt),
+    index("chats_ticket_idx").on(table.ticketId),
+  ],
+).enableRLS();
+
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: id(),
+    chatId: integer("chat_id")
+      .notNull()
+      .references(() => chats.id, { onDelete: "cascade" }),
+    authorKind: text("author_kind", { enum: ["customer", "ai", "agent", "system"] }).notNull(),
+    authorName: text("author_name").notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check("chat_messages_author_check", sql`${table.authorKind} in ('customer', 'ai', 'agent', 'system')`),
+    index("chat_messages_chat_idx").on(table.chatId),
+  ],
+).enableRLS();

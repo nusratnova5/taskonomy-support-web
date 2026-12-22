@@ -71,6 +71,13 @@
       "when": 1797926258537,
       "tag": "0009_agent_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797940949822,
+      "tag": "0010_live_chat",
+      "breakpoints": true
     }
   ]
 }

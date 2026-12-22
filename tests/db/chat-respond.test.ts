@@ -5,7 +5,7 @@ import { agentSay, closeChat } from "@/db/agent-chats";
 import { agents, articles, chats } from "@/db/schema";
 import { sql } from "drizzle-orm";
 import { ModelError, type AiVerdict, type Model } from "@/lib/chat/gemini";
-import { HANDOFF_TEXT, respond } from "@/lib/chat/respond";
+import { GREETING_REPLY, HANDOFF_TEXT, respond } from "@/lib/chat/respond";
 import { close, db, empty, setup } from "./helpers";
 import { seed } from "./seed";
 
@@ -192,4 +192,18 @@ it("holds no database connection while the model is thinking", async () => {
   await expect(db.execute(sql`select 1`)).resolves.toBeDefined();
   waiting.release();
   expect(await Promise.all(running)).toEqual(Array(12).fill("answered"));
+});
+
+it.each(["hii", "Hello!", "hey there", "Good morning", "hi team?"])("greets back %j instead of handing the chat to the team", async (greeting) => {
+  const chat = await chatWith(greeting);
+  const { model, calls } = fake({ reply: "x", handoff: true });
+  expect(await respond(db, chat.id, model)).toBe("answered");
+  expect(calls).toHaveLength(0);
+  expect((await rows(chat.id)).at(-1)).toEqual(["ai", GREETING_REPLY]);
+  expect(await status(chat.id)).toBe("ai");
+});
+
+it("still hands off a question that only starts with a greeting", async () => {
+  const chat = await chatWith("hi, my cat is sleepy");
+  expect(await respond(db, chat.id, fake({ reply: "x", handoff: false }).model)).toBe("handed-off");
 });

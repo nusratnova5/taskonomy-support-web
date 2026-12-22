@@ -10,6 +10,10 @@ import { maskContact } from "./mask";
 
 export const HANDOFF_TEXT = "Let me bring in the team. They'll be back shortly.";
 export const ASSISTANT = "Taskonomy assistant";
+export const GREETING_REPLY = "Hi! I'm the Taskonomy assistant. What can I help you with?";
+
+/** A message that is only a hello, so there is nothing to look up and nobody to bring in yet. */
+const GREETING = /^\s*(?:hi+|hello+|hey+|hiya|howdy|yo|greetings|good (?:morning|afternoon|evening))(?:\s+(?:there|team|support|everyone|all))?[\s!.,?]*$/i;
 
 const SYSTEM = `You are the support assistant for Taskonomy, a workspace app. Answer using only the help centre articles you are given.
 Be short and plain, and write in the customer's language.
@@ -43,6 +47,7 @@ type Plan = { kind: "handoff" } | { kind: "reply"; text: string };
 
 /** What to do about the newest customer message. Holds no database connection while the model thinks. */
 async function decide(db: Database, recent: ChatMessage[], last: ChatMessage, model: Model | null): Promise<Plan> {
+  if (GREETING.test(last.body)) return { kind: "reply", text: GREETING_REPLY };
   const asked = recent.filter((m) => m.authorKind === "customer").slice(-2).map((m) => m.body).join(" ");
   const articles = await findContext(db, maskContact(asked));
   if (!articles.length || WANTS_A_PERSON.test(last.body) || !model) return { kind: "handoff" };

@@ -5,7 +5,6 @@ import { AccountMenu } from "@/components/account-menu";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
 import { SearchPanel } from "@/components/search/search-panel";
-import { StatusDot } from "@/components/status-dot";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 
@@ -14,20 +13,15 @@ function Links() {
     <>
       <NavLink href="/faq">FAQ</NavLink>
       <NavLink href="/changelog">What&apos;s new</NavLink>
-      <NavLink href="/status">
-        Status
-        <Suspense>
-          <StatusDot />
-        </Suspense>
-      </NavLink>
+      <NavLink href="/docs">Docs</NavLink>
     </>
   );
 }
 
-function Account() {
+function Account({ inline = false }: { inline?: boolean }) {
   return (
     <Suspense fallback={<Link href="/login" className="px-2.5 py-1.5">Sign in</Link>}>
-      <AccountMenu />
+      <AccountMenu inline={inline} />
     </Suspense>
   );
 }
@@ -62,7 +56,7 @@ export function SiteHeader() {
             <MobileMenu>
               <nav aria-label="Main" className="flex flex-col gap-1">
                 <Links />
-                <Account />
+                <Account inline />
               </nav>
               <ThemeToggle />
               {open}

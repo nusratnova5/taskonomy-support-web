@@ -1,4 +1,5 @@
 import { Paperclip } from "lucide-react";
+import { LocalTime } from "@/components/local-time";
 import { Avatar } from "@/components/ui/avatar";
 
 type Message = {
@@ -10,9 +11,6 @@ type Message = {
   createdAt: Date;
   files: { id: string; fileName: string }[];
 };
-
-export const when = (date: Date) =>
-  date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
 
 type Props = { messages: Message[]; token?: string };
 
@@ -30,7 +28,7 @@ export function Conversation({ messages, token }: Props) {
               <span className="truncate">{message.authorName}</span>
               {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-2xs font-semibold">Team note</span>}
             </p>
-            <span className="shrink-0 text-xs text-muted-foreground">{when(message.createdAt)}</span>
+            <span className="shrink-0 text-xs text-muted-foreground"><LocalTime iso={message.createdAt.toISOString()} /></span>
           </div>
           <p className="mt-2.5 text-base leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
           {message.files.length > 0 && (

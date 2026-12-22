@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 vi.mock("@/lib/auth/session", () => ({ requireAgent: async () => ({ email: "me@x.com", role: state.role }) }));
 
-const actions = await import("@/app/admin/settings/actions");
+const actions = await import("@/app/team/members/actions");
 beforeAll(setup);
 beforeEach(empty);
 afterAll(close);

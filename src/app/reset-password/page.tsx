@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
 import { ResetForm } from "./reset-form";
+import { link } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Choose a new password", robots: { index: false }, referrer: "no-referrer" };
 
@@ -12,7 +13,7 @@ export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-pa
       <Suspense fallback={<p className="mt-6">Loading…</p>}>
         <Reset searchParams={searchParams} />
       </Suspense>
-      <p className="mt-4 text-sm"><Link href="/forgot-password" className="underline">Ask for a new link</Link></p>
+      <p className="mt-4 text-sm"><Link href="/forgot-password" className={link}>Ask for a new link</Link></p>
     </AuthPanel>
   );
 }

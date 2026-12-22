@@ -5,6 +5,13 @@ export const sectionTitle = "text-heading font-semibold";
 /** The small capitals that label a block in a side panel. */
 export const overline = "text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
+/** The card an account or contact form sits in: one hairline, a soft lift, room to breathe. */
+export const formPanel = "mx-auto w-full rounded-panel border border-border bg-surface p-6 shadow-sm sm:p-10";
+/** The quiet line under a form title. */
+export const formLead = "mt-2 text-muted-foreground";
+/** An inline link: brand coloured, underlined only on hover. */
+export const link = "font-medium text-brand underline-offset-4 hover:underline";
+
 /** A button that is only an icon. Give it `aria-label` and `data-tip`. */
 export const iconButton =
   "flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground disabled:opacity-60";

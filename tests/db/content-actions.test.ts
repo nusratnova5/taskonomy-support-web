@@ -19,11 +19,15 @@ vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () =
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!agent.allowed) throw new Error("not-found");
-    return { email: "agent@x.com", role: agent.role };
+    return { email: "agent@x.com", role: agent.role, scope: "all" };
+  },
+  requirePage: async () => {
+    if (!agent.allowed) throw new Error("not-found");
+    return { email: "agent@x.com", role: agent.role, scope: "all" };
   },
 }));
 
-const { removeGuide, removeTopic, submitGuide, submitTopic } = await import("@/app/admin/content/actions");
+const { removeGuide, removeTopic, submitGuide, submitTopic } = await import("@/app/team/content/actions");
 
 beforeAll(setup);
 beforeEach(async () => {
@@ -50,7 +54,7 @@ it("refuses someone who is not on the team, and changes nothing", async () => {
 it("saves, clears the cache and returns to the guide", async () => {
   agent.allowed = true;
   const { topic } = await seed();
-  await expect(submitGuide(null, form({ topicId: String(topic.id), title: "X", body: "y", status: "published", position: "1" }))).rejects.toThrow("redirect:/admin/content/guides/");
+  await expect(submitGuide(null, form({ topicId: String(topic.id), title: "X", body: "y", status: "published", position: "1" }))).rejects.toThrow("redirect:/team/content/guides/");
   expect(updateTag).toHaveBeenCalledWith("content");
 });
 

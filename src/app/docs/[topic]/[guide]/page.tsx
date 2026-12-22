@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
 import { article as getArticle } from "@/lib/content/cached";
+import { day } from "@/lib/dates";
 import { headings } from "@/lib/content/headings";
 import { Rating } from "./rating";
 
@@ -30,13 +31,13 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   if (!article) notFound();
   const contents = headings(article.body);
   return (
-    <article className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,42rem)_14rem] xl:gap-12">
+    <article className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12">
       {contents.length > 1 && (
         <div className="xl:sticky xl:top-6 xl:order-2">
           <Toc items={contents} />
         </div>
       )}
-      <div className="min-w-0 max-w-2xl">
+      <div className="min-w-0">
         <PageHeader
           title={article.title}
           crumbs={[
@@ -46,7 +47,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
           description={
             <span className="text-sm">
               Last updated{" "}
-              {article.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+              {day(article.updatedAt)}
             </span>
           }
         />

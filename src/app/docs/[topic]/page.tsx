@@ -16,7 +16,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   const topic = await getTopic((await params).topic);
   if (!topic) notFound();
   return (
-    <section className="min-w-0 max-w-2xl">
+    <section className="min-w-0">
       <PageHeader title={topic.title} crumbs={[{ href: "/", label: "Support" }]} />
       <ul className="divide-y divide-border border-y border-border">
         {topic.articles.map((article) => (

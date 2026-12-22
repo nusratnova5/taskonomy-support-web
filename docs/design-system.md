@@ -1,6 +1,6 @@
 # Design system
 
-See it live at `/admin/design` (team members only).
+See it live at `/team/design` (team members only).
 
 | What | Where | Rule |
 |---|---|---|

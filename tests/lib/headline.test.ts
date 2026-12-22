@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { headline, today } from "@/lib/status/states";
+import { headline, today, worst } from "@/lib/status/states";
 
-it("never says all is well above an open incident", () => {
-  expect(headline("operational", 1)).toBe("There is an open incident");
-  expect(headline("operational", 0)).toBe("All parts are working");
-  expect(headline("down", 1)).toBe("Part of Taskonomy is down");
+it("says the worst thing found", () => {
+  expect(headline(worst(["operational", "degraded"]))).toBe("Some parts are slower or partly affected");
+  expect(headline(worst(["down", "degraded"]))).toBe("Part of Taskonomy is down");
+  expect(headline(worst([]))).toBe("Everything is working");
 });
 
 it("dates a new entry by the team's clock", () =>

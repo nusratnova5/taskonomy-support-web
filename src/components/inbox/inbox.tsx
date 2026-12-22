@@ -25,8 +25,8 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const db = getDb();
   await closeStale(db);
   const [list, counts, tags, agents, topicList] = await Promise.all([
-    listInbox(db, query, agent.email),
-    viewCounts(db, agent.email),
+    listInbox(db, query, agent),
+    viewCounts(db, agent),
     listTags(db),
     team.listAgents(db),
     db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
@@ -50,7 +50,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     choice("status", "Status", "status", [["", "Any status"], ...STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])]),
     choice("priority", "Priority", "priority", [["", "Any priority"], ...PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])]),
     choice("topic", "Topic", "topicId", [["", "Any topic"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]),
-    choice("assignee", "Agent", "assignee", [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])]),
+    choice("assignee", "Assignee", "assignee", [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])]),
     choice("tag", "Tag", "tagId", [["", "Any tag"], ...tags.map((t): [string, string] => [String(t.id), t.name])]),
     choice("sort", "Sort", "sort", SORTS.map((s): [string, string] => [s, SORT_LABEL[s]])),
   ];
@@ -74,12 +74,12 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const behind = ticketId ? "max-lg:hidden" : "";
 
   return (
-    <div className="flex flex-col lg:grid lg:h-dvh lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <Shortcuts />
       <section aria-label={VIEW_LABEL[query.view]} className={`min-w-0 border-border bg-surface lg:overflow-y-auto lg:border-r ${behind}`}>
         <Views query={query} counts={counts} />
         <Filters
-          action={ticketId ? `/admin/tickets/${ticketId}` : "/admin"}
+          action={ticketId ? `/team/inbox/${ticketId}` : "/team/inbox"}
           q={query.q}
           keep={keep}
           choices={choices}
@@ -98,7 +98,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
         )}
       </section>
       {ticketId ? (
-        <TicketPane id={ticketId} query={query} me={agent.email} />
+        <TicketPane id={ticketId} query={query} who={agent} />
       ) : (
         <div className="hidden place-items-center p-6 text-center text-muted-foreground lg:grid">
           <p>

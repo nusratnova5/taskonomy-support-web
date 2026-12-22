@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 /** The team area has its own slim header and uses the whole window. */
-const isTeam = (path: string) => path === "/admin" || path.startsWith("/admin/");
+const isTeam = (path: string) => path === "/team" || path.startsWith("/team/");
 
 function PublicOnly({ children }: { children: ReactNode }) {
   return isTeam(usePathname()) ? null : children;

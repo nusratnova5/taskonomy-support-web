@@ -1,0 +1,15 @@
+/** The team pages an admin can open to an agent; the inbox is always theirs, and the team page is for admins only. */
+export const TEAM_PAGES = [
+  { key: "content", label: "Content", href: "/team/content" },
+  { key: "changelog", label: "Changelog", href: "/team/changelog" },
+  { key: "status", label: "Status", href: "/team/status" },
+  { key: "customers", label: "Customers", href: "/team/customers" },
+  { key: "replies", label: "Saved replies", href: "/team/saved-replies" },
+  { key: "reports", label: "Reports", href: "/team/reports" },
+] as const;
+
+export type TeamPage = (typeof TEAM_PAGES)[number]["key"];
+export const PAGE_KEYS = TEAM_PAGES.map((page) => page.key) as [TeamPage, ...TeamPage[]];
+
+/** Keeps only known pages, once each, in the order they are listed. */
+export const cleanPages = (pages: readonly string[]): TeamPage[] => PAGE_KEYS.filter((key) => pages.includes(key));

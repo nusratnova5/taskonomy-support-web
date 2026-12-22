@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { getAgentRole } from "@/db/agents";
+import { getAgent } from "@/db/agents";
 import { fileFor, type Viewer } from "@/db/attachments";
 import { getDb } from "@/db/client";
 import { getGuestTicket } from "@/db/tickets";
@@ -21,7 +21,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (ticket) viewer = { guestTicketId: ticket.id };
   } else {
     const user = await getSessionUser();
-    if (user) viewer = (await getAgentRole(db, user.email)) ? { agent: true } : { userId: user.id };
+    if (user) {
+      const agent = await getAgent(db, user.email);
+      viewer = agent ? { agent } : { userId: user.id };
+    }
   }
   const file = viewer && (await fileFor(db, id.data, viewer));
   if (!file) return missing();

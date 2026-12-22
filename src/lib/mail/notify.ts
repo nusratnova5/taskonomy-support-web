@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { listAgents } from "@/db/agent-tickets";
+import { listTeam } from "@/db/team";
 import { getDb } from "@/db/client";
 import { issueGuestLink } from "@/db/tickets";
 import { customerMail, teamMails, type Event } from "./notices";
@@ -22,7 +22,8 @@ export function tellCustomer(event: Event, ticket: Ticket) {
 export function tellTeam(event: "new" | "reply", ticket: Ticket) {
   after(async () => {
     try {
-      const agents = (await listAgents(getDb())).map((a) => a.email);
+      // An unassigned ticket goes to everyone who can open it, which leaves out agents limited to their own.
+      const agents = (await listTeam(getDb())).filter((a) => a.role === "admin" || a.scope === "all").map((a) => a.email);
       await Promise.all(teamMails(event, ticket, agents).map(sendMail));
     } catch (error) {
       console.error("Could not tell the team", error);

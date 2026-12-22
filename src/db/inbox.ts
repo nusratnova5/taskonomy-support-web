@@ -3,6 +3,8 @@ import { and, asc, desc, eq, exists, ilike, inArray, isNull, like, ne, or, sql, 
 import { PAGE_SIZE, VIEWS, type InboxQuery, type View } from "@/lib/tickets/inbox";
 import type { Database } from "./client";
 import { auditLog, ticketMessages, tickets, ticketTags, topics } from "./schema";
+import { visible, type Reach } from "./scope";
+import { contains } from "./like";
 import { tagsFor } from "./tags";
 
 const active = () => inArray(tickets.status, ["open", "waiting"]);
@@ -16,7 +18,7 @@ function inView(view: View, me: string): SQL | undefined {
 
 function search(db: Database, q: string): SQL | undefined {
   if (!q) return undefined;
-  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const pattern = contains(q);
   const number = /^#?([1-9]\d{0,8})$/.exec(q)?.[1];
   return or(
     number ? eq(tickets.id, Number(number)) : undefined,
@@ -36,7 +38,8 @@ const ORDER = {
   newest: [desc(tickets.createdAt), desc(tickets.id)],
 };
 
-export async function listInbox(db: Database, query: InboxQuery, me: string) {
+export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
+  const me = who.email;
   const limit = query.page * PAGE_SIZE;
   const found = await db
     .select({
@@ -57,6 +60,7 @@ export async function listInbox(db: Database, query: InboxQuery, me: string) {
     .leftJoin(topics, eq(tickets.topicId, topics.id))
     .where(
       and(
+        visible(who),
         inView(query.view, me),
         search(db, query.q),
         query.status && eq(tickets.status, query.status),
@@ -75,19 +79,19 @@ export async function listInbox(db: Database, query: InboxQuery, me: string) {
   return { rows: shown.map((row) => ({ ...row, tags: tags.get(row.id) ?? [] })), more: found.length > limit };
 }
 
-export async function viewCounts(db: Database, me: string): Promise<Record<View, number>> {
+export async function viewCounts(db: Database, who: Reach): Promise<Record<View, number>> {
   const columns = Object.fromEntries(
-    VIEWS.map((view) => [view, sql<number>`count(*) filter (where ${inView(view, me) ?? sql`true`})`.mapWith(Number)]),
+    VIEWS.map((view) => [view, sql<number>`count(*) filter (where ${inView(view, who.email) ?? sql`true`})`.mapWith(Number)]),
   ) as Record<View, SQL<number>>;
-  const [row] = await db.select(columns).from(tickets);
+  const [row] = await db.select(columns).from(tickets).where(visible(who));
   return row;
 }
 
-export const customerTickets = (db: Database, email: string, exceptId: number) =>
+export const customerTickets = (db: Database, email: string, exceptId: number, who: Reach) =>
   db
     .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, updatedAt: tickets.updatedAt })
     .from(tickets)
-    .where(and(eq(tickets.requesterEmail, email), ne(tickets.id, exceptId)))
+    .where(and(eq(tickets.requesterEmail, email), ne(tickets.id, exceptId), visible(who)))
     .orderBy(desc(tickets.updatedAt), desc(tickets.id))
     .limit(5);
 

@@ -1,6 +1,7 @@
 import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { attachments, ticketMessages, tickets } from "./schema";
+import { visible, type Reach } from "./scope";
 
 export const addUpload = (db: Database, file: typeof attachments.$inferInsert) => db.insert(attachments).values(file);
 
@@ -23,7 +24,7 @@ export async function unsentBytes(db: Database, uploader: string): Promise<numbe
   return Number(row.total);
 }
 
-export type Viewer = { agent: true } | { userId: string } | { guestTicketId: number };
+export type Viewer = { agent: Reach } | { userId: string } | { guestTicketId: number };
 
 /** Null unless this viewer may open the file. Unsent uploads are not downloadable. */
 export async function fileFor(db: Database, fileId: string, viewer: Viewer) {
@@ -41,7 +42,10 @@ export async function fileFor(db: Database, fileId: string, viewer: Viewer) {
     .innerJoin(tickets, eq(ticketMessages.ticketId, tickets.id))
     .where(eq(attachments.id, fileId));
   if (!row) return null;
-  if ("agent" in viewer) return row;
+  if ("agent" in viewer) {
+    const [open] = await db.select({ id: tickets.id }).from(tickets).where(and(eq(tickets.id, row.ticketId), visible(viewer.agent)));
+    return open ? row : null;
+  }
   if (row.internal) return null;
   const allowed = "userId" in viewer ? row.requesterId === viewer.userId : row.ticketId === viewer.guestTicketId;
   return allowed ? row : null;

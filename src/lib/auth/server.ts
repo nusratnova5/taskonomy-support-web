@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { getDb, type Database } from "@/db/client";
+import { isBlocked } from "@/db/customers";
 import { normalizeEmail } from "@/db/email";
 import { hit } from "@/db/rate-limit";
 import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/db/schema";
@@ -34,6 +35,8 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
     appName: "Taskonomy Support",
     secret,
     baseURL: site,
+    // Also accept localhost while developing, since the site URL may be a network address.
+    trustedOrigins: process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000"],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {
@@ -45,6 +48,8 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
         rateLimit: rateLimits,
       },
     }),
+    // Not settable from a sign-up request; only the team's block button changes it.
+    user: { additionalFields: { blockedAt: { type: "date", required: false, input: false } } },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: MIN_PASSWORD,
@@ -79,6 +84,10 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
         const address = normalizeEmail(email);
         if (ctx.path === "/sign-in/email" && !(await hit(db, `signin:${address}`, 10, HOUR / 4))) {
           throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Please try again later." });
+        }
+        // Said plainly: the person is known to us, and the contact form still works for an appeal.
+        if (ctx.path === "/sign-in/email" && (await isBlocked(db, address))) {
+          throw new APIError("FORBIDDEN", { message: "This account has been blocked. Please contact us if you think this is a mistake." });
         }
         return { context: { body: { ...ctx.body, email: address } } };
       }),

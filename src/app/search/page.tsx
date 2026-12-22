@@ -9,14 +9,18 @@ import { hit } from "@/db/rate-limit";
 import { logSearch, searchContent } from "@/db/search";
 import { visitorAddress } from "@/lib/visitor";
 
-export const metadata: Metadata = { title: "Search", robots: { index: false } };
+export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
+  const { q } = await searchParams;
+  const asked = typeof q === "string" ? q.trim().slice(0, 60) : "";
+  return { title: asked ? `Search: ${asked}` : "Search", robots: { index: false } };
+}
 
 // Rendered in full on the server, so results read without JavaScript.
 export const instant = false;
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <section className="mx-auto max-w-2xl">
+    <section>
       <PageHeader title="Search" />
       <Results searchParams={searchParams} />
     </section>

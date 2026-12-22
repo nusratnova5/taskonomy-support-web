@@ -5,10 +5,10 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { FilePicker } from "@/components/file-picker";
 import { field } from "@/components/form-styles";
+import { Select } from "@/components/ui/select";
 import { getDb } from "@/db/client";
 import { topics } from "@/db/schema";
 import { requireUser } from "@/lib/auth/session";
-import { PRIORITIES, PRIORITY_LABEL } from "@/lib/tickets/rules";
 import { submitTicket } from "../actions";
 import { Subject } from "./subject";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "New ticket", robots: { index: false 
 
 export default function NewTicketPage() {
   return (
-    <section className="mx-auto max-w-2xl">
+    <section>
       <h1 className={`mb-4 ${pageTitle}`}>New ticket</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <NewTicket />
@@ -32,21 +32,12 @@ async function NewTicket() {
     <ActionForm key={user.id} action={submitTicket} submit="Send">
       <label className="block">
         Topic
-        <select name="topicId" className={field} defaultValue="">
-          <option value="">Not sure</option>
-          {topicList.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
-        </select>
+        <Select name="topicId" options={[{ value: "", label: "Not sure" }, ...topicList.map((topic) => ({ value: String(topic.id), label: topic.title }))]} />
       </label>
       <Subject />
       <label className="block">
         Description
         <textarea name="body" required rows={8} maxLength={10000} className={field} />
-      </label>
-      <label className="block">
-        Priority
-        <select name="priority" defaultValue="normal" className={field}>
-          {PRIORITIES.map((priority) => <option key={priority} value={priority}>{PRIORITY_LABEL[priority]}</option>)}
-        </select>
       </label>
       <FilePicker />
     </ActionForm>

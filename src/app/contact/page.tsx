@@ -1,4 +1,4 @@
-import { pageTitle } from "@/components/ui/styles";
+import { formLead, formPanel, link, pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
@@ -9,10 +9,10 @@ export const metadata: Metadata = { title: "Contact us", description: "Reach the
 
 export default function ContactPage() {
   return (
-    <section className="mx-auto max-w-md rounded-panel border border-border bg-surface p-6 sm:p-8">
+    <section className={`${formPanel} max-w-lg`}>
       <h1 className={pageTitle}>Contact us</h1>
-      <p className="mt-2 mb-4 text-muted-foreground">
-        For when you cannot sign in. If you can, <Link href="/tickets/new" className="underline">open a ticket</Link> instead.
+      <p className={`${formLead} mb-6`}>
+        For when you cannot sign in. If you can, <Link href="/tickets/new" className={link}>open a ticket</Link> instead.
       </p>
       <ActionForm action={submitContact} submit="Send" done="Thank you.">
         <label className="block">

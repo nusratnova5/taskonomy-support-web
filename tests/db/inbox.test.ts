@@ -11,13 +11,14 @@ import { close, db, empty, setup } from "./helpers";
 const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann Smith" };
 const bob = { id: "22222222-2222-4222-8222-222222222222", email: "bob@x.com", name: "Bob" };
 const ME = "me@x.com";
+const me = { email: ME, scope: "all" as const };
 
 const make = async (subject: string, over: Partial<typeof tickets.$inferInsert> = {}, who = ann, body = "Body") => {
   const { id } = await mine.createTicket(db, who, { topicId: null, subject, body, priority: "normal", attachments: [] });
   if (Object.keys(over).length) await db.update(tickets).set(over).where(eq(tickets.id, id));
   return id;
 };
-const list = async (params: Partial<InboxQuery> = {}) => (await listInbox(db, { ...parseInbox({}), ...params }, ME)).rows.map((r) => r.subject);
+const list = async (params: Partial<InboxQuery> = {}) => (await listInbox(db, { ...parseInbox({}), ...params }, me)).rows.map((r) => r.subject);
 
 beforeAll(setup);
 beforeEach(async () => {
@@ -41,7 +42,7 @@ it("shows each view, with counts that match the list", async () => {
   expect(await list({ view: "solved" })).toEqual(["solved-mine"]);
   expect(await list({ view: "closed" })).toEqual(["closed"]);
   expect(await list({ view: "all" })).toHaveLength(5);
-  const counts = await viewCounts(db, ME);
+  const counts = await viewCounts(db, me);
   for (const view of VIEWS) expect(counts[view], view).toBe((await list({ view })).length);
 });
 
@@ -49,7 +50,7 @@ describe("search", () => {
   it("looks at number, subject, messages, notes, name and email", async () => {
     const first = await make("Invoices are wrong", {}, ann, "The total is doubled");
     await make("Timer stuck", {}, bob);
-    await team.addNote(db, { email: ME, name: "Me" }, first, "refund promised");
+    await team.addNote(db, { ...me, name: "Me" }, first, "refund promised");
     for (const q of [`#${first}`, String(first), "invoices", "doubled", "refund", "smith", "ann@x"]) {
       expect(await list({ q }), q).toEqual(["Invoices are wrong"]);
     }
@@ -66,13 +67,13 @@ it("narrows by every filter", async () => {
   const [topic] = await db.insert(topics).values({ slug: "s", title: "Finance", position: 0 }).returning();
   const a = await make("a", { priority: "urgent", topicId: topic.id, assignee: ME });
   await make("b");
-  const tag = await addTag(db, ME, [a], "billing");
+  const tag = await addTag(db, me, [a], "billing");
   for (const filter of [{ priority: "urgent" }, { topicId: topic.id }, { assignee: ME }, { tagId: tag!.id }] as const) {
     expect(await list(filter)).toEqual(["a"]);
   }
   expect(await list({ assignee: "none" })).toEqual(["b"]);
   expect(await list({ view: "all", status: "solved" })).toEqual([]);
-  const [row] = (await listInbox(db, { ...parseInbox({}), tagId: tag!.id }, ME)).rows;
+  const [row] = (await listInbox(db, { ...parseInbox({}), tagId: tag!.id }, me)).rows;
   expect(row).toMatchObject({ topic: "Finance", tags: [{ name: "billing" }] });
 });
 
@@ -88,9 +89,9 @@ it("sorts by queue, latest activity or newest", async () => {
 
 it("shows 50 at a time", async () => {
   await db.insert(tickets).values(Array.from({ length: 51 }, (_, i) => ({ requesterEmail: "a@x.com", subject: `t${i}` })));
-  const first = await listInbox(db, parseInbox({}), ME);
+  const first = await listInbox(db, parseInbox({}), me);
   expect([first.rows.length, first.more]).toEqual([50, true]);
-  const second = await listInbox(db, parseInbox({ page: "2" }), ME);
+  const second = await listInbox(db, parseInbox({ page: "2" }), me);
   expect([second.rows.length, second.more]).toEqual([51, false]);
 });
 
@@ -98,7 +99,7 @@ it("lists the customer's other tickets and the ticket's own history", async () =
   const first = await make("first");
   const second = await make("second");
   await make("bobs", {}, bob);
-  expect((await customerTickets(db, ann.email, second)).map((t) => t.id)).toEqual([first]);
+  expect((await customerTickets(db, ann.email, second, me)).map((t) => t.id)).toEqual([first]);
   await db.insert(auditLog).values([
     { actor: ME, action: "ticket: note", target: String(first) },
     { actor: ME, action: "edit guide", target: String(first) },
@@ -109,9 +110,9 @@ it("lists the customer's other tickets and the ticket's own history", async () =
 
 it("previews the latest message, a team note included", async () => {
   const id = await make("a", {}, ann, "first words");
-  const preview = async () => (await listInbox(db, parseInbox({}), ME)).rows[0].preview;
+  const preview = async () => (await listInbox(db, parseInbox({}), me)).rows[0].preview;
   expect(await preview()).toBe("first words");
-  await team.addNote(db, { email: ME, name: "Me" }, id, "checked the ledger");
+  await team.addNote(db, { ...me, name: "Me" }, id, "checked the ledger");
   expect(await preview()).toBe("checked the ledger");
   await mine.replyAsCustomer(db, ann, id, "x".repeat(500), []);
   expect(await preview()).toHaveLength(160);

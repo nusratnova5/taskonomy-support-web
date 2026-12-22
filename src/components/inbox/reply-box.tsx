@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { sendAgentReply } from "@/app/admin/actions";
+import { sendAgentReply } from "@/app/team/actions";
 import { Composer } from "@/components/composer";
 
 type Saved = { id: number; title: string; body: string };

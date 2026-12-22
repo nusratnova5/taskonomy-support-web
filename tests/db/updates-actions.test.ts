@@ -12,13 +12,13 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 vi.mock("@/lib/auth/session", () => ({
-  requireAgent: async () => {
+  requirePage: async () => {
     if (!state.allowed) throw new Error("not-found");
-    return { email: "agent@x.com", role: "agent" };
+    return { email: "agent@x.com", role: "agent", scope: "all" };
   },
 }));
 
-const actions = await import("@/app/admin/updates-actions");
+const actions = await import("@/app/team/updates-actions");
 
 beforeAll(setup);
 beforeEach(async () => {
@@ -38,19 +38,7 @@ it("refuses anyone who is not on the team", async () => {
   const calls = [
     actions.submitEntry({}, form({})),
     actions.removeEntry(form({ id: "1" })),
-    actions.changeComponent({}, form({ id: "1", state: "down" })),
-    actions.addComponent({}, form({ name: "x" })),
-    actions.removeComponent(form({ id: "1" })),
-    actions.openIncident({}, form({})),
-    actions.postUpdate({}, form({})),
-    actions.removeIncident(form({ id: "1" })),
   ];
   for (const call of calls) await expect(call).rejects.toThrow("not-found");
   expect(updateTag).not.toHaveBeenCalled();
-});
-
-it("publishes a status change at once", async () => {
-  state.allowed = true;
-  expect(await actions.openIncident({}, form({ title: "T", state: "investigating", body: "B" }))).toEqual({ sent: 1 });
-  expect(updateTag).toHaveBeenCalledWith("status");
 });

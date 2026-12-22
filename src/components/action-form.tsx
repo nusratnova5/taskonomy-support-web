@@ -14,6 +14,10 @@ type Props = {
   fieldsKey?: string;
   /** Lays the fields and button out in one line. */
   inline?: boolean;
+  /** A destructive action: a quiet red button, with the first word shown and the rest read aloud. */
+  danger?: boolean;
+  /** Asks first; nothing is sent unless the person agrees. */
+  confirm?: string;
   /** The page was just reached by saving. */
   saved?: boolean;
   children: ReactNode;
@@ -25,13 +29,14 @@ export function ActionForm(props: Props) {
   return <Form key={bfcacheId} {...props} />;
 }
 
-function Form({ action, submit, done, fieldsKey, inline, saved, children }: Props) {
+function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved, children }: Props) {
   const [state, run, busy] = useActionState(action, {});
   const [waiting, setWaiting] = useState(false);
 
   // Submitted by hand: a form `action` would clear what was typed when it fails.
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (confirm && !window.confirm(confirm)) return;
     const uploading = Boolean(event.currentTarget.querySelector("[data-uploading]"));
     setWaiting(uploading);
     if (uploading) return;
@@ -46,9 +51,16 @@ function Form({ action, submit, done, fieldsKey, inline, saved, children }: Prop
       <p role="status">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>
       <div key={`${state.sent ?? 0}-${fieldsKey}`} className={inline ? "flex items-center gap-2" : "space-y-4"}>{children}</div>
       {waiting && <p role="alert" className="text-danger">A file is still uploading. Send again when it has finished.</p>}
-      <button type="submit" disabled={busy} className={buttonClass()}>
-        {busy ? "Sending…" : submit}
-      </button>
+      {danger ? (
+        <button type="submit" disabled={busy} className="rounded-control px-2.5 py-1 text-sm font-medium text-danger transition-colors duration-[120ms] hover:bg-danger/10 disabled:opacity-60">
+          {busy ? "Removing…" : submit.split(" ")[0]}
+          <span className="sr-only"> {submit.split(" ").slice(1).join(" ")}</span>
+        </button>
+      ) : (
+        <button type="submit" disabled={busy} className={inline ? buttonClass("secondary", false, "sm") : buttonClass()}>
+          {busy ? "Sending…" : submit}
+        </button>
+      )}
     </form>
   );
 }

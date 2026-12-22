@@ -5,6 +5,7 @@ import { useState } from "react";
 import { button, field } from "@/components/form-styles";
 import { useSubmit } from "@/components/use-submit";
 import { authClient } from "@/lib/auth/client";
+import { link } from "@/components/ui/styles";
 
 export function SignupForm() {
   const [name, setName] = useState("");
@@ -37,7 +38,7 @@ export function SignupForm() {
         </label>
         <button type="submit" disabled={busy} className={button}>Create account</button>
       </form>
-      <p className="text-sm">Already have an account? <Link className="underline" href="/login">Sign in</Link>.</p>
+      <p className="text-sm">Already have an account? <Link className={link} href="/login">Sign in</Link>.</p>
     </div>
   );
 }

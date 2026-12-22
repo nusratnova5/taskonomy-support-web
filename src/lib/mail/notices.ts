@@ -31,6 +31,6 @@ export function teamMails(event: "new" | "reply", ticket: TicketInfo, agents: st
   return to.map((address) => ({
     to: address,
     subject: `${line}: ${ticket.subject}`,
-    text: `${line} from ${ticket.requesterEmail}.\n\n${site()}/admin/tickets/${ticket.id}`,
+    text: `${line} from ${ticket.requesterEmail}.\n\n${site()}/team/inbox/${ticket.id}`,
   }));
 }

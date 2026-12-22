@@ -11,13 +11,11 @@ import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, HOUR, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
 import { tellCustomer, tellTeam } from "@/lib/mail/notify";
-import { PRIORITIES } from "@/lib/tickets/rules";
 
 const ticket = z.object({
   topicId: rowId.optional().catch(undefined),
   subject: required(150, "subject"),
   body: required(10_000, "description"),
-  priority: z.enum(PRIORITIES),
   attachments: fileIds,
 });
 
@@ -32,6 +30,8 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   try {
     created = await mine.createTicket(db, user, {
       ...parsed.data,
+      // Customers do not rank their own request; the team sets it.
+      priority: "normal",
       topicId: parsed.data.topicId ?? null,
     });
   } catch (error) {

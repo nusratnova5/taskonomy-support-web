@@ -5,7 +5,7 @@ import { RowLink } from "@/components/ui/row-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { when } from "@/components/conversation";
+import { LocalTime } from "@/components/local-time";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
@@ -26,7 +26,7 @@ async function Tickets() {
   await closeStale(getDb());
   const list = await listMyTickets(getDb(), user.id);
   return (
-    <section className="mx-auto max-w-2xl">
+    <section>
       <div className="flex items-center justify-between">
         <h1 className={pageTitle}>My tickets</h1>
         <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>
@@ -45,7 +45,7 @@ async function Tickets() {
               meta={
                 <>
                   <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>
-                  {when(ticket.updatedAt)}
+                  <LocalTime iso={ticket.updatedAt.toISOString()} />
                 </>
               }
             />

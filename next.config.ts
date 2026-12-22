@@ -6,6 +6,18 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // A self-contained server for the Docker image.
   output: "standalone",
+  // Lets other devices on the network use the dev server, at the address in NEXT_PUBLIC_SITE_URL.
+  allowedDevOrigins: process.env.NEXT_PUBLIC_SITE_URL ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname] : [],
+  // The team area used to live at /admin.
+  redirects: async () => [
+    { source: "/admin/team", destination: "/team/members", permanent: true },
+    { source: "/admin/settings", destination: "/team/members", permanent: true },
+    { source: "/admin/tickets/:id", destination: "/team/inbox/:id", permanent: true },
+    { source: "/admin/replies", destination: "/team/saved-replies", permanent: true },
+    { source: "/admin", destination: "/team/inbox", permanent: true },
+    { source: "/admin/:path*", destination: "/team/:path*", permanent: true },
+    { source: "/team", destination: "/team/inbox", permanent: true },
+  ],
   headers: async () => [
     {
       source: "/:path*",

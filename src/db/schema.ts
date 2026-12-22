@@ -29,6 +29,8 @@ export const users = pgTable(
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
     twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
+    /** Set while the support team has blocked this person from signing in. */
+    blockedAt: stamp("blocked_at"),
     createdAt: createdAt(),
     updatedAt: stamp("updated_at").notNull().defaultNow(),
   },
@@ -115,9 +117,16 @@ export const agents = pgTable(
   {
     email: text("email").primaryKey(),
     role: text("role", { enum: ["agent", "admin"] }).notNull(),
+    /** "assigned" limits an agent to the tickets assigned to them. Admins always see everything. */
+    scope: text("scope", { enum: ["all", "assigned"] }).notNull().default("all"),
+    /** The team pages an agent may open besides the inbox, set per person. Admins can open them all. */
+    pages: text("pages").array().notNull().default(sql`'{}'::text[]`),
     createdAt: createdAt(),
   },
-  (table) => [check("agents_role_check", sql`${table.role} in ('agent', 'admin')`)],
+  (table) => [
+    check("agents_role_check", sql`${table.role} in ('agent', 'admin')`),
+    check("agents_scope_check", sql`${table.scope} in ('all', 'assigned')`),
+  ],
 ).enableRLS();
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });

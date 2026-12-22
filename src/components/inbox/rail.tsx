@@ -1,23 +1,22 @@
 "use client";
 
-import { Activity, BarChart3, BookOpen, CircleHelp, Inbox, LogOut, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Inbox, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { signOut } from "@/lib/auth/actions";
 
-const LINKS = [
-  { href: "/admin", label: "Inbox", Icon: Inbox },
-  { href: "/admin/content", label: "Content", Icon: BookOpen },
-  { href: "/admin/changelog", label: "Changelog", Icon: Megaphone },
-  { href: "/admin/status", label: "Status", Icon: Activity },
-  { href: "/admin/replies", label: "Saved replies", Icon: MessageSquareText },
-  { href: "/admin/reports", label: "Reports", Icon: BarChart3 },
+const LINKS: { href: string; label: string; Icon: typeof Inbox; page?: string }[] = [
+  { href: "/team/inbox", label: "Inbox", Icon: Inbox },
+  { href: "/team/content", label: "Content", Icon: BookOpen, page: "content" },
+  { href: "/team/changelog", label: "Changelog", Icon: Megaphone, page: "changelog" },
+  { href: "/team/status", label: "Status", Icon: Activity, page: "status" },
+  { href: "/team/customers", label: "Customers", Icon: UserRound, page: "customers" },
+  { href: "/team/saved-replies", label: "Saved replies", Icon: MessageSquareText, page: "replies" },
+  { href: "/team/reports", label: "Reports", Icon: BarChart3, page: "reports" },
 ];
 
 /** Whether the bar shows names, remembered on this computer. */
-const KEY = "team-rail-open";
+const KEY = "team-rail-open-v2";
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -53,11 +52,12 @@ function shape(open: boolean, label: string) {
 const Name = ({ open, children }: { open: boolean; children: string }) =>
   open ? <span className="hidden truncate text-sm font-medium md:inline">{children}</span> : null;
 
-function Links({ admin, path, open }: { admin: boolean; path: string; open: boolean }) {
-  const links = admin ? [...LINKS, { href: "/admin/settings", label: "Team", Icon: Users }] : LINKS;
+function Links({ admin, pages, path, open }: { admin: boolean; pages: string[]; path: string; open: boolean }) {
+  // The inbox is everyone's; the rest only where an admin opened that page.
+  const shown = LINKS.filter((link) => !link.page || pages.includes(link.page));
+  const links = admin ? [...shown, { href: "/team/members", label: "Team", Icon: Users }] : shown;
   return links.map(({ href, label, Icon }) => {
-    // Tickets live under /admin/tickets, which is still the inbox.
-    const current = href === "/admin" ? path === "/admin" || path.startsWith("/admin/tickets") : path.startsWith(href);
+    const current = path.startsWith(href);
     const { className, ...rest } = shape(open, label);
     return (
       <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
@@ -68,43 +68,24 @@ function Links({ admin, path, open }: { admin: boolean; path: string; open: bool
   });
 }
 
-function Current(props: { admin: boolean; open: boolean }) {
+function Current(props: { admin: boolean; pages: string[]; open: boolean }) {
   return <Links {...props} path={usePathname()} />;
 }
 
-/** The dark bar: down the side, or across the top of a phone. */
-export function Rail({ admin }: { admin: boolean }) {
+/** The dark bar: down the side, or across the top of a phone. An agent sees the inbox and the pages an admin opened to them. */
+export function Rail({ admin, pages = [] }: { admin: boolean; pages?: string[] }) {
   const open = useSyncExternalStore(subscribe, read, () => false);
   const Toggle = open ? PanelLeftClose : PanelLeftOpen;
   const toggle = open ? "Collapse sidebar" : "Expand sidebar";
   return (
-    <nav aria-label="Team area" className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto bg-rail px-2 text-rail-foreground md:h-auto md:flex-col md:items-stretch md:overflow-visible md:py-3 ${open ? "md:w-48" : "md:w-14"}`}>
+    <nav aria-label="Team area" className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto bg-rail px-2 text-rail-foreground md:sticky md:z-30 md:top-12 md:h-[calc(100dvh-3rem)] md:self-start md:flex-col md:items-stretch md:overflow-visible md:py-3 ${open ? "md:w-48" : "md:w-14"}`}>
       <button type="button" aria-expanded={open} onClick={() => save(!open)} {...shape(open, toggle)} className={`${shape(open, toggle).className} max-md:hidden`}>
         <Toggle aria-hidden className="size-5 shrink-0" />
         <Name open={open}>Collapse</Name>
       </button>
-      <Suspense fallback={<Links admin={admin} path="" open={open} />}>
-        <Current admin={admin} open={open} />
+      <Suspense fallback={<Links admin={admin} pages={pages} path="" open={open} />}>
+        <Current admin={admin} pages={pages} open={open} />
       </Suspense>
-      <div className="ml-auto flex items-center gap-1 md:mt-auto md:ml-0 md:flex-col md:items-stretch">
-        <div className={`hidden md:block [&_button]:text-inherit [&>div]:border-white/15 ${open ? "[&>div]:mx-auto" : "[&>div]:mx-auto [&>div]:flex-col"}`}>
-          <ThemeToggle side={open ? "top" : "right"} />
-        </div>
-        <Link href="/" {...shape(open, "Help centre")}>
-          <CircleHelp aria-hidden className="size-5 shrink-0" />
-          <Name open={open}>Help centre</Name>
-        </Link>
-        <Link href="/account" {...shape(open, "Account")}>
-          <UserRound aria-hidden className="size-5 shrink-0" />
-          <Name open={open}>Account</Name>
-        </Link>
-        <form action={signOut}>
-          <button type="submit" {...shape(open, "Sign out")}>
-            <LogOut aria-hidden className="size-5 shrink-0" />
-            <Name open={open}>Sign out</Name>
-          </button>
-        </form>
-      </div>
     </nav>
   );
 }

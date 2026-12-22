@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
-vi.mock("@/db/agents", () => ({ getAgentRole: async () => state.role }));
+vi.mock("@/db/agents", () => ({ getAgent: async () => (state.role ? { email: "a@x.com", role: state.role, scope: "all" } : null) }));
 vi.mock("@/lib/auth/server", () => ({
   getAuth: () => ({
     api: {

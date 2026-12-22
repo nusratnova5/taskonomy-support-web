@@ -4,7 +4,6 @@ const columns = [
     links: [
       { label: "Guides", href: "/" },
       { label: "FAQ", href: "/faq" },
-      { label: "Status", href: "/status" },
       { label: "What's new", href: "/changelog" },
       { label: "Contact us", href: "/contact" },
     ],

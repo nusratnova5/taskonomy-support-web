@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { AuthPanel } from "@/components/auth-panel";
 import { field } from "@/components/form-styles";
 import { confirm } from "./actions";
+import { link } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Confirm your email", robots: { index: false }, referrer: "no-referrer" };
 
@@ -18,7 +19,7 @@ export default function VerifyEmailPage({ searchParams }: PageProps<"/verify-ema
         </Suspense>
       </div>
       <p className="mt-4 text-sm">
-        <Link href="/login" className="underline">Sign in</Link> · <Link href="/forgot-password" className="underline">Reset password</Link>
+        <Link href="/login" className={link}>Sign in</Link> · <Link href="/forgot-password" className={link}>Reset password</Link>
       </p>
     </AuthPanel>
   );

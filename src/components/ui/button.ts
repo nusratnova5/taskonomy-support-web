@@ -7,7 +7,7 @@ const VARIANT = {
   quiet: "text-muted-foreground hover:bg-tint hover:text-foreground",
 };
 
-const SIZE = { md: "px-4 py-2", sm: "px-3 py-1 text-xs" };
+const SIZE = { md: "px-4 py-2.5", sm: "px-3 py-1 text-xs" };
 
 export const buttonClass = (variant: keyof typeof VARIANT = "primary", full = false, size: keyof typeof SIZE = "md") =>
   `${base} ${SIZE[size]} ${VARIANT[variant]}${full ? " w-full" : ""}`;

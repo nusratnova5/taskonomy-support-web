@@ -14,11 +14,11 @@ vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told }));
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!state.allowed) throw new Error("not-found");
-    return { id: "33333333-3333-4333-8333-333333333333", email: "agent@x.com", name: "Agent", role: "agent" };
+    return { id: "33333333-3333-4333-8333-333333333333", email: "agent@x.com", name: "Agent", role: "agent", scope: "all" };
   },
 }));
 
-const actions = await import("@/app/admin/actions");
+const actions = await import("@/app/team/actions");
 const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann" };
 const make = async () => (await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [] })).id;
 const read = async (id: number) => (await db.select().from(tickets).where(eq(tickets.id, id)))[0];

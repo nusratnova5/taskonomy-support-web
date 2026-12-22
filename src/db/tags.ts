@@ -2,6 +2,7 @@
 import { asc, count, eq, inArray, and, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { auditLog, tags, tickets, ticketTags } from "./schema";
+import { visible, type Reach } from "./scope";
 
 export type Tag = { id: number; name: string };
 export const MAX_TAG = 30;
@@ -14,13 +15,13 @@ export function cleanTag(name: string): string | null {
 const named = (name: string) => sql`lower(${tags.name}) = lower(${name})`;
 
 /** `added` is how many tickets did not have the tag before. */
-export async function addTag(db: Database, actor: string, ticketIds: number[], name: string): Promise<(Tag & { added: number }) | null> {
+export async function addTag(db: Database, who: Reach, ticketIds: number[], name: string): Promise<(Tag & { added: number }) | null> {
   const tidy = cleanTag(name);
   if (!tidy || !ticketIds.length) return null;
   return db.transaction(async (tx) => {
     await tx.insert(tags).values({ name: tidy }).onConflictDoNothing();
     const [tag] = await tx.select({ id: tags.id, name: tags.name }).from(tags).where(named(tidy));
-    const found = await tx.select({ id: tickets.id }).from(tickets).where(inArray(tickets.id, ticketIds));
+    const found = await tx.select({ id: tickets.id }).from(tickets).where(and(inArray(tickets.id, ticketIds), visible(who)));
     let count = 0;
     if (found.length) {
       const added = await tx
@@ -30,7 +31,7 @@ export async function addTag(db: Database, actor: string, ticketIds: number[], n
         .returning({ ticketId: ticketTags.ticketId });
       count = added.length;
       if (added.length) {
-        await tx.insert(auditLog).values(added.map((row) => ({ actor, action: `ticket: tag ${tag.name}`, target: String(row.ticketId) })));
+        await tx.insert(auditLog).values(added.map((row) => ({ actor: who.email, action: `ticket: tag ${tag.name}`, target: String(row.ticketId) })));
       }
     }
     return { ...tag, added: count };
@@ -38,17 +39,23 @@ export async function addTag(db: Database, actor: string, ticketIds: number[], n
 }
 
 /** Says how many tickets lost the tag. */
-export async function removeTag(db: Database, actor: string, ticketIds: number[], tagId: number) {
+export async function removeTag(db: Database, who: Reach, ticketIds: number[], tagId: number) {
   if (!ticketIds.length) return 0;
   return db.transaction(async (tx) => {
     const [tag] = await tx.select({ name: tags.name }).from(tags).where(eq(tags.id, tagId));
     if (!tag) return 0;
     const removed = await tx
       .delete(ticketTags)
-      .where(and(eq(ticketTags.tagId, tagId), inArray(ticketTags.ticketId, ticketIds)))
+      .where(
+        and(
+          eq(ticketTags.tagId, tagId),
+          inArray(ticketTags.ticketId, ticketIds),
+          inArray(ticketTags.ticketId, db.select({ id: tickets.id }).from(tickets).where(visible(who))),
+        ),
+      )
       .returning({ ticketId: ticketTags.ticketId });
     if (removed.length) {
-      await tx.insert(auditLog).values(removed.map((row) => ({ actor, action: `ticket: untag ${tag.name}`, target: String(row.ticketId) })));
+      await tx.insert(auditLog).values(removed.map((row) => ({ actor: who.email, action: `ticket: untag ${tag.name}`, target: String(row.ticketId) })));
     }
     return removed.length;
   });
@@ -92,4 +99,25 @@ export async function renameTag(db: Database, actor: string, tagId: number, name
 export async function deleteTag(db: Database, actor: string, tagId: number) {
   const [gone] = await db.delete(tags).where(eq(tags.id, tagId)).returning({ name: tags.name });
   if (gone) await db.insert(auditLog).values({ actor, action: "delete tag", target: gone.name });
+}
+
+/** Moves every ticket of `fromId` onto `intoId`, then removes `fromId`. Says how many tickets were moved, or null if either tag is gone. */
+export async function mergeTags(db: Database, actor: string, fromId: number, intoId: number): Promise<number | null> {
+  if (fromId === intoId) return null;
+  return db.transaction(async (tx) => {
+    const found = await tx.select({ id: tags.id, name: tags.name }).from(tags).where(inArray(tags.id, [fromId, intoId])).for("update");
+    const from = found.find((t) => t.id === fromId);
+    const into = found.find((t) => t.id === intoId);
+    if (!from || !into) return null;
+    // A ticket that has both tags simply keeps the one.
+    const moved = await tx
+      .insert(ticketTags)
+      .select(tx.select({ ticketId: ticketTags.ticketId, tagId: sql<number>`${intoId}`.as("tag_id") }).from(ticketTags).where(eq(ticketTags.tagId, fromId)))
+      .onConflictDoNothing()
+      .returning({ ticketId: ticketTags.ticketId });
+    // Its remaining links go with it.
+    await tx.delete(tags).where(eq(tags.id, fromId));
+    await tx.insert(auditLog).values({ actor, action: `merge tag ${from.name} into`, target: into.name });
+    return moved.length;
+  });
 }

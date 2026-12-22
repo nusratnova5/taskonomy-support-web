@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { link } from "@/components/ui/styles";
 import { button, field } from "@/components/form-styles";
 import { useSubmit } from "@/components/use-submit";
 import { authClient } from "@/lib/auth/client";
@@ -31,7 +32,7 @@ export function VerifyForm({ next }: { next: string }) {
         </label>
         <button type="submit" disabled={busy} className={button}>Verify</button>
       </form>
-      <button type="button" className="text-sm underline" onClick={() => { setBackup(!backup); setCode(""); }}>
+      <button type="button" className={`text-sm ${link}`} onClick={() => { setBackup(!backup); setCode(""); }}>
         {backup ? "Use the authenticator app" : "Use a backup code"}
       </button>
     </div>

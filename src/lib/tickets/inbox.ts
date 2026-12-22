@@ -59,6 +59,6 @@ export function inboxHref(query: Partial<InboxQuery>, ticketId?: number) {
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "" && value !== DEFAULTS[key]) params.set(NAMES[key] ?? key, String(value));
   }
-  const path = ticketId ? `/admin/tickets/${ticketId}` : "/admin";
+  const path = ticketId ? `/team/inbox/${ticketId}` : "/team/inbox";
   return params.size ? `${path}?${params}` : path;
 }

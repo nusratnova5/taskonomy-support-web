@@ -11,7 +11,7 @@ type Props = {
 
 export function PageHeader({ title, description, crumbs, actions }: Props) {
   return (
-    <header className="mb-8">
+    <header className="mb-6">
       {crumbs && (
         <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap gap-2 text-sm text-muted-foreground">
           {crumbs.map((crumb, index) => (

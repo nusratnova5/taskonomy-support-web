@@ -5,6 +5,7 @@ import { useState } from "react";
 import { button, field } from "@/components/form-styles";
 import { useSubmit } from "@/components/use-submit";
 import { authClient } from "@/lib/auth/client";
+import { link } from "@/components/ui/styles";
 
 export function LoginForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
@@ -33,8 +34,8 @@ export function LoginForm({ next }: { next: string }) {
         </label>
         <button type="submit" disabled={busy} className={button}>Sign in</button>
       </form>
-      <p className="text-sm"><Link className="underline" href="/forgot-password">Forgot password?</Link></p>
-      <p className="text-sm">New here? <Link className="underline" href="/signup">Create an account</Link>.</p>
+      <p className="text-sm"><Link className={link} href="/forgot-password">Forgot password?</Link></p>
+      <p className="text-sm">New here? <Link className={link} href="/signup">Create an account</Link>.</p>
     </div>
   );
 }

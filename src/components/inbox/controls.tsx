@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { iconButton, quietField } from "@/components/ui/styles";
 import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
-import { bulkChange, changeTicket } from "@/app/admin/actions";
+import { bulkChange, changeTicket } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 
@@ -142,7 +142,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
 export function TicketColumns({ back, actions, thread, composer, details }: { back: ReactNode; actions: ToolbarProps; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`grid h-[calc(100dvh-2.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-dvh lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
+    <div className={`grid h-[calc(100dvh-5.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-[calc(100dvh-3rem)] lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
       <div className="relative flex min-w-0 items-center gap-1 border-b border-border bg-surface px-3 py-2">
         {back}
         <Toolbar {...actions} />

@@ -1,9 +1,10 @@
 "use client";
 
-import { SendHorizontal } from "lucide-react";
+import { ChevronUp, SendHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { FilePicker } from "@/components/file-picker";
+import { Menu } from "@/components/ui/menu";
 import type { FormState } from "@/lib/form";
 
 type Props = {
@@ -63,7 +64,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
       {/* A new key after each send empties the box and the files. */}
       <div key={state.sent ?? 0} className="flex items-end gap-1.5">
         {files && <FilePicker compact />}
-        <div className="flex min-w-0 flex-1 items-end rounded-panel bg-muted pr-1 focus-within:outline-2 focus-within:outline-ring">
+        <div className="relative flex min-w-0 flex-1 items-end rounded-panel bg-muted pr-1 focus-within:outline-2 focus-within:outline-ring">
           <textarea
             ref={text}
             name="body"
@@ -76,10 +77,14 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
             className="field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-base leading-snug outline-none"
           />
           {saved.length > 0 && (
-            <select aria-label="Insert a saved reply" value="" onChange={(e) => insert(e.target.value)} className="mb-1 h-7 w-20 shrink-0 rounded-full bg-surface px-2 text-xs">
-              <option value="" disabled>Saved…</option>
-              {saved.map((reply) => <option key={reply.id} value={reply.id}>{reply.title}</option>)}
-            </select>
+            <Menu
+              label="Insert a saved reply"
+              items={saved.map((reply) => ({ value: String(reply.id), label: reply.title }))}
+              onPick={insert}
+              panel="bottom-full right-0 mb-1 w-64"
+              className="mb-1 flex h-7 items-center gap-1 rounded-full bg-surface px-2.5 text-xs hover:bg-tint"
+              trigger={<>Saved <ChevronUp aria-hidden className="size-3" /></>}
+            />
           )}
         </div>
         <button type="submit" disabled={busy} aria-label={send} data-tip={send} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">

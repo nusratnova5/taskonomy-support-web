@@ -37,7 +37,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
   if (!ticket) notFound();
   const finished = ticket.status === "solved" || ticket.status === "closed";
   return (
-    <section className="mx-auto max-w-2xl">
+    <section>
       <div className="flex h-[calc(100dvh-11rem)] min-h-96 flex-col overflow-hidden rounded-panel border border-border bg-surface">
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
           <Link href="/tickets" aria-label="Back to my tickets" data-tip="Back to my tickets" data-tip-side="start" className={iconButton}>

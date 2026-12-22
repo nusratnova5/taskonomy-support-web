@@ -1,11 +1,10 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
 const CHOICES = [
-  { value: "system", label: "System theme", Icon: Monitor },
   { value: "light", label: "Light theme", Icon: Sun },
   { value: "dark", label: "Dark theme", Icon: Moon },
 ];
@@ -13,13 +12,13 @@ const CHOICES = [
 const never = () => () => {};
 
 export function ThemeToggle({ side }: { side?: "top" | "right" }) {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   // The saved choice is only known in the browser.
   const mounted = useSyncExternalStore(never, () => true, () => false);
   return (
     <div role="group" aria-label="Theme" className="flex w-fit gap-0.5 rounded-field border border-border p-0.5">
       {CHOICES.map(({ value, label, Icon }) => {
-        const chosen = mounted && theme === value;
+        const chosen = mounted && resolvedTheme === value;
         return (
           <button
             key={value}

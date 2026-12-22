@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
-import { safeNext } from "@/lib/auth/redirect";
+import { CONTINUE, requestedNext } from "@/lib/auth/redirect";
 import { getSessionUser } from "@/lib/auth/session";
 import { LoginForm } from "./login-form";
+import { formLead, link } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthPanel title="Sign in">
-      <p className="mt-2 text-muted-foreground">Use your Taskonomy Support account.</p>
-      <p className="mt-2 text-sm">
-        Cannot sign in? <a href="/contact" className="underline">Contact us</a>.
+      <p className={formLead}>Use your Taskonomy Support account.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Cannot sign in? <a href="/contact" className={link}>Contact us</a>.
       </p>
       <Suspense fallback={<p className="mt-6">Loading…</p>}>
         <Login searchParams={searchParams} />
@@ -29,7 +30,7 @@ const NOTICES: Record<string, string> = {
 
 async function Login({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const params = await searchParams;
-  const next = safeNext(typeof params.next === "string" ? params.next : null);
+  const next = requestedNext(typeof params.next === "string" ? params.next : null) ?? CONTINUE;
   if (await getSessionUser()) redirect(next);
   const notice = NOTICES[Object.keys(NOTICES).find((key) => params[key]) ?? ""];
   return (

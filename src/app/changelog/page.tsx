@@ -15,7 +15,7 @@ export default async function ChangelogPage() {
   await connection();
   const entries = await changelog();
   return (
-    <section className="mx-auto max-w-3xl">
+    <section>
       <PageHeader title="What's new" />
       {entries.length === 0 && <p className="text-muted-foreground">No updates yet.</p>}
       {entries.map((entry) => (
@@ -24,7 +24,7 @@ export default async function ChangelogPage() {
           <p className="pt-1 text-sm text-muted-foreground">
             <time dateTime={entry.releasedOn}>{day(entry.releasedOn)}</time>
           </p>
-          <div className="min-w-0 pb-10 sm:border-l sm:border-border sm:pl-8">
+          <div className="min-w-0 pb-8 sm:border-l sm:border-border sm:pl-8 changelog-entry">
             <h2 className={`mb-3 text-balance break-words ${sectionTitle}`}>{entry.title}</h2>
             <Markdown source={entry.body} />
           </div>

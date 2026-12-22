@@ -1,11 +1,11 @@
-import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SearchBox } from "@/components/search/search-box";
 import { TopicIcon } from "@/components/topic-icon";
 import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
-import { navTopics, popular, status } from "@/lib/content/cached";
+import { navTopics, popular } from "@/lib/content/cached";
 
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
@@ -13,17 +13,9 @@ export const instant = false;
 export default async function HomePage() {
   // Read for each visit (from cache), so the site builds without a database.
   await connection();
-  const [{ overall, active }, topics, guides] = await Promise.all([status(), navTopics(), popular()]);
+  const [topics, guides] = await Promise.all([navTopics(), popular()]);
   return (
-    <div className="mx-auto max-w-5xl">
-      {(overall !== "operational" || active.length > 0) && (
-        <Link href="/status" className="flex items-center justify-center gap-2 rounded-field border border-warning px-4 py-2.5 text-center">
-          <TriangleAlert aria-hidden className="size-4 shrink-0 text-warning" />
-          <span className="min-w-0 break-words">{active[0]?.title ?? "Some parts of Taskonomy are affected."}</span>
-          <span className="shrink-0 underline">See status</span>
-        </Link>
-      )}
-
+    <div>
       <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-14">
         <h1 className="mb-7 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
         <div data-home-search>
@@ -31,7 +23,6 @@ export default async function HomePage() {
         </div>
         {guides.length > 0 && (
           <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>Popular:</span>
             {guides.slice(0, 3).map((guide) => (
               <Link key={guide.slug} href={`/docs/${guide.topic}/${guide.slug}`} className="underline-offset-4 hover:text-brand hover:underline">
                 {guide.title}
@@ -41,8 +32,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section aria-labelledby="topics" className="settle settle-late">
-        <h2 id="topics" className="sr-only">Topics</h2>
+      <section aria-label="Topics" className="settle settle-late">
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {topics.map((topic) => (
             <li key={topic.slug}>

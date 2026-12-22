@@ -3,11 +3,13 @@ import { asc } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Conversation, ThreadScroll, when } from "@/components/conversation";
+import { Conversation, ThreadScroll } from "@/components/conversation";
+import { LocalTime } from "@/components/local-time";
 import * as team from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
 import { customerTickets, ticketActivity } from "@/db/inbox";
 import { topics } from "@/db/schema";
+import type { Reach } from "@/db/scope";
 import { listTags, tagsFor } from "@/db/tags";
 import { describeActivity } from "@/lib/tickets/display";
 import { inboxHref, type InboxQuery } from "@/lib/tickets/inbox";
@@ -18,9 +20,10 @@ import { ReplyBox } from "./reply-box";
 const heading = `mb-2 ${overline}`;
 
 /** The caller has checked that `me` is on the team. */
-export async function TicketPane({ id, query, me }: { id: number; query: InboxQuery; me: string }) {
+export async function TicketPane({ id, query, who }: { id: number; query: InboxQuery; who: Reach }) {
   const db = getDb();
-  const ticket = await team.getTicket(db, id);
+  const me = who.email;
+  const ticket = await team.getTicket(db, id, who);
   if (!ticket) notFound();
   const [agents, saved, topicList, tagMap, allTags, others, activity] = await Promise.all([
     team.listAgents(db),
@@ -28,7 +31,7 @@ export async function TicketPane({ id, query, me }: { id: number; query: InboxQu
     db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
     tagsFor(db, [id]),
     listTags(db),
-    customerTickets(db, ticket.requesterEmail, id),
+    customerTickets(db, ticket.requesterEmail, id, who),
     ticketActivity(db, id),
   ]);
   const people = agents.map((a): [string, string] => [a.email, a.email]);
@@ -74,12 +77,12 @@ export async function TicketPane({ id, query, me }: { id: number; query: InboxQu
           {activity.map((entry) => (
             <li key={entry.id} className="break-words">
               {entry.actor.split("@")[0]} {describeActivity(entry.action)}
-              <span className="block text-muted-foreground">{when(entry.createdAt)}</span>
+              <span className="block text-muted-foreground"><LocalTime iso={entry.createdAt.toISOString()} /></span>
             </li>
           ))}
           <li>
             Created
-            <span className="block text-muted-foreground">{when(ticket.createdAt)}</span>
+            <span className="block text-muted-foreground"><LocalTime iso={ticket.createdAt.toISOString()} /></span>
           </li>
         </ol>
       </section>

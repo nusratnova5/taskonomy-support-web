@@ -2,7 +2,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import * as content from "@/db/content";
-import { listEntries, statusOverview } from "@/db/updates";
+import { listEntries } from "@/db/updates";
 
 export const CONTENT_TAG = "content";
 
@@ -49,18 +49,10 @@ export async function paths() {
 }
 
 export const CHANGELOG_TAG = "changelog";
-export const STATUS_TAG = "status";
 
 export async function changelog() {
   "use cache";
   cacheTag(CHANGELOG_TAG);
   cacheLife("minutes");
   return listEntries(getDb());
-}
-export async function status() {
-  "use cache";
-  cacheTag(STATUS_TAG);
-  // Short `stale`, so visitors moving between pages see a status change within half a minute.
-  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
-  return statusOverview(getDb());
 }

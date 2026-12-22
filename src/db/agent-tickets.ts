@@ -1,19 +1,22 @@
 /** Team access. Callers must have checked that the actor is an agent. */
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Priority, Status } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { addMessage, addReply, loadMessages } from "./conversation";
 import { agents, auditLog, savedReplies, tickets } from "./schema";
+import { visible, type Reach } from "./scope";
 
-type Agent = { email: string; name: string | null };
-export async function getTicket(db: Database, id: number) {
-  const [ticket] = await db.select().from(tickets).where(eq(tickets.id, id));
+type Agent = Reach & { name: string | null };
+
+/** Null when there is no such ticket or this person may not open it: the two look the same. */
+export async function getTicket(db: Database, id: number, who: Reach) {
+  const [ticket] = await db.select().from(tickets).where(and(eq(tickets.id, id), visible(who)));
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, true) } : null;
 }
 
 export async function agentReply(db: Database, agent: Agent, id: number, body: string, files: string[], uploader = "00000000-0000-0000-0000-000000000000") {
   return db.transaction(async (tx) => {
-    const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, id)).for("update");
+    const [ticket] = await tx.select().from(tickets).where(and(eq(tickets.id, id), visible(agent))).for("update");
     if (!ticket) return null;
     const updated = await addReply(tx, ticket, "agent", agent.name ?? "Taskonomy team", body, { ids: files, uploader });
     if (updated) await tx.insert(auditLog).values({ actor: agent.email, action: "ticket: reply", target: String(id) });
@@ -24,7 +27,7 @@ export async function agentReply(db: Database, agent: Agent, id: number, body: s
 /** A note does not change the status or the customer's view. */
 export async function addNote(db: Database, agent: Agent, id: number, body: string): Promise<boolean> {
   return db.transaction(async (tx) => {
-    const [ticket] = await tx.select({ id: tickets.id }).from(tickets).where(eq(tickets.id, id));
+    const [ticket] = await tx.select({ id: tickets.id }).from(tickets).where(and(eq(tickets.id, id), visible(agent)));
     if (!ticket) return false;
     await addMessage(tx, { ticketId: id, authorKind: "agent", authorName: agent.name ?? agent.email, body, internal: true }, null);
     await tx.insert(auditLog).values({ actor: agent.email, action: "ticket: note", target: String(id) });
@@ -37,14 +40,14 @@ type Fields = { status: Status; priority: Priority; assignee: string | null; top
 /** `becameSolved` tells the caller to email the customer. */
 export async function updateTicket(
   db: Database,
-  actor: string,
+  actor: Reach,
   id: number,
   change: Partial<Fields>,
   /** What the agent's page showed. A difference means someone else changed the ticket. */
   seen?: Partial<Fields>,
 ) {
   return db.transaction(async (tx) => {
-    const [before] = await tx.select().from(tickets).where(eq(tickets.id, id)).for("update");
+    const [before] = await tx.select().from(tickets).where(and(eq(tickets.id, id), visible(actor))).for("update");
     if (!before) return null;
     const keys = Object.keys(seen ?? {}) as (keyof Fields)[];
     if (keys.some((key) => before[key] !== seen![key])) return { stale: true as const };
@@ -64,7 +67,7 @@ export async function updateTicket(
       })
       .where(eq(tickets.id, id))
       .returning();
-    await tx.insert(auditLog).values(changed.map((key) => ({ actor, action: `ticket: ${key} ${change[key] ?? "none"}`, target: String(id) })));
+    await tx.insert(auditLog).values(changed.map((key) => ({ actor: actor.email, action: `ticket: ${key} ${change[key] ?? "none"}`, target: String(id) })));
     return { ticket: after, becameSolved, changed: true };
   });
 }

@@ -65,7 +65,7 @@ it("gives a file only to its owner and the team", async () => {
   expect(own.headers.get("content-disposition")).toContain("attachment");
   signedIn = bob;
   expect((await download(id)).status).toBe(404);
-  expect(await fileFor(db, id, { agent: true })).not.toBeNull();
+  expect(await fileFor(db, id, { agent: { email: "a@x.com", scope: "all" } })).not.toBeNull();
 });
 
 it("cannot attach someone else's upload", async () => {

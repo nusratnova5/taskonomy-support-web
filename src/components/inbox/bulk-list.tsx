@@ -3,7 +3,7 @@
 import { chip } from "@/components/ui/styles";
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
-import { bulkChange } from "@/app/admin/actions";
+import { bulkChange } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Zap } from "lucide-react";
 import { Menu } from "@/components/ui/menu";
@@ -63,12 +63,12 @@ export function BulkList({ rows, agents, tags }: Props) {
   const urgent = rows.filter((row) => row.priority === "urgent");
   const item = (row: ListRow) => (
     <li key={row.id} className={`group flex items-start gap-2.5 rounded-field px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
-      {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun. */}
+      {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun, and always on touch screens, which cannot hover. */}
       <label className="relative mt-0.5 flex size-9 shrink-0 cursor-pointer items-center justify-center">
-        <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible"}`} />
+        <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible pointer-coarse:invisible"}`} />
         <input
           type="checkbox"
-          className={`absolute size-4 ${chosen.length ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"}`}
+          className={`absolute size-4 pointer-coarse:size-5 ${chosen.length ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"}`}
           aria-label={`Select ticket ${row.id}`}
           checked={chosen.includes(row.id)}
           onChange={(e) => setPicked(e.target.checked ? [...chosen, row.id] : chosen.filter((id) => id !== row.id))}

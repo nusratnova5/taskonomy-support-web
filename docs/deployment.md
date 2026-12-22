@@ -21,6 +21,16 @@ docker compose run --rm setup npm run admin:add -- you@example.com
 
 Then create an account with that address at `/signup` and confirm it.
 
+## Live chat
+
+Fill in `GEMINI_API_KEY` in `.env` to turn the assistant on (optionally `GEMINI_MODEL`; check
+Google's current model names). Without a key every chat goes to the team. The free tier has
+low limits, and when they are used up the chat hands off to the team on its own.
+
+Chat uses long-lived connections (Server-Sent Events). The bundled Caddy passes them through
+without buffering, also with `encode gzip`. If you put another proxy in front, turn off
+response buffering for `/api/chat/`.
+
 ## Update
 
 ```bash

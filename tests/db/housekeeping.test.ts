@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { housekeeping } from "@/db/housekeeping";
-import { attachments, searchLog, sessions, users, verifications } from "@/db/schema";
+import { attachments, chatMessages, chats, searchLog, sessions, tickets, users, verifications } from "@/db/schema";
 import { close, db, empty, setup } from "./helpers";
 
 beforeAll(setup);
@@ -31,4 +31,25 @@ it("removes expired sessions and reset links, and keeps live ones", async () => 
   await housekeeping(db);
   expect((await db.select().from(sessions)).map((r) => r.token)).toEqual(["live"]);
   expect((await db.select().from(verifications)).map((r) => r.identifier)).toEqual(["live"]);
+});
+
+it("deletes chats nobody needed after 30 days, and keeps the ones that matter", async () => {
+  const day = 86_400_000;
+  const [ticket] = await db.insert(tickets).values({ requesterEmail: "a@x.com", subject: "S" }).returning();
+  const make = async (tag: string, daysAgo: number, status: "ai" | "closed" | "waiting_team" | "team", ticketId: number | null = null) => {
+    const [chat] = await db
+      .insert(chats)
+      .values({ visitorHash: tag, status, ticketId, lastMessageAt: new Date(Date.now() - daysAgo * day) })
+      .returning();
+    await db.insert(chatMessages).values({ chatId: chat.id, authorKind: "customer", authorName: "V", body: tag });
+  };
+  await make("ai-old", 31, "ai");
+  await make("closed-old", 40, "closed");
+  await make("ai-recent", 29, "ai");
+  await make("ticket-old", 90, "closed", ticket.id);
+  await make("waiting-old", 90, "waiting_team");
+  await make("team-old", 90, "team");
+  await housekeeping(db);
+  expect((await db.select().from(chats)).map((c) => c.visitorHash).sort()).toEqual(["ai-recent", "team-old", "ticket-old", "waiting-old"]);
+  expect((await db.select().from(chatMessages)).map((m) => m.body).sort()).toEqual(["ai-recent", "team-old", "ticket-old", "waiting-old"]);
 });

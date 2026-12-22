@@ -30,6 +30,20 @@ link. In development the email is printed in the terminal instead.
 People create their own account at `/signup`. A team address added with `admin:add`
 gets the team area once that person has signed up and confirmed it.
 
+## Live chat
+
+A chat button on the public pages lets visitors and customers talk to an AI assistant that
+answers from the guides and FAQs. When it cannot, it says the team will be back shortly,
+the chat becomes a ticket, and the team answers in **Chats** (`/team/chats`). A team member
+can switch **Let AI continue** on for a chat; it is off after a handoff.
+
+Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) to turn the assistant on. Without a key
+every chat goes straight to the team. Google's free tier has low limits and may use prompts
+to improve its products; chat text is sent with email addresses and phone numbers masked.
+Chat messages are delivered live over Server-Sent Events and Postgres `LISTEN/NOTIFY`, so
+a proxy in front must not buffer `text/event-stream` responses (the Caddy setup in `deploy/`
+does not). Chats the assistant handled that never became a ticket are deleted after 30 days.
+
 Requests are limited per visitor, so the site must run behind a proxy that sets
 `x-real-ip`. The contact form also accepts the last address in `x-forwarded-for`; the
 per-visitor limit on sign-in does not.

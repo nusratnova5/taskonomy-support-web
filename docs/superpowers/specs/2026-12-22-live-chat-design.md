@@ -52,7 +52,8 @@ presence, AI-only chat reports.
 1. The AI posts: "Let me bring in the team. They'll be back shortly."
 2. If we have no email (a visitor), the panel asks for a name and email, so the team can
    reach them if they leave. Nobody is asked before this point.
-3. A ticket is created, with the chat transcript as its first messages, and the team is
+3. A ticket is created (for a signed-in customer now; for a visitor once they give an email),
+   with the chat transcript as its first messages, and the team is
    notified through the existing `tellTeam` (admins and agents who can see unassigned work),
    plus an unread badge and a browser alert in the inbox.
 4. The AI stops replying in that chat.
@@ -74,9 +75,10 @@ presence, AI-only chat reports.
 
 Migration with row level security, in the same style as the other tables.
 
-- `chats`: id (uuid), user_id (null for visitors), visitor_hash (null for signed-in), name,
-  email, status (`ai` | `waiting_team` | `team` | `closed`), ai_enabled (bool),
-  ticket_id (null until handoff), assignee, last_message_at, created_at.
+- `chats`: id (integer identity), user_id (null for visitors), visitor_hash (null for signed-in), name,
+  email, status (`ai` | `waiting_team` | `team` | `closed`; the AI is on exactly when the
+  status is `ai`, so there is no separate flag), ticket_id (null until a ticket exists),
+  assignee, last_message_at, last_customer_at and team_seen_at (for the unread mark), created_at.
 - `chat_messages`: id, chat_id, author_kind (`customer` | `ai` | `agent` | `system`),
   author_name, body, created_at.
 - Indexes on chat_id, status plus last_message_at, and visitor_hash.

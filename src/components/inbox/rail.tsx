@@ -1,12 +1,13 @@
 "use client";
 
-import { Activity, BarChart3, BookOpen, Inbox, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Inbox, Megaphone, MessageSquareText, MessagesSquare, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 
 const LINKS: { href: string; label: string; Icon: typeof Inbox; page?: string }[] = [
   { href: "/team/inbox", label: "Inbox", Icon: Inbox },
+  { href: "/team/chats", label: "Chats", Icon: MessagesSquare },
   { href: "/team/content", label: "Content", Icon: BookOpen, page: "content" },
   { href: "/team/changelog", label: "Changelog", Icon: Megaphone, page: "changelog" },
   { href: "/team/status", label: "Status", Icon: Activity, page: "status" },
@@ -52,28 +53,34 @@ function shape(open: boolean, label: string) {
 const Name = ({ open, children }: { open: boolean; children: string }) =>
   open ? <span className="hidden truncate text-sm font-medium md:inline">{children}</span> : null;
 
-function Links({ admin, pages, path, open }: { admin: boolean; pages: string[]; path: string; open: boolean }) {
+function Links({ admin, pages, path, open, chats }: { admin: boolean; pages: string[]; path: string; open: boolean; chats: number }) {
   // The inbox is everyone's; the rest only where an admin opened that page.
   const shown = LINKS.filter((link) => !link.page || pages.includes(link.page));
   const links = admin ? [...shown, { href: "/team/members", label: "Team", Icon: Users }] : shown;
   return links.map(({ href, label, Icon }) => {
     const current = path.startsWith(href);
-    const { className, ...rest } = shape(open, label);
+    const waiting = href === "/team/chats" ? chats : 0;
+    const { className, ...rest } = shape(open, waiting ? `${label}, ${waiting} waiting` : label);
     return (
-      <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
+      <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} relative ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
         <Icon aria-hidden className="size-5 shrink-0" />
         <Name open={open}>{label}</Name>
+        {waiting > 0 && (
+          <span aria-hidden className="absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full bg-warning px-1 text-2xs font-semibold text-foreground md:static md:ml-auto">
+            {waiting}
+          </span>
+        )}
       </Link>
     );
   });
 }
 
-function Current(props: { admin: boolean; pages: string[]; open: boolean }) {
+function Current(props: { admin: boolean; pages: string[]; open: boolean; chats: number }) {
   return <Links {...props} path={usePathname()} />;
 }
 
 /** The dark bar: down the side, or across the top of a phone. An agent sees the inbox and the pages an admin opened to them. */
-export function Rail({ admin, pages = [] }: { admin: boolean; pages?: string[] }) {
+export function Rail({ admin, pages = [], chats = 0 }: { admin: boolean; pages?: string[]; chats?: number }) {
   const open = useSyncExternalStore(subscribe, read, () => false);
   const Toggle = open ? PanelLeftClose : PanelLeftOpen;
   const toggle = open ? "Collapse sidebar" : "Expand sidebar";
@@ -83,8 +90,8 @@ export function Rail({ admin, pages = [] }: { admin: boolean; pages?: string[] }
         <Toggle aria-hidden className="size-5 shrink-0" />
         <Name open={open}>Collapse</Name>
       </button>
-      <Suspense fallback={<Links admin={admin} pages={pages} path="" open={open} />}>
-        <Current admin={admin} pages={pages} open={open} />
+      <Suspense fallback={<Links admin={admin} pages={pages} path="" open={open} chats={chats} />}>
+        <Current admin={admin} pages={pages} open={open} chats={chats} />
       </Suspense>
     </nav>
   );

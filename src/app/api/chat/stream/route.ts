@@ -4,6 +4,7 @@ import { messagesForOwner, ownerKey, type Owner } from "@/db/chats";
 import { getSessionUser } from "@/lib/auth/session";
 import { chatBus } from "@/lib/chat/bus";
 import { sse } from "@/lib/chat/stream";
+import { teamChatStream } from "@/lib/chat/team-routes";
 import { readVisitorHash } from "@/lib/chat/visitor";
 
 async function currentOwner(): Promise<Owner | null> {
@@ -15,8 +16,8 @@ async function currentOwner(): Promise<Owner | null> {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  // The team's form (?chat=) arrives with the team pages.
-  if (url.searchParams.has("chat")) return new Response("Not found", { status: 404 });
+  // The team asks for a chat by id; a customer never names one.
+  if (url.searchParams.has("chat")) return teamChatStream(request, Number(url.searchParams.get("chat")));
   const owner = await currentOwner();
   let cursor = Number(request.headers.get("last-event-id") ?? url.searchParams.get("after")) || 0;
 

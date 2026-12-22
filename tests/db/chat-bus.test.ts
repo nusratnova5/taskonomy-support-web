@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { hashVisitor, ownerKey, postMessage, startChat } from "@/db/chats";
 import { chatBus, type ChatEvent } from "@/lib/chat/bus";
 import { close, db, empty, setup } from "./helpers";
@@ -7,8 +8,8 @@ const url = process.env.TEST_DATABASE_URL ?? "postgres://localhost:5432/taskonom
 const owner = { visitorHash: hashVisitor("bus") };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function until(check: () => boolean) {
-  for (let i = 0; i < 100 && !check(); i++) await sleep(20);
+async function until(check: () => boolean, ms = 2000) {
+  for (let i = 0; i < ms / 20 && !check(); i++) await sleep(20);
   expect(check()).toBe(true);
 }
 
@@ -63,3 +64,19 @@ it("counts open streams per owner", () => {
   second();
   expect(bus.isOnline("v:x")).toBe(false);
 });
+
+it("tells subscribers to catch up after the listening connection was lost and restored", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const bus = chatBus(url);
+  const seen: ChatEvent[] = [];
+  let resynced = 0;
+  const stop = bus.subscribe((event) => seen.push(event), () => resynced++);
+  await bus.ready();
+  await db.execute(sql`select pg_terminate_backend(pid) from pg_stat_activity where query = 'LISTEN chat' and pid <> pg_backend_pid()`);
+  await until(() => resynced === 1, 8000);
+  await bus.ready();
+  const chat = await startChat(db, owner, { name: null, email: null });
+  await postMessage(db, chat, { authorKind: "customer", authorName: "V", body: "after the gap" });
+  await until(() => seen.length === 1);
+  stop();
+}, 15_000);

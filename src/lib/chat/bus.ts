@@ -7,6 +7,9 @@ type State = {
   url: string;
   client: Client | null;
   handlers: Set<(event: ChatEvent) => void>;
+  resyncs: Set<() => void>;
+  /** True once the first LISTEN worked, so a later one means a gap in what we heard. */
+  listened: boolean;
   online: Map<string, number>;
   ready: Promise<void>;
   retry: ReturnType<typeof setTimeout> | null;
@@ -21,7 +24,7 @@ function isEvent(value: unknown): value is ChatEvent {
 }
 
 function connect(state: State) {
-  const client = new Client({ connectionString: state.url, connectionTimeoutMillis: 3000 });
+  const client = new Client({ connectionString: state.url, connectionTimeoutMillis: 3000, keepAlive: true });
   state.client = client;
   let lost = false;
   const lose = () => {
@@ -30,7 +33,7 @@ function connect(state: State) {
     state.client = null;
     client.end().catch(() => {});
     if (state.handlers.size === 0) return;
-    // Streams reconnect on their own and ask for what they missed, so a gap is harmless.
+    // Streams are told to catch up once the listening is back.
     state.retry = setTimeout(() => {
       state.retry = null;
       if (state.handlers.size) connect(state);
@@ -55,6 +58,9 @@ function connect(state: State) {
     .then(() => client.query("LISTEN chat"))
     .then(() => {
       state.delay = 1000;
+      // Events fired while we were not listening are gone; open streams read what they missed.
+      if (state.listened) state.resyncs.forEach((resync) => resync());
+      state.listened = true;
     })
     .catch((error) => {
       console.error("Could not listen for chat events", error);
@@ -63,6 +69,7 @@ function connect(state: State) {
 }
 
 function stop(state: State) {
+  state.listened = false;
   if (state.retry) clearTimeout(state.retry);
   state.retry = null;
   const client = state.client;
@@ -75,15 +82,18 @@ export function chatBus(url = process.env.DATABASE_URL) {
   const existing = globalForBus.chatBusState;
   if (!existing || existing.url !== url) {
     if (existing) stop(existing);
-    globalForBus.chatBusState = { url, client: null, handlers: new Set(), online: new Map(), ready: Promise.resolve(), retry: null, delay: 1000 };
+    globalForBus.chatBusState = { url, client: null, handlers: new Set(), resyncs: new Set(), listened: false, online: new Map(), ready: Promise.resolve(), retry: null, delay: 1000 };
   }
   const state = globalForBus.chatBusState as State;
   return {
-    subscribe(handler: (event: ChatEvent) => void): () => void {
+    /** `onResync` runs after a lost connection is back: read again what you may have missed. */
+    subscribe(handler: (event: ChatEvent) => void, onResync?: () => void): () => void {
       state.handlers.add(handler);
+      if (onResync) state.resyncs.add(onResync);
       if (!state.client && !state.retry) connect(state);
       return () => {
         state.handlers.delete(handler);
+        if (onResync) state.resyncs.delete(onResync);
         if (state.handlers.size === 0) stop(state);
       };
     },

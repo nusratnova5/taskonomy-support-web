@@ -36,9 +36,13 @@ export async function teamChatStream(request: Request, id: number) {
           send({ name: "chat", data: JSON.parse(state) });
         }
       }).catch((error) => console.error("Could not read the chat", error)));
-    const unsubscribe = chatBus().subscribe((event) => {
-      if (event.chatId === id) void flush();
-    });
+    const unsubscribe = chatBus().subscribe(
+      (event) => {
+        if (event.chatId === id) void flush();
+      },
+      () => void flush(),
+    );
+    await chatBus().ready();
     await flush();
     return unsubscribe;
   });
@@ -50,10 +54,14 @@ export async function teamListStream(request: Request) {
   if (!agent) return notFound();
   const db = getDb();
   return sse(request, async (send) =>
-    chatBus().subscribe((event) => {
-      chatForAgent(db, event.chatId, agent)
-        .then((chat) => chat && send({ name: "chat", data: { chatId: event.chatId, kind: event.kind } }))
-        .catch((error) => console.error("Could not check a chat event", error));
-    }),
+    chatBus().subscribe(
+      (event) => {
+        chatForAgent(db, event.chatId, agent)
+          .then((chat) => chat && send({ name: "chat", data: { chatId: event.chatId, kind: event.kind } }))
+          .catch((error) => console.error("Could not check a chat event", error));
+      },
+      // Something may have changed while we were not listening: the page reads the list again.
+      () => send({ name: "chat", data: { kind: "resync" } }),
+    ),
   );
 }

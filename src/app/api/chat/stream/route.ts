@@ -51,9 +51,14 @@ export async function GET(request: Request) {
       }).catch((error) => console.error("Could not read chat messages", error)));
 
     const release = chatBus().track(key);
-    const unsubscribe = chatBus().subscribe((event) => {
-      if (event.owner === key) void flush();
-    });
+    const unsubscribe = chatBus().subscribe(
+      (event) => {
+        if (event.owner === key) void flush();
+      },
+      () => void flush(),
+    );
+    // Listening first, then reading, so nothing falls between the two.
+    await chatBus().ready();
     await flush();
     return () => {
       unsubscribe();

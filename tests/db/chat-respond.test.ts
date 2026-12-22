@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { hashVisitor, listMessages, postMessage, startChat } from "@/db/chats";
-import { articles, chats } from "@/db/schema";
+import { agentSay, closeChat } from "@/db/agent-chats";
+import { agents, articles, chats } from "@/db/schema";
+import { sql } from "drizzle-orm";
 import { ModelError, type AiVerdict, type Model } from "@/lib/chat/gemini";
 import { HANDOFF_TEXT, respond } from "@/lib/chat/respond";
 import { close, db, empty, setup } from "./helpers";
@@ -128,4 +130,66 @@ it("masks emails and phone numbers before the model sees them", async () => {
   expect(sent).not.toContain("jo@example.com");
   // The stored message is what the person wrote.
   expect((await rows(chat.id))[0][1]).toContain("jo@example.com");
+});
+
+/** A model that waits until `release` is called, so the test can act while it is "thinking". */
+function slow(result: AiVerdict) {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const model: Model = { generate: async () => (await gate, result) };
+  return { model, release };
+}
+const say = (chat: Awaited<ReturnType<typeof chatWith>>, body: string) => postMessage(db, chat, { authorKind: "customer", authorName: "Visitor", body });
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+it("does not answer an old message when a newer one arrives while the model is thinking", async () => {
+  const chat = await chatWith(QUESTION);
+  const first = slow({ reply: "Answer to the first", handoff: false });
+  const running = respond(db, chat.id, first.model);
+  await settle();
+  await say(chat, "Also, what about the terminal firmware?");
+  first.release();
+  expect(await running).toBe("skipped");
+  expect((await rows(chat.id)).map(([kind]) => kind)).toEqual(["customer", "customer"]);
+  // The newer message is answered by its own run.
+  expect(await respond(db, chat.id, fake({ reply: "Answer to the second", handoff: false }).model)).toBe("answered");
+  expect((await rows(chat.id)).at(-1)).toEqual(["ai", "Answer to the second"]);
+});
+
+it("does not talk over a person who took the chat while the model was thinking", async () => {
+  await db.insert(agents).values({ email: "sam@x.com", role: "agent", scope: "all" });
+  const chat = await chatWith(QUESTION);
+  const thinking = slow({ reply: "Too late", handoff: false });
+  const running = respond(db, chat.id, thinking.model);
+  await settle();
+  await agentSay(db, { email: "sam@x.com", scope: "all", name: "Sam" }, chat.id, "I have this");
+  thinking.release();
+  expect(await running).toBe("skipped");
+  expect((await rows(chat.id)).map(([kind]) => kind)).toEqual(["customer", "agent"]);
+  expect(await status(chat.id)).toBe("team");
+});
+
+it("does not reopen a chat that was closed while the model asked for a handoff", async () => {
+  await db.insert(agents).values({ email: "sam@x.com", role: "agent", scope: "all" });
+  const chat = await chatWith(QUESTION);
+  const thinking = slow({ reply: "", handoff: true });
+  const running = respond(db, chat.id, thinking.model);
+  await settle();
+  await closeChat(db, { email: "sam@x.com", scope: "all", name: "Sam" }, chat.id);
+  thinking.release();
+  expect(await running).toBe("skipped");
+  expect(await status(chat.id)).toBe("closed");
+  expect((await rows(chat.id)).map(([kind]) => kind)).toEqual(["customer"]);
+});
+
+it("holds no database connection while the model is thinking", async () => {
+  // The pool has 10 connections. Twelve chats waiting on the model must not use them up.
+  const waiting = slow({ reply: "ok", handoff: false });
+  const chatsList = [];
+  for (let i = 0; i < 12; i++) chatsList.push(await chatWith(QUESTION));
+  const running = chatsList.map((chat) => respond(db, chat.id, waiting.model));
+  await settle();
+  await expect(db.execute(sql`select 1`)).resolves.toBeDefined();
+  waiting.release();
+  expect(await Promise.all(running)).toEqual(Array(12).fill("answered"));
 });

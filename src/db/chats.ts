@@ -69,7 +69,8 @@ export async function postMessage(
     const [row] = await tx.insert(chatMessages).values({ chatId: chat.id, ...message }).returning();
     const [saved] = await tx
       .update(chats)
-      .set({ lastMessageAt: row.createdAt, ...(message.authorKind === "customer" ? { lastCustomerAt: row.createdAt } : {}) })
+      // Set in the database, the same moment the message got: a JavaScript date would cut it to milliseconds.
+      .set({ lastMessageAt: sql`now()`, ...(message.authorKind === "customer" ? { lastCustomerAt: sql`now()` } : {}) })
       .where(eq(chats.id, chat.id))
       .returning({ ticketId: chats.ticketId });
     if (saved?.ticketId) await mirror(tx, saved.ticketId, message);

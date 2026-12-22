@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { assignChat, agentSay, chatForAgent, closeChat, countWaiting, getChat, listChats, markSeen, setAi } from "@/db/agent-chats";
 import { ticketForChat } from "@/db/chat-handoff";
@@ -131,4 +131,12 @@ it("assigns a chat to a team member, and refuses someone who is not on the team"
   expect((await listChats(db, lee, "all")).map((c) => c.id)).toEqual([chat.id]);
   expect(await assignChat(db, sam, chat.id, "nobody@x.com")).toBeNull();
   expect((await assignChat(db, sam, chat.id, null))?.assignee).toBeNull();
+});
+
+it("counts a customer message as unread even a microsecond after the team last looked", async () => {
+  const chat = await chatFor("a");
+  await db.execute(sql`update chats set team_seen_at = '2026-12-22 12:00:00.123+00', last_customer_at = '2026-12-22 12:00:00.123400+00' where id = ${chat.id}`);
+  expect((await listChats(db, sam, "all"))[0].unread).toBe(true);
+  await db.execute(sql`update chats set last_customer_at = '2026-12-22 12:00:00.123+00' where id = ${chat.id}`);
+  expect((await listChats(db, sam, "all"))[0].unread).toBe(false);
 });

@@ -12,7 +12,6 @@ export type ChatRow = Chat & { preview: string; unread: boolean };
 /** A condition for any chat query: everything, or only chats assigned to this person. */
 export const visibleChats = (who: Reach): SQL | undefined => (who.scope === "all" ? undefined : eq(chats.assignee, who.email));
 
-const unread = (chat: Chat) => Boolean(chat.lastCustomerAt && (!chat.teamSeenAt || chat.lastCustomerAt > chat.teamSeenAt));
 
 /** Null when there is no such chat or this person may not open it: the two look the same. */
 export async function chatForAgent(db: Database, id: number, who: Reach): Promise<Chat | null> {
@@ -29,19 +28,21 @@ export async function listChats(db: Database, who: Reach, view: ChatView): Promi
   const where =
     view === "waiting" ? eq(chats.status, "waiting_team") : view === "mine" ? and(eq(chats.assignee, who.email), ne(chats.status, "closed")) : undefined;
   const preview = sql<string>`coalesce((select left(m.body, 80) from chat_messages m where m.chat_id = "chats"."id" and m.author_kind <> 'system' order by m.id desc limit 1), '')`;
+  // Compared in the database, which keeps microseconds; a JavaScript date keeps only milliseconds.
+  const unread = sql<boolean>`("chats"."last_customer_at" is not null and ("chats"."team_seen_at" is null or "chats"."last_customer_at" > "chats"."team_seen_at"))`;
   const rows = await db
-    .select({ chat: chats, preview })
+    .select({ chat: chats, preview, unread })
     .from(chats)
     .where(and(where, visibleChats(who)))
     .orderBy(desc(chats.lastMessageAt))
     .limit(100);
-  return rows.map(({ chat, preview }) => ({ ...chat, preview, unread: unread(chat) }));
+  return rows.map(({ chat, preview, unread }) => ({ ...chat, preview, unread }));
 }
 
 export const countWaiting = (db: Database, who: Reach) => db.$count(chats, and(eq(chats.status, "waiting_team"), visibleChats(who)));
 
 export async function markSeen(db: Database, who: Reach, id: number): Promise<void> {
-  await db.update(chats).set({ teamSeenAt: new Date() }).where(and(eq(chats.id, id), visibleChats(who)));
+  await db.update(chats).set({ teamSeenAt: sql`clock_timestamp()` }).where(and(eq(chats.id, id), visibleChats(who)));
 }
 
 /** Runs `change` on the chat while it is locked. Nothing happens for a chat that is out of reach or closed. */
@@ -69,7 +70,7 @@ export function agentSay(db: Database, agent: Agent, id: number, body: string) {
     await postMessage(tx, chat, { authorKind: "agent", authorName: agent.name ?? "Taskonomy team", body });
     await tx
       .update(chats)
-      .set({ status: "team", assignee: chat.assignee ?? agent.email, teamSeenAt: new Date() })
+      .set({ status: "team", assignee: chat.assignee ?? agent.email, teamSeenAt: sql`clock_timestamp()` })
       .where(eq(chats.id, chat.id));
     await audit(tx, agent.email, "reply", chat);
     return reload(tx, chat);

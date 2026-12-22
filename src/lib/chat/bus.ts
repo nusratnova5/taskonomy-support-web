@@ -80,7 +80,8 @@ function stop(state: State) {
 export function chatBus(url = process.env.DATABASE_URL) {
   if (!url) throw new Error("Missing or invalid settings: DATABASE_URL");
   const existing = globalForBus.chatBusState;
-  if (!existing || existing.url !== url) {
+  // `resyncs` is missing on a listener made by older code, which a dev server reload can leave behind.
+  if (!existing || existing.url !== url || !existing.resyncs) {
     if (existing) stop(existing);
     globalForBus.chatBusState = { url, client: null, handlers: new Set(), resyncs: new Set(), listened: false, online: new Map(), ready: Promise.resolve(), retry: null, delay: 1000 };
   }

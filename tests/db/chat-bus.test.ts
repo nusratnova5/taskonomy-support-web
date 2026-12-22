@@ -80,3 +80,10 @@ it("tells subscribers to catch up after the listening connection was lost and re
   await until(() => seen.length === 1);
   stop();
 }, 15_000);
+
+it("replaces a listener left behind by an older version of the code, as a dev server reload can", () => {
+  const globals = globalThis as unknown as { chatBusState?: unknown };
+  globals.chatBusState = { url, client: null, handlers: new Set(), online: new Map(), ready: Promise.resolve(), retry: null, delay: 1000 };
+  const stop = chatBus(url).subscribe(() => {}, () => {});
+  stop();
+});

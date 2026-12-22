@@ -13,7 +13,7 @@ export type Model = {
 /** Anything that stops Gemini from giving a usable answer. The chat hands off when it is thrown. */
 export class ModelError extends Error {}
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-flash-lite-latest";
 const TIMEOUT_MS = 15_000;
 
 const SCHEMA = {

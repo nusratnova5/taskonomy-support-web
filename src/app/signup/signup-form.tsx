@@ -33,8 +33,8 @@ export function SignupForm() {
           <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
         </label>
         <label className="block">
-          Password (at least 10 characters)
-          <input type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+          Password (at least 6 characters)
+          <input type="password" required minLength={6} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
         </label>
         <button type="submit" disabled={busy} className={button}>Create account</button>
       </form>

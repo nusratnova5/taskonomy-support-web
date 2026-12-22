@@ -15,7 +15,7 @@ import { HOUR } from "@/lib/form";
 import { confirmMail, existingMail, resetMail } from "@/lib/mail/account";
 import { sendMail, type Mail } from "@/lib/mail/send";
 
-export const MIN_PASSWORD = 10;
+export const MIN_PASSWORD = 6;
 const DAY_SECONDS = 86_400;
 
 type Options = { secret: string; siteUrl: string; send: (mail: Mail) => Promise<void> };

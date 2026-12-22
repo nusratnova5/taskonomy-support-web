@@ -57,8 +57,8 @@ describe("sign-up", () => {
     expect(message.text).toContain("already");
     expect(message.text).not.toContain("verify-email");
   });
-  it("rejects a 9 character password", async () => {
-    await expect(signUp("ann@x.com", "123456789")).rejects.toThrow();
+  it("rejects a 5 character password", async () => {
+    await expect(signUp("ann@x.com", "12345")).rejects.toThrow();
   });
   it("treats capitals and spaces as the same address", async () => {
     await signUp(" Ann@X.com ");

@@ -21,8 +21,8 @@ export function ResetForm({ token }: { token: string }) {
     <form onSubmit={submit} className="mt-6 space-y-4">
       {error && <p role="alert" className="text-danger">{error}</p>}
       <label className="block">
-        New password (at least 10 characters)
-        <input type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+        New password (at least 6 characters)
+        <input type="password" required minLength={6} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
       </label>
       <button type="submit" disabled={busy} className={button}>Change password</button>
     </form>

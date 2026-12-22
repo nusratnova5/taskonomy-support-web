@@ -12,7 +12,7 @@ function Password({ label, value, onChange, fresh }: { label: string; value: str
   return (
     <label className="block">
       {label}
-      <input type="password" required minLength={fresh ? 10 : undefined} maxLength={128} autoComplete={fresh ? "new-password" : "current-password"} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
+      <input type="password" required minLength={fresh ? 6 : undefined} maxLength={128} autoComplete={fresh ? "new-password" : "current-password"} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
     </label>
   );
 }
@@ -36,7 +36,7 @@ export function PasswordForm() {
       {error && <p role="alert" className="text-danger">{error}</p>}
       <p role="status">{done && "Password changed. Other devices are signed out."}</p>
       <Password label="Current password" value={current} onChange={setCurrent} />
-      <Password label="New password (at least 10 characters)" value={next} onChange={setNext} fresh />
+      <Password label="New password (at least 6 characters)" value={next} onChange={setNext} fresh />
       <button type="submit" disabled={busy} className={button}>Change password</button>
     </form>
   );

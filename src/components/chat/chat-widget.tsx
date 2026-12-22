@@ -6,6 +6,7 @@ import { sendChatMessage } from "@/app/chat/actions";
 import { Composer } from "@/components/composer";
 import { iconButton } from "@/components/ui/styles";
 import type { FormState } from "@/lib/form";
+import { ContactForm } from "./contact-form";
 import { Thread, useChatStream } from "./thread";
 
 /** Whether the panel is open, remembered for this tab. */
@@ -97,6 +98,7 @@ export function ChatWidget() {
         </button>
       </div>
       <Thread lines={lines} />
+      {state && !state.hasEmail && (state.status === "waiting_team" || state.status === "team") && <ContactForm />}
       <div className="border-t border-border p-2">
         <Composer action={send} hidden={{}} label="Your message" placeholder="Write a message" send="Send message" />
       </div>

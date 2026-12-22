@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { and, asc, desc, eq, gt, ne, sql } from "drizzle-orm";
 import type { ChatEvent } from "@/lib/chat/bus";
 import type { Database } from "./client";
-import type { Tx } from "./conversation";
-import { chatMessages, chats } from "./schema";
+import { addMessage, addReply, type Tx } from "./conversation";
+import { chatMessages, chats, tickets } from "./schema";
 
 export type Chat = typeof chats.$inferSelect;
 export type ChatMessage = typeof chatMessages.$inferSelect;
@@ -46,18 +46,36 @@ export async function notifyChat(db: Executor, chat: Chat, kind: ChatEvent["kind
   await db.execute(sql`select pg_notify('chat', ${JSON.stringify(event)})`);
 }
 
+/** A chat that has a ticket is copied into it, so the ticket stays the whole record. */
+async function mirror(tx: Tx, ticketId: number, message: { authorKind: ChatMessage["authorKind"]; authorName: string; body: string }) {
+  const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, ticketId)).for("update");
+  if (!ticket || message.authorKind === "system") return;
+  if (message.authorKind === "ai") {
+    // The assistant's words are the team's side of the conversation; they do not move the status.
+    if (ticket.status !== "closed") await addMessage(tx, { ticketId, authorKind: "agent", authorName: message.authorName, body: message.body }, null);
+    return;
+  }
+  // Null when the ticket is closed: the chat goes on, and the closed ticket stays closed.
+  await addReply(tx, ticket, message.authorKind, message.authorName, message.body, null);
+}
+
 export async function postMessage(
   db: Executor,
   chat: Chat,
   message: { authorKind: ChatMessage["authorKind"]; authorName: string; body: string },
 ): Promise<ChatMessage> {
-  const [row] = await db.insert(chatMessages).values({ chatId: chat.id, ...message }).returning();
-  await db
-    .update(chats)
-    .set({ lastMessageAt: row.createdAt, ...(message.authorKind === "customer" ? { lastCustomerAt: row.createdAt } : {}) })
-    .where(eq(chats.id, chat.id));
-  await notifyChat(db, chat, "message");
-  return row;
+  // Inside a caller's transaction this is a savepoint, so everything still commits or rolls back together.
+  return (db as Database).transaction(async (tx) => {
+    const [row] = await tx.insert(chatMessages).values({ chatId: chat.id, ...message }).returning();
+    const [saved] = await tx
+      .update(chats)
+      .set({ lastMessageAt: row.createdAt, ...(message.authorKind === "customer" ? { lastCustomerAt: row.createdAt } : {}) })
+      .where(eq(chats.id, chat.id))
+      .returning({ ticketId: chats.ticketId });
+    if (saved?.ticketId) await mirror(tx, saved.ticketId, message);
+    await notifyChat(tx, chat, "message");
+    return row;
+  });
 }
 
 export const listMessages = (db: Executor, chatId: number, afterId = 0) =>

@@ -34,3 +34,12 @@ export function teamMails(event: "new" | "reply", ticket: TicketInfo, agents: st
     text: `${line} from ${ticket.requesterEmail}.\n\n${site()}/team/inbox/${ticket.id}`,
   }));
 }
+
+/** To the team when a chat needs a person. Nothing the customer typed goes in the mail. */
+export function chatTeamMails(chat: { id: number; name: string | null }, agents: string[]): Mail[] {
+  return agents.map((address) => ({
+    to: address,
+    subject: "Chat needs the team",
+    text: `A customer chat needs the team.\n\n${site()}/team/chats/${chat.id}`,
+  }));
+}

@@ -1,13 +1,15 @@
 "use server";
 
 import { after } from "next/server";
+import { z } from "zod";
+import { attachContact } from "@/db/chat-handoff";
 import { getDb } from "@/db/client";
 import { findActiveChat, postMessage, startChat, type Chat, type Owner } from "@/db/chats";
 import { normalizeEmail } from "@/db/email";
 import { getSessionUser } from "@/lib/auth/session";
 import { geminiFromEnv } from "@/lib/chat/gemini";
 import { respond } from "@/lib/chat/respond";
-import { ensureVisitorHash } from "@/lib/chat/visitor";
+import { ensureVisitorHash, readVisitorHash } from "@/lib/chat/visitor";
 import { required, type FormState } from "@/lib/form";
 
 const body = required(2000, "message");
@@ -35,5 +37,20 @@ export async function sendChatMessage(state: FormState, data: FormData): Promise
       console.error("Could not answer the chat", error);
     }
   });
+  return { sent: (state.sent ?? 0) + 1 };
+}
+
+const contact = z.object({ name: required(100, "name"), email: z.email("Enter a valid email address.").max(200) });
+
+/** A visitor says who they are after the handoff, so the team can reach them if they leave. */
+export async function submitChatContact(state: FormState, data: FormData): Promise<FormState> {
+  // Checked in this order, so an empty name is named before an address problem.
+  const parsed = contact.safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const user = await getSessionUser();
+  const visitorHash = user ? null : await readVisitorHash();
+  const owner: Owner | null = user ? { userId: user.id } : visitorHash ? { visitorHash } : null;
+  const saved = owner && (await attachContact(getDb(), owner, parsed.data));
+  if (!saved) return { error: "Send a message first." };
   return { sent: (state.sent ?? 0) + 1 };
 }

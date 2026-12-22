@@ -2,7 +2,9 @@ import { eq, sql } from "drizzle-orm";
 import { notifyChat, listMessages, postMessage, type Chat, type Executor } from "@/db/chats";
 import type { Database } from "@/db/client";
 import { chats } from "@/db/schema";
+import { ticketForChat } from "@/db/chat-handoff";
 import { findContext } from "@/db/search";
+import { tellTeamAboutChat } from "@/lib/mail/chat";
 import { ModelError, type Model } from "./gemini";
 import { maskContact } from "./mask";
 
@@ -25,10 +27,16 @@ async function handOff(tx: Executor, chat: Chat) {
   return "handed-off" as const;
 }
 
-/** After a handoff is saved. The ticket and the team's notice are added here. */
+/** After a handoff is saved: a signed-in customer's chat becomes a ticket, and the team is told. */
 export async function afterHandoff(db: Database, chatId: number): Promise<void> {
-  void db;
-  void chatId;
+  try {
+    const [chat] = await db.select().from(chats).where(eq(chats.id, chatId));
+    if (!chat) return;
+    if (chat.userId) await ticketForChat(db, chatId);
+    await tellTeamAboutChat(db, chat);
+  } catch (error) {
+    console.error("Could not finish the handoff", error);
+  }
 }
 
 /** One AI turn for a chat. Answers the newest customer message, or hands the chat to the team. */

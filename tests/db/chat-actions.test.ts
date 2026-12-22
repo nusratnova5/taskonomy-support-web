@@ -19,7 +19,7 @@ vi.mock("next/server", () => ({ after: (task: () => unknown) => void later.push(
 const respond = vi.fn(async () => "answered");
 vi.mock("@/lib/chat/respond", () => ({ respond }));
 
-const { sendChatMessage } = await import("@/app/chat/actions");
+const { sendChatMessage, submitChatContact } = await import("@/app/chat/actions");
 
 beforeAll(setup);
 beforeEach(async () => {
@@ -90,4 +90,25 @@ it("never lets an assistant failure reach the customer", async () => {
   respond.mockRejectedValue(new Error("boom"));
   expect(await sendChatMessage({}, form("hello"))).toEqual({ sent: 1 });
   await expect(Promise.resolve(later[0]())).resolves.toBeUndefined();
+});
+
+const contact = (name: string, email: string) => {
+  const data = new FormData();
+  data.set("name", name);
+  data.set("email", email);
+  return data;
+};
+
+it("saves a visitor's name and email and makes the ticket", async () => {
+  await sendChatMessage({}, form("Please help"));
+  expect(await submitChatContact({}, contact("Vic", "Vic@X.com"))).toEqual({ sent: 1 });
+  const [chat] = await db.select().from(chats);
+  expect(chat).toMatchObject({ name: "Vic", email: "vic@x.com" });
+  expect(chat.ticketId).not.toBeNull();
+});
+
+it("refuses a missing name, a bad address, or contact before any message", async () => {
+  expect(await submitChatContact({}, contact("Vic", "x"))).toEqual({ error: "Enter a valid email address." });
+  expect(await submitChatContact({}, contact("", "v@x.com"))).toEqual({ error: "Fill in the name." });
+  expect(await submitChatContact({}, contact("Vic", "v@x.com"))).toEqual({ error: "Send a message first." });
 });

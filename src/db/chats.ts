@@ -1,6 +1,7 @@
 /** Chat access for the person who owns the chat. Every query names the owner. */
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, gt, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ne, sql } from "drizzle-orm";
+import type { ChatEvent } from "@/lib/chat/bus";
 import type { Database } from "./client";
 import type { Tx } from "./conversation";
 import { chatMessages, chats } from "./schema";
@@ -39,6 +40,12 @@ export async function startChat(db: Executor, owner: Owner, who: { name: string 
   return chat;
 }
 
+/** Sent when the surrounding transaction commits, so nobody hears about a message that was rolled back. */
+export async function notifyChat(db: Executor, chat: Chat, kind: ChatEvent["kind"]): Promise<void> {
+  const event: ChatEvent = { chatId: chat.id, owner: ownerKey(ownerOf(chat)), kind };
+  await db.execute(sql`select pg_notify('chat', ${JSON.stringify(event)})`);
+}
+
 export async function postMessage(
   db: Executor,
   chat: Chat,
@@ -49,6 +56,7 @@ export async function postMessage(
     .update(chats)
     .set({ lastMessageAt: row.createdAt, ...(message.authorKind === "customer" ? { lastCustomerAt: row.createdAt } : {}) })
     .where(eq(chats.id, chat.id));
+  await notifyChat(db, chat, "message");
   return row;
 }
 

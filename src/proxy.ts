@@ -16,6 +16,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Uploads check the session themselves; see api/attachments/route.ts.
-  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|api/attachments|api/auth|api/health).*)"],
+  // Uploads check the session themselves; see api/attachments/route.ts. Chat streams do too, and stay open too long for a refresh.
+  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|api/attachments|api/auth|api/chat|api/health).*)"],
 };

@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
+import type { Executor } from "./chats";
 import { searchLog } from "./schema";
 
 export type Hit = { kind: "guide" | "faq"; title: string; href: string; topic: string; snippet: string };
@@ -61,6 +62,29 @@ export async function suggestGuides(db: Database, subject: string): Promise<{ ti
     where a.status = 'published' and a.search @@ ${match}
     order by ts_rank(a.search, ${match}) desc, a.title
     limit 4
+  `);
+  return rows;
+}
+
+export type Article = { title: string; href: string; body: string };
+
+/** Published guides and FAQs sharing any word with `query`, best first, for the chat assistant to answer from. */
+export async function findContext(db: Executor, query: string, limit = 3): Promise<Article[]> {
+  const words = [...new Set((query.slice(0, 600).match(/[\p{L}\p{N}]+/gu) ?? []).map((word) => word.toLowerCase()).filter((word) => word.length > 2))].slice(0, 20);
+  if (!words.length) return [];
+  const match = sql`to_tsquery('english', ${words.map((word) => `${word}:*`).join(" | ")})`;
+  const { rows } = await db.execute<Article>(sql`
+    select title, href, left(body, 2000) as body from (
+      select a.title, '/docs/' || t.slug || '/' || a.slug as href, a.body, ts_rank(a.search, ${match}) as rank
+      from articles a join topics t on t.id = a.topic_id
+      where a.status = 'published' and a.search @@ ${match}
+      union all
+      select f.question, '/faq#faq-' || f.id, f.answer, ts_rank(f.search, ${match})
+      from faqs f
+      where f.status = 'published' and f.search @@ ${match}
+    ) hits
+    order by rank desc, title
+    limit ${limit}
   `);
   return rows;
 }

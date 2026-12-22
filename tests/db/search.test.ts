@@ -1,7 +1,7 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { logSearch, searchContent } from "@/db/search";
-import { searchLog } from "@/db/schema";
+import { findContext, logSearch, searchContent } from "@/db/search";
+import { articles, searchLog } from "@/db/schema";
 import { record } from "@/lib/search/record";
 import { suggest } from "@/lib/search/suggest";
 import { close, db, empty, setup } from "./helpers";
@@ -83,4 +83,25 @@ describe("record", () => {
 it("keeps the line of text on one line", async () => {
   await db.execute(sql`update articles set body = 'Connect a' || chr(10) || chr(10) || 'ZKTeco   terminal'`);
   expect((await searchContent(db, "zkteco"))[0].snippet).not.toMatch(/\s\s|\n/);
+});
+
+describe("findContext", () => {
+  it("returns published guides and FAQs that share any word, best first", async () => {
+    const found = await findContext(db, "my terminal is broken and will not connect");
+    expect(found.map((a) => a.title)).toEqual(["Biometric attendance devices"]);
+    expect(found[0].href).toBe("/docs/time/biometric");
+    expect((await findContext(db, "secret plan")).map((a) => a.title)).not.toContain("Secret biometric plan");
+  });
+  it("cuts the body to 2000 characters", async () => {
+    await db.update(articles).set({ body: `zkteco ${"x".repeat(5000)}` }).where(eq(articles.slug, "biometric"));
+    const [found] = await findContext(db, "zkteco");
+    expect(found.body).toHaveLength(2000);
+  });
+  it("finds nothing for filler words or symbols", async () => {
+    expect(await findContext(db, "the and for")).toEqual([]);
+    expect(await findContext(db, "'; drop table articles; --")).toEqual([]);
+  });
+  it("respects the limit", async () => {
+    expect(await findContext(db, "biometric", 1)).toHaveLength(1);
+  });
 });

@@ -14,6 +14,10 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => signedIn }));
+const later: (() => unknown)[] = [];
+vi.mock("next/server", () => ({ after: (task: () => unknown) => void later.push(task) }));
+const respond = vi.fn(async () => "answered");
+vi.mock("@/lib/chat/respond", () => ({ respond }));
 
 const { sendChatMessage } = await import("@/app/chat/actions");
 
@@ -22,6 +26,8 @@ beforeEach(async () => {
   await empty();
   signedIn = null;
   jar = new Map();
+  later.length = 0;
+  respond.mockReset().mockResolvedValue("answered");
 });
 afterAll(close);
 
@@ -67,4 +73,21 @@ it("gives a second visitor a chat of their own", async () => {
   jar = new Map();
   await sendChatMessage({}, form("second visitor"));
   expect(await db.select().from(chats)).toHaveLength(2);
+});
+
+it("asks the assistant for a reply after the message is saved, without making the customer wait", async () => {
+  await sendChatMessage({}, form("hello"));
+  expect(respond).not.toHaveBeenCalled();
+  expect(later).toHaveLength(1);
+  await later[0]();
+  const [chat] = await db.select().from(chats);
+  // No GEMINI_API_KEY in tests, so there is no model.
+  expect(respond).toHaveBeenCalledWith(db, chat.id, null);
+});
+
+it("never lets an assistant failure reach the customer", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  respond.mockRejectedValue(new Error("boom"));
+  expect(await sendChatMessage({}, form("hello"))).toEqual({ sent: 1 });
+  await expect(Promise.resolve(later[0]())).resolves.toBeUndefined();
 });

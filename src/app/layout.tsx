@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { ViewTransition } from "react";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { HideOnTeam, Main } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Main>
           <HideOnTeam>
             <SiteFooter />
+            <ChatWidget />
           </HideOnTeam>
         </ThemeProvider>
       </body>

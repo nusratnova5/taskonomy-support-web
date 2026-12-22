@@ -63,5 +63,5 @@ it("uses a model that new keys can still call when none is chosen", async () => 
   vi.stubGlobal("fetch", fetchMock);
   await geminiFromEnv({ GEMINI_API_KEY: "k" })!.generate(input);
   // Google closed the 2.5 models to new keys; the "latest" alias keeps working as models are retired.
-  expect(String(fetchMock.mock.calls[0][0])).toContain("/models/gemini-flash-lite-latest:generateContent");
+  expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toContain("/models/gemini-flash-lite-latest:generateContent");
 });

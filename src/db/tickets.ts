@@ -60,6 +60,10 @@ export async function getMyTicket(db: Database, userId: string, id: number) {
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
 }
 
+export async function isMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
+  return (await db.$count(tickets, and(eq(tickets.id, id), eq(tickets.requesterId, userId)))) > 0;
+}
+
 export async function replyAsCustomer(db: Database, who: Person, id: number, body: string, files: string[], parentId: number | null = null): Promise<Saved | null> {
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(owned(who.id, id)).for("update");

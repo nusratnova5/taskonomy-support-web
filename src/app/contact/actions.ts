@@ -2,9 +2,10 @@
 
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { Refused } from "@/db/conversation";
 import { hit } from "@/db/rate-limit";
 import * as mine from "@/db/tickets";
-import { HOUR, required, TOO_MANY, type FormState } from "@/lib/form";
+import { HOUR, parentId, required, TOO_MANY, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 import { visitorAddress } from "@/lib/visitor";
 
@@ -39,14 +40,20 @@ export async function submitContact(state: FormState, data: FormData): Promise<F
 }
 
 export async function replyToRequest(state: FormState, data: FormData): Promise<FormState> {
-  const parsed = z.object({ token: z.string().max(100), body: required(10_000, "message") }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ token: z.string().max(100), body: required(10_000, "message"), parentId }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
   const ticket = await mine.getGuestTicket(db, parsed.data.token);
   if (!ticket) return { error: "This link has expired. Please use the contact form again." };
   if (!(await hit(db, `reply-guest:${ticket.id}`, 20, HOUR))) return { error: TOO_MANY };
   await mine.closeStale(db);
-  const updated = await mine.replyAsGuest(db, parsed.data.token, parsed.data.body);
+  let updated;
+  try {
+    updated = await mine.replyAsGuest(db, parsed.data.token, parsed.data.body, parsed.data.parentId);
+  } catch (error) {
+    if (error instanceof Refused) return { error: error.message };
+    throw error;
+  }
   if (!updated) return { error: "This request is closed. Please use the contact form again." };
   tellReply(updated, "customer");
   const { refresh } = await import("next/cache");

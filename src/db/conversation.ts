@@ -5,13 +5,16 @@ import type { Database } from "./client";
 import { attachments, ticketMessages, tickets } from "./schema";
 import { shown } from "./scope";
 
-export class FilesGone extends Error {
+/** A reply that was not saved, with a reason the writer can be shown. */
+export class Refused extends Error {}
+
+export class FilesGone extends Refused {
   constructor() {
     super("Some files are no longer there. Attach the files again.");
   }
 }
 
-export class ParentGone extends Error {
+export class ParentGone extends Refused {
   constructor() {
     super("The reply you are answering is no longer there.");
   }

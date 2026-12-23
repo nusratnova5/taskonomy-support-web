@@ -4,12 +4,12 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { FilesGone } from "@/db/conversation";
+import { FilesGone, Refused } from "@/db/conversation";
 import { hit } from "@/db/rate-limit";
 import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
-import { fileIds, HOUR, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
+import { fileIds, HOUR, parentId, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 import { VISIBILITIES } from "@/lib/tickets/rules";
@@ -55,7 +55,7 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
 export async function submitReply(state: FormState, data: FormData): Promise<FormState> {
   const user = await requireUser("/tickets");
   const parsed = z
-    .object({ id: rowId, body: required(10_000, "message"), attachments: fileIds })
+    .object({ id: rowId, body: required(10_000, "message"), attachments: fileIds, parentId })
     .safeParse({ ...Object.fromEntries(data), attachments: data.getAll("file") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
@@ -63,9 +63,9 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
   await mine.closeStale(db);
   let updated;
   try {
-    updated = await mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments);
+    updated = await mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments, parsed.data.parentId);
   } catch (error) {
-    if (error instanceof FilesGone) return { error: error.message };
+    if (error instanceof Refused) return { error: error.message };
     throw error;
   }
   if (!updated) return { error: "This ticket is closed. Please open a new one." };

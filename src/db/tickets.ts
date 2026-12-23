@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
 import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Visibility } from "@/lib/tickets/rules";
 import type { Database } from "./client";
-import { addMessage, addReply, loadMessages, type Ticket } from "./conversation";
+import { addMessage, addReply, loadMessages, type Saved, type Ticket } from "./conversation";
 import { normalizeEmail } from "./email";
 import { guestLinks, tickets } from "./schema";
 
@@ -60,11 +60,11 @@ export async function getMyTicket(db: Database, userId: string, id: number) {
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
 }
 
-export async function replyAsCustomer(db: Database, who: Person, id: number, body: string, files: string[]) {
+export async function replyAsCustomer(db: Database, who: Person, id: number, body: string, files: string[], parentId: number | null = null): Promise<Saved | null> {
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(owned(who.id, id)).for("update");
     if (!ticket) return null;
-    return addReply(tx, ticket, "customer", who.name ?? who.email, body, { ids: files, uploader: who.id });
+    return addReply(tx, ticket, { kind: "customer", id: who.id, name: who.name ?? who.email }, body, { ids: files, uploader: who.id }, parentId);
   });
 }
 
@@ -123,11 +123,11 @@ export async function getGuestTicket(db: Database, token: string, now = new Date
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
 }
 
-export async function replyAsGuest(db: Database, token: string, body: string) {
+export async function replyAsGuest(db: Database, token: string, body: string, parentId: number | null = null): Promise<Saved | null> {
   const found = await findGuest(db, token, new Date());
   if (!found) return null;
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, found.id)).for("update");
-    return addReply(tx, ticket, "customer", ticket.requesterName ?? "Visitor", body, null);
+    return addReply(tx, ticket, { kind: "customer", id: null, name: ticket.requesterName ?? "Visitor" }, body, null, parentId);
   });
 }

@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { statusAfterReply } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { attachments, ticketMessages, tickets } from "./schema";
+import { shown } from "./scope";
 
 export class FilesGone extends Error {
   constructor() {
@@ -10,8 +11,18 @@ export class FilesGone extends Error {
   }
 }
 
+export class ParentGone extends Error {
+  constructor() {
+    super("The reply you are answering is no longer there.");
+  }
+}
+
 export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type Ticket = typeof tickets.$inferSelect;
+/** "customer" asked the question; "member" is another customer on the forum. */
+export type Author = { kind: "customer" | "agent" | "member"; id: string | null; name: string };
+/** The ticket after a reply, and the reply itself. */
+export type Saved = Ticket & { messageId: number };
 
 /** `withNotes` is for the team only. */
 export async function loadMessages(db: Database, ticketId: number, withNotes: boolean) {
@@ -33,7 +44,7 @@ export async function addMessage(
   tx: Tx,
   message: typeof ticketMessages.$inferInsert,
   files: { ids: string[]; uploader: string } | null,
-) {
+): Promise<number> {
   const [row] = await tx.insert(ticketMessages).values(message).returning({ id: ticketMessages.id });
   const ids = [...new Set(files?.ids)];
   if (files && ids.length) {
@@ -46,20 +57,45 @@ export async function addMessage(
     // Throwing undoes the whole message: better than sending it without its files.
     if (claimed.length !== ids.length) throw new FilesGone();
   }
+  return row.id;
 }
 
-/** Locks the ticket, adds the reply and moves the status. Null if replies are closed. */
+/** The message a reply is stored under. Null for an answer to the question itself. */
+async function parentOf(tx: Tx, ticketId: number, parentId: number | null): Promise<number | null> {
+  if (parentId === null) return null;
+  const [parent] = await tx
+    .select({ id: ticketMessages.id })
+    .from(ticketMessages)
+    .where(and(eq(ticketMessages.id, parentId), eq(ticketMessages.ticketId, ticketId), shown()));
+  if (!parent) throw new ParentGone();
+  const [question] = await tx
+    .select({ id: ticketMessages.id })
+    .from(ticketMessages)
+    .where(eq(ticketMessages.ticketId, ticketId))
+    .orderBy(asc(ticketMessages.id))
+    .limit(1);
+  return parent.id === question.id ? null : parent.id;
+}
+
+/** Adds the reply to a ticket the caller has locked, and moves the status. Null if replies are closed. */
 export async function addReply(
   tx: Tx,
   ticket: Ticket,
-  who: "customer" | "agent",
-  authorName: string,
+  author: Author,
   body: string,
   files: { ids: string[]; uploader: string } | null,
-) {
-  const status = statusAfterReply(ticket.status, who);
+  parentId: number | null,
+): Promise<Saved | null> {
+  // Another customer's reply is neither the team's answer nor the asker's follow-up, so the queue stays as it is.
+  const status = author.kind === "member" ? (ticket.status === "closed" ? null : ticket.status) : statusAfterReply(ticket.status, author.kind);
   if (!status) return null;
-  await addMessage(tx, { ticketId: ticket.id, authorKind: who, authorName, body }, files);
-  await tx.update(tickets).set({ status, solvedAt: null, updatedAt: new Date() }).where(eq(tickets.id, ticket.id));
-  return { ...ticket, status };
+  const messageId = await addMessage(
+    tx,
+    { ticketId: ticket.id, authorKind: author.kind, authorId: author.id, authorName: author.name, body, parentId: await parentOf(tx, ticket.id, parentId) },
+    files,
+  );
+  if (author.kind !== "member") {
+    await tx.update(tickets).set({ status, solvedAt: null, updatedAt: new Date() }).where(eq(tickets.id, ticket.id));
+  }
+  return { ...ticket, status, messageId };
 }

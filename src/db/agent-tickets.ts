@@ -2,11 +2,14 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { Priority, Status } from "@/lib/tickets/rules";
 import type { Database } from "./client";
-import { addMessage, addReply, loadMessages } from "./conversation";
+import { addMessage, addReply, loadMessages, type Saved } from "./conversation";
 import { agents, auditLog, savedReplies, tickets } from "./schema";
 import { visible, type Reach } from "./scope";
 
 type Agent = Reach & { name: string | null };
+
+/** Owns no files, so nothing can be attached without saying who is writing. */
+const NOBODY = "00000000-0000-0000-0000-000000000000";
 
 /** Null when there is no such ticket or this person may not open it: the two look the same. */
 export async function getTicket(db: Database, id: number, who: Reach) {
@@ -14,11 +17,11 @@ export async function getTicket(db: Database, id: number, who: Reach) {
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, true) } : null;
 }
 
-export async function agentReply(db: Database, agent: Agent, id: number, body: string, files: string[], uploader = "00000000-0000-0000-0000-000000000000") {
+export async function agentReply(db: Database, agent: Agent, id: number, body: string, files: string[], author: string | null = null, parentId: number | null = null): Promise<Saved | null> {
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(and(eq(tickets.id, id), visible(agent))).for("update");
     if (!ticket) return null;
-    const updated = await addReply(tx, ticket, "agent", agent.name ?? "Taskonomy team", body, { ids: files, uploader });
+    const updated = await addReply(tx, ticket, { kind: "agent", id: author, name: agent.name ?? "Taskonomy team" }, body, { ids: files, uploader: author ?? NOBODY }, parentId);
     if (updated) await tx.insert(auditLog).values({ actor: agent.email, action: "ticket: reply", target: String(id) });
     return updated;
   });

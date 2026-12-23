@@ -12,7 +12,7 @@ export default function ContactPage() {
     <section className={`${formPanel} max-w-lg`}>
       <h1 className={pageTitle}>Contact us</h1>
       <p className={`${formLead} mb-6`}>
-        For when you cannot sign in. If you can, <Link href="/tickets/new" className={link}>open a ticket</Link> instead.
+        For when you cannot sign in. If you can, <Link href="/tickets/new" className={link}>send a new ticket</Link> instead.
       </p>
       <ActionForm action={submitContact} submit="Send" done="Thank you.">
         <label className="block">

@@ -35,3 +35,6 @@ it("opens and closes everything smoothly", () => {
   }
 });
 it("never flashes a loading line", () => expect(breaking(/<p(?![^>]*\blate\b)[^>]*>Loading…/)).toEqual([]));
+
+it("calls each thing by one name", () =>
+  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Guides"|["(]Changelog/)).toEqual([]));

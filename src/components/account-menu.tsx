@@ -17,7 +17,7 @@ export async function AccountMenu({ inline = false }: { inline?: boolean } = {})
   // An admin has no menu here: Account and Sign out live in the team area, so this is just the way back.
   if (role === "admin") {
     return (
-      <Link href="/team/inbox" className={`${buttonClass("quiet", inline)} whitespace-nowrap`}>
+      <Link href="/team/inbox" className={inline ? `${menuItem} flex items-center gap-2` : `${buttonClass("quiet")} whitespace-nowrap`}>
         <ArrowLeft aria-hidden className="size-4" />
         Back to admin panel
       </Link>

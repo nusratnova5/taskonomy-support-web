@@ -32,7 +32,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/changelog/[id]"
   if (id && !entry) notFound();
   const version = entry?.updatedAt.toISOString() ?? "";
   return (
-    <AdminPage title={id ? "Edit update" : "New update"} crumbs={[{ href: "/team/changelog", label: "Changelog" }]}>
+    <AdminPage title={id ? "Edit update" : "New update"} crumbs={[{ href: "/team/changelog", label: "What's new" }]}>
       <Panel className="sm:p-6">
         <ActionForm action={submitEntry} submit="Save" fieldsKey={version} saved={saved}>
           <input type="hidden" name="id" value={id ?? ""} />

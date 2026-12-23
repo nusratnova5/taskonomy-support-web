@@ -8,7 +8,7 @@ import { Suspense, useSyncExternalStore } from "react";
 const LINKS: { href: string; label: string; Icon: typeof Inbox; page?: string }[] = [
   { href: "/team/inbox", label: "Inbox", Icon: Inbox },
   { href: "/team/content", label: "Content", Icon: BookOpen, page: "content" },
-  { href: "/team/changelog", label: "Changelog", Icon: Megaphone, page: "changelog" },
+  { href: "/team/changelog", label: "What's new", Icon: Megaphone, page: "changelog" },
   { href: "/team/status", label: "Status", Icon: Activity, page: "status" },
   { href: "/team/customers", label: "Customers", Icon: UserRound, page: "customers" },
   { href: "/team/saved-replies", label: "Saved replies", Icon: MessageSquareText, page: "replies" },

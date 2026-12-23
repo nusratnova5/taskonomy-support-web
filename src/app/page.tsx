@@ -70,7 +70,7 @@ export default async function HomePage() {
             Send the team a ticket and follow the answer here. Cannot sign in? <Link href="/contact" className={link}>Contact us</Link>.
           </p>
         </div>
-        <Link href="/tickets/new" className={`${buttonClass()} shrink-0`}>Open a ticket</Link>
+        <Link href="/tickets/new" className={`${buttonClass()} shrink-0`}>New ticket</Link>
       </section>
     </div>
   );

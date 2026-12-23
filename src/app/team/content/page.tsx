@@ -39,7 +39,7 @@ async function Content() {
       : []),
   ];
   return (
-    <AdminPage title="Content" description="The guides, FAQs and topics shown in the help centre.">
+    <AdminPage title="Content" description="The guides, FAQs and topics shown in the support site.">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] items-start gap-6">
         {groups.map((group) => (
           <Panel key={group.path} className="flex flex-col">

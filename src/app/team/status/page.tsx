@@ -30,7 +30,7 @@ async function Checks() {
   const fine = overall === "operational";
   const Icon = fine ? CircleCheck : TriangleAlert;
   return (
-    <AdminPage title="Status" description="Live checks of the services the help centre depends on.">
+    <AdminPage title="Status" description="Live checks of the services the support site depends on.">
       <AutoRefresh seconds={EVERY} />
       <Panel className="flex items-center gap-4">
         <Icon aria-hidden className={`size-9 shrink-0 ${fine ? "text-brand" : overall === "down" ? "text-danger" : "text-warning"}`} />

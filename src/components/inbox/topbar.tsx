@@ -33,13 +33,13 @@ async function Role() {
   return <span className="rounded-control bg-tint px-2 py-1 text-xs font-semibold text-brand">{role === "admin" ? "Admin" : "Agent"}</span>;
 }
 
-/** The way back to the public help centre, for admins only: agents stay in the team area. */
+/** The way back to the public support site, for admins only: agents stay in the team area. */
 async function HelpCentre() {
   if ((await getSessionRole()) !== "admin") return null;
   return (
     <Link href="/" className="hidden items-center gap-2 rounded-control px-3 py-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground sm:flex">
       <CircleHelp aria-hidden className="size-4" />
-      Help centre
+      Support site
     </Link>
   );
 }

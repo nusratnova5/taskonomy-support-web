@@ -1,7 +1,7 @@
 /** The team pages an admin can open to an agent; the inbox is always theirs, and the team page is for admins only. */
 export const TEAM_PAGES = [
   { key: "content", label: "Content", href: "/team/content" },
-  { key: "changelog", label: "Changelog", href: "/team/changelog" },
+  { key: "changelog", label: "What's new", href: "/team/changelog" },
   { key: "status", label: "Status", href: "/team/status" },
   { key: "customers", label: "Customers", href: "/team/customers" },
   { key: "replies", label: "Saved replies", href: "/team/saved-replies" },

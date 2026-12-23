@@ -12,7 +12,7 @@ import { allEntries } from "@/db/updates-admin";
 import { requirePage } from "@/lib/auth/session";
 import { day } from "@/lib/dates";
 
-export const metadata: Metadata = { title: "Changelog (team)", robots: { index: false } };
+export const metadata: Metadata = { title: "What's new (team)", robots: { index: false } };
 
 export default function ChangelogPage() {
   return (
@@ -27,8 +27,8 @@ async function Entries() {
   const entries = await allEntries(getDb());
   return (
     <AdminPage
-      title="Changelog"
-      description="What changed in Taskonomy, as customers see it on the What's new page."
+      title="What's new"
+      description="What changed in Taskonomy, as customers see it on the site."
       actions={
         <Link href="/team/changelog/new" className={buttonClass()}>
           <Plus aria-hidden className="size-4" /> Add update

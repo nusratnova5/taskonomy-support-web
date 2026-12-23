@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
           </section>
         )}
         <p className={`${sectionGap} text-muted-foreground`}>
-          Not solved? <Link href="/tickets/new" className="text-brand underline">Open a ticket</Link>
+          Not solved? <Link href="/tickets/new" className="text-brand underline">New ticket</Link>
         </p>
       </div>
     </article>

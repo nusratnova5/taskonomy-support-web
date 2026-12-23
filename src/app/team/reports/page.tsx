@@ -38,7 +38,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
   return (
     <AdminPage
       title="Reports"
-      description="How the team is doing, and where the help centre falls short."
+      description="How the team is doing, and where the support site falls short."
       actions={
         <nav aria-label="Period" className="flex gap-2">
           {PERIODS.map((period) => (

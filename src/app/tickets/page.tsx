@@ -31,7 +31,7 @@ async function Tickets() {
       <PageHeader title="My tickets" actions={<Link href="/tickets/new" className={buttonClass()}>New ticket</Link>} />
       {list.length === 0 && (
         <p className="text-muted-foreground">
-          No tickets yet. <Link href="/" className="text-brand underline">Search the guides</Link>, or open a ticket.
+          No tickets yet. <Link href="/" className="text-brand underline">Search the docs</Link>, or send a new ticket.
         </p>
       )}
       <ul className="divide-y divide-border border-y border-border empty:hidden">

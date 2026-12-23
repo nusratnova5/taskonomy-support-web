@@ -208,7 +208,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
           {note && (
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
-              {empty && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Open a ticket</Link>}
+              {empty && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">New ticket</Link>}
               {latest?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
             </div>
           )}

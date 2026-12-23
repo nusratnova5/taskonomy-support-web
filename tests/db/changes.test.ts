@@ -10,7 +10,7 @@ const told = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
-vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told }));
+vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!state.allowed) throw new Error("not-found");

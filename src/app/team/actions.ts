@@ -11,7 +11,7 @@ import { addTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { requireAgent, requirePage } from "@/lib/auth/session";
 import { fileIds, required, rowId, type FormState } from "@/lib/form";
-import { tellCustomer } from "@/lib/mail/notify";
+import { tellCustomer, tellReply } from "@/lib/mail/notify";
 import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
 
 // Every action checks the team member itself; a page check does not protect an action.
@@ -43,7 +43,7 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
     throw error;
   }
   if (!updated) return { error: "This ticket is closed, so no reply can be sent." };
-  tellCustomer("replied", updated);
+  tellReply(updated, "agent");
   return next(state);
 }
 

@@ -10,7 +10,7 @@ import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, HOUR, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
-import { tellCustomer, tellTeam } from "@/lib/mail/notify";
+import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 
 const ticket = z.object({
   topicId: rowId.optional().catch(undefined),
@@ -60,7 +60,7 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
     throw error;
   }
   if (!updated) return { error: "This ticket is closed. Please open a new one." };
-  tellTeam("reply", updated);
+  tellReply(updated, "customer");
   refresh();
   return { sent: (state.sent ?? 0) + 1 };
 }

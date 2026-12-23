@@ -1,5 +1,5 @@
 /** What signed-in people do on the forum. Every change checks that the ticket is still public. */
-import { and, count, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
+import { aliasedTable, and, count, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
 import { addReply, type Saved } from "./conversation";
 import { auditLog, messageLikes, ticketMessages, tickets, users } from "./schema";
@@ -95,4 +95,30 @@ export async function solveMyTicket(db: Database, userId: string, id: number): P
     .where(and(eq(tickets.id, id), eq(tickets.requesterId, userId), eq(tickets.visibility, "public"), inArray(tickets.status, ["open", "waiting"])))
     .returning({ id: tickets.id });
   return rows.length > 0;
+}
+
+/**
+ * The address of the other customer whose forum reply this message answers. Asked for when the email
+ * is sent, so nothing goes out for a ticket that has turned private or a reply that is gone.
+ */
+export async function replyRecipient(db: Database, messageId: number): Promise<string | null> {
+  const answer = aliasedTable(ticketMessages, "answer");
+  const [row] = await db
+    .select({ email: users.email })
+    .from(answer)
+    // The plain table is the reply being answered, so `shown()` checks that one.
+    .innerJoin(ticketMessages, eq(answer.parentId, ticketMessages.id))
+    .innerJoin(tickets, eq(answer.ticketId, tickets.id))
+    .innerJoin(users, eq(ticketMessages.authorId, users.id))
+    .where(
+      and(
+        eq(answer.id, messageId),
+        isNull(answer.removedAt),
+        eq(ticketMessages.authorKind, "member"),
+        sql`${answer.authorId} is distinct from ${ticketMessages.authorId}`,
+        onForum(),
+        shown(),
+      ),
+    );
+  return row?.email ?? null;
 }

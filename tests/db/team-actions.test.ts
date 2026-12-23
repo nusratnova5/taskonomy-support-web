@@ -9,7 +9,7 @@ const told = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
-vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told }));
+vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!state.allowed) throw new Error("not-found");
@@ -57,7 +57,7 @@ it("emails the customer for a reply, never for a note", async () => {
   expect(await actions.sendAgentReply({}, form({ id: String(id), body: "note", internal: "on" }))).toEqual({ sent: 1 });
   expect(told).not.toHaveBeenCalled();
   await actions.sendAgentReply({}, form({ id: String(id), body: "hello" }));
-  expect(told).toHaveBeenCalledWith("replied", expect.objectContaining({ id }));
+  expect(told).toHaveBeenCalledWith(expect.objectContaining({ id, messageId: expect.any(Number) }), "agent");
 });
 
 it("emails once when solved", async () => {

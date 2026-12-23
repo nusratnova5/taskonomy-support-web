@@ -5,7 +5,7 @@ import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import * as mine from "@/db/tickets";
 import { HOUR, required, TOO_MANY, type FormState } from "@/lib/form";
-import { tellCustomer, tellTeam } from "@/lib/mail/notify";
+import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 import { visitorAddress } from "@/lib/visitor";
 
 const request = z.object({
@@ -48,7 +48,7 @@ export async function replyToRequest(state: FormState, data: FormData): Promise<
   await mine.closeStale(db);
   const updated = await mine.replyAsGuest(db, parsed.data.token, parsed.data.body);
   if (!updated) return { error: "This request is closed. Please use the contact form again." };
-  tellTeam("reply", updated);
+  tellReply(updated, "customer");
   const { refresh } = await import("next/cache");
   refresh();
   return { sent: (state.sent ?? 0) + 1 };

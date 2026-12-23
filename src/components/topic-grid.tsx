@@ -8,7 +8,7 @@ const PREVIEW = 3;
 /** Every topic with its first guides. */
 export function TopicGrid({ topics, heading: Heading, className = "" }: { topics: Topic[]; heading: "h2" | "h3"; className?: string }) {
   return (
-    <ul className={`grid gap-x-10 gap-y-10 sm:grid-cols-2 ${className}`}>
+    <ul className={`grid gap-x-8 gap-y-8 sm:grid-cols-2 ${className}`}>
       {topics.map((topic) => (
         <li key={topic.slug}>
           <Heading className="flex items-center gap-3 text-heading font-semibold">
@@ -18,7 +18,7 @@ export function TopicGrid({ topics, heading: Heading, className = "" }: { topics
           <ul className="mt-3 border-t border-border pt-2">
             {topic.guides.slice(0, PREVIEW).map((guide) => (
               <li key={guide.slug}>
-                <Link href={`/docs/${topic.slug}/${guide.slug}`} className="block py-1.5 text-muted-foreground transition-colors duration-[120ms] hover:text-brand">
+                <Link href={`/docs/${topic.slug}/${guide.slug}`} className="block py-2 text-muted-foreground transition-colors duration-[120ms] hover:text-brand">
                   {guide.title}
                 </Link>
               </li>

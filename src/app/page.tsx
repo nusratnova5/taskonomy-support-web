@@ -5,7 +5,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { ForumList } from "@/components/forum/card";
 import { TopicGrid } from "@/components/topic-grid";
 import { buttonClass } from "@/components/ui/button";
-import { link, sectionTitle } from "@/components/ui/styles";
+import { link, sectionGap, sectionTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { listForum } from "@/db/forum";
 import { navTopics, popular } from "@/lib/content/cached";
@@ -30,8 +30,8 @@ export default async function HomePage() {
   const [topics, guides, questions] = await Promise.all([navTopics(), popular(), latestQuestions()]);
   return (
     <div>
-      <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-14">
-        <h1 className="mb-7 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
+      <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-16">
+        <h1 className="mb-8 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
         <div data-home-search>
           <SearchBox hint />
         </div>
@@ -51,7 +51,7 @@ export default async function HomePage() {
       </section>
 
       {questions.length > 0 && (
-        <section aria-labelledby="community" className="mt-16">
+        <section aria-labelledby="community" className={sectionGap}>
           <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
             <h2 id="community" className={sectionTitle}>Recent from the community</h2>
             <Link href="/community" className="group inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand">
@@ -63,8 +63,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* The negative margin takes back the page's own bottom space, so the gap above and below is the same. */}
-      <section aria-labelledby="stuck" className="mt-16 -mb-10 flex flex-col gap-5 rounded-panel bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <section aria-labelledby="stuck" className={`${sectionGap} flex flex-col gap-6 rounded-panel bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8`}>
         <div>
           <h2 id="stuck" className={sectionTitle}>Still stuck?</h2>
           <p className="mt-1 text-muted-foreground">

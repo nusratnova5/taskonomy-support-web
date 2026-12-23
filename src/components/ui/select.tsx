@@ -25,7 +25,7 @@ export function Select({ name, options, defaultValue = "", required, placeholder
   const current = options.find((option) => option.value === value);
 
   return (
-    <div className="relative mt-1.5">
+    <div className="relative mt-2">
       <select name={name} required={required} value={value} onChange={(event) => setValue(event.target.value)} tabIndex={-1} aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
         {required && <option value="" disabled>{placeholder}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -46,7 +46,7 @@ export function Select({ name, options, defaultValue = "", required, placeholder
                 setValue(option.value);
                 closeDetails(event.currentTarget);
               }}
-              className={`flex w-full items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-left hover:bg-tint ${option.value === value ? "font-semibold text-brand" : ""}`}
+              className={`flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left hover:bg-tint ${option.value === value ? "font-semibold text-brand" : ""}`}
             >
               <span className="truncate">{option.label}</span>
               {option.value === value && <Check aria-hidden className="size-4 shrink-0" />}

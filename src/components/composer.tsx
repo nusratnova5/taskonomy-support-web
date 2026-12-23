@@ -62,7 +62,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
       {state.error && <p role="alert" className="px-2 text-sm text-danger">{state.error}</p>}
       {waiting && <p role="alert" className="px-2 text-sm text-danger">A file is still uploading. Send again when it has finished.</p>}
       {/* A new key after each send empties the box and the files. */}
-      <div key={state.sent ?? 0} className="flex items-end gap-1.5">
+      <div key={state.sent ?? 0} className="flex items-end gap-2">
         {files && <FilePicker compact />}
         <div className="relative flex min-w-0 flex-1 items-end rounded-panel bg-muted pr-1 focus-within:outline-2 focus-within:outline-ring">
           <textarea
@@ -82,7 +82,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
               items={saved.map((reply) => ({ value: String(reply.id), label: reply.title }))}
               onPick={insert}
               panel="bottom-full right-0 mb-1 w-64"
-              className="mb-1 flex h-7 items-center gap-1 rounded-full bg-surface px-2.5 text-xs hover:bg-tint"
+              className="mb-1 flex h-7 items-center gap-1 rounded-full bg-surface px-3 text-xs hover:bg-tint"
               trigger={<>Saved <ChevronUp aria-hidden className="size-3" /></>}
             />
           )}

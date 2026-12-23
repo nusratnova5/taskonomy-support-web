@@ -44,7 +44,7 @@ export function Post({ post, context }: { post: PostData; context: PostContext }
   const hasRow = forum || reply;
   return (
     <article aria-label={`Reply by ${post.name}`}>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-3">
         <Avatar name={post.name} className="size-8 text-xs" />
         <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="min-w-0 font-semibold break-words">{post.name}</span>
@@ -55,7 +55,7 @@ export function Post({ post, context }: { post: PostData; context: PostContext }
         {forum && <PostMenu messageId={post.id} name={post.name} href={context.linkTo(post.id)} removable={post.mine && post.by !== "team"} />}
       </div>
       {post.replyingTo && <p className="mt-2 text-sm text-muted-foreground">Replying to {post.replyingTo}</p>}
-      <div className="mt-2.5">
+      <div className="mt-3">
         <PostBody body={post.body} files={post.files} fileCount={post.fileCount} context={context} />
       </div>
       {hasRow && (

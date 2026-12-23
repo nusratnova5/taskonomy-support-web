@@ -36,7 +36,7 @@ export default async function FaqPage() {
       {byTopic.size > 1 && (
         <nav aria-label="Topics" className="mb-4 flex flex-wrap gap-2 text-sm">
           {[...byTopic.keys()].map((topic) => (
-            <a key={topic} href={`#${anchor(topic)}`} className="rounded-control border border-border px-3 py-1.5 transition-colors duration-[120ms] hover:bg-tint">
+            <a key={topic} href={`#${anchor(topic)}`} className="rounded-control border border-border px-3 py-2 transition-colors duration-[120ms] hover:bg-tint">
               {topic}
             </a>
           ))}

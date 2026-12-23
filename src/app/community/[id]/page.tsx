@@ -8,6 +8,7 @@ import { PublicStatusBadge } from "@/components/forum/status";
 import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
 import { buttonClass } from "@/components/ui/button";
+import { sectionGap } from "@/components/ui/styles";
 import { canOpen } from "@/db/agent-tickets";
 import { getAgent } from "@/db/agents";
 import { getDb } from "@/db/client";
@@ -71,7 +72,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
         }
       />
       {mine && (
-        <div className="mt-8 border-t border-border pt-6">
+        <div className={`${sectionGap} border-t border-border pt-6`}>
           {/* Moved left over the gaps that each form keeps for its messages. */}
           <div className="-ml-4 flex flex-wrap items-start gap-1">
             {!finished && (

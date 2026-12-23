@@ -17,7 +17,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
           <li key={topic.slug}>
             {/* Going to another topic opens it, and closes the one before. */}
             <details open={here} className="fold group">
-              <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-control px-2 py-1.5 font-medium hover:bg-tint [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-control px-2 py-2 font-medium hover:bg-tint [&::-webkit-details-marker]:hidden">
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-90" />
                 {topic.title}
               </summary>
@@ -29,7 +29,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
                       <Link
                         href={href}
                         aria-current={path === href ? "page" : undefined}
-                        className={`block rounded-control px-2 py-1.5 transition-colors duration-[120ms] hover:bg-tint ${path === href ? "bg-tint font-medium text-brand" : "text-muted-foreground"}`}
+                        className={`block rounded-control px-2 py-2 transition-colors duration-[120ms] hover:bg-tint ${path === href ? "bg-tint font-medium text-brand" : "text-muted-foreground"}`}
                       >
                         {guide.title}
                       </Link>

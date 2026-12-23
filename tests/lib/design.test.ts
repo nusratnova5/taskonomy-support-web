@@ -17,6 +17,9 @@ function breaking(rule: RegExp, except: string[] = []) {
 it("uses named text sizes", () => expect(breaking(/text-\[\d/)).toEqual([]));
 it("uses the three corner sizes, or a full round", () =>
   expect(breaking(/rounded(-[trblse]{1,2})?-(\[|sm\b|md\b|lg\b|xl\b|\dxl\b)/)).toEqual([]));
+/** 4, 8, 12, 16, 24, 32, 48 and 64px. */
+const OFF_SCALE = /(?<![\w-])-?(?:p|m|gap|space|scroll-m|scroll-p)[trblxyse]?(?:-[xy])?-(?!(?:0|1|2|3|4|6|8|12|16|px|auto)(?![\w.\/-]))(?:\[|\d)/;
+it("spaces everything on the scale", () => expect(breaking(OFF_SCALE)).toEqual([]));
 it("takes colours from the tokens", () => expect(breaking(/oklch\(|#[0-9a-fA-F]{6}\b/)).toEqual([]));
 it("writes the page title style in one place", () => expect(breaking(/text-title/, ["components/ui/styles.ts"])).toEqual([]));
 

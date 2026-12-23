@@ -43,7 +43,7 @@ const item = "flex h-10 shrink-0 items-center gap-3 rounded-field transition-col
 /** Collapsed, the name is a hover label; expanded, it is written out from the medium width up. */
 function shape(open: boolean, label: string) {
   return {
-    className: `${item} ${open ? "w-10 justify-center md:w-full md:justify-start md:px-2.5" : "w-10 justify-center"}`,
+    className: `${item} ${open ? "w-10 justify-center md:w-full md:justify-start md:px-3" : "w-10 justify-center"}`,
     "aria-label": label,
     "data-tip": open ? undefined : label,
     "data-tip-side": "right",

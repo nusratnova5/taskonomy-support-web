@@ -27,8 +27,8 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border text-sm text-muted-foreground">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-3">
+    <footer className="border-t border-border text-sm text-muted-foreground">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 sm:grid-cols-3">
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="font-semibold text-foreground">{column.title}</p>

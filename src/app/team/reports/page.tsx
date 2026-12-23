@@ -40,7 +40,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
       title="Reports"
       description="How the team is doing, and where the help centre falls short."
       actions={
-        <nav aria-label="Period" className="flex gap-1.5">
+        <nav aria-label="Period" className="flex gap-2">
           {PERIODS.map((period) => (
             <Link key={period} href={`/team/reports?days=${period}`} aria-current={period === days ? "page" : undefined} className={chip(period === days)}>
               {period} days

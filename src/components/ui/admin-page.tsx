@@ -7,7 +7,7 @@ type Props = ComponentProps<typeof PageHeader> & { children: ReactNode };
 /** The frame of every team page except the inbox: one gutter, one header, and the whole width (no empty margins). */
 export function AdminPage({ children, ...header }: Props) {
   return (
-    <section className="w-full px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+    <section className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-6">
       <PageHeader {...header} />
       {children}
     </section>

@@ -1,11 +1,12 @@
 import { rateTicket } from "@/app/tickets/actions";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
+import { sectionGap } from "@/components/ui/styles";
 
 /** For the person who asked, once their ticket is solved or closed. */
 export function Rating({ id, rating }: { id: number; rating: number | null }) {
   return (
-    <div className="mt-8 border-t border-border pt-6">
+    <div className={`${sectionGap} border-t border-border pt-6`}>
       {rating ? (
         <p>You rated this {rating} out of 5. Thank you.</p>
       ) : (

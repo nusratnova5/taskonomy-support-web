@@ -34,7 +34,7 @@ async function Replies() {
               <li key={reply.id} className="flex items-start justify-between gap-4 py-3">
                 <div className="min-w-0">
                   <p className="font-medium">{reply.title}</p>
-                  <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted-foreground">{reply.body}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{reply.body}</p>
                 </div>
                 <DeleteForm
                   action={removeSavedReply}

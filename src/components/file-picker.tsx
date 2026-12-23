@@ -45,7 +45,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
         {files.length > 0 && (
           <ul className="flex max-w-40 flex-col gap-1 text-xs">
             {files.map((file) => (
-              <li key={file.id} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+              <li key={file.id} className="flex items-center gap-1 rounded-full bg-muted px-2 py-1">
                 <input type="hidden" name="file" value={file.id} />
                 <span className="truncate">{file.name}</span>
                 <button type="button" aria-label={`Remove ${file.name}`} onClick={() => remove(file.id)} className="rounded-full">
@@ -71,7 +71,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
     <div>
       <label className="block rounded-field border border-dashed border-input p-4 transition-colors duration-[120ms] hover:bg-tint">
         Files (images or PDF, up to 5, 10 MB each)
-        <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
+        <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-2 file:font-medium file:text-brand" />
       </label>
       <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}

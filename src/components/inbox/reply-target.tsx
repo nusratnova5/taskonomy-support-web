@@ -30,7 +30,7 @@ export function ReplyToButton({ id, name }: Target) {
     requestAnimationFrame(() => ticket?.querySelector<HTMLElement>("[data-box=reply] textarea")?.focus());
   }
   return (
-    <button type="button" onClick={pick} className="inline-flex items-center gap-1 rounded-control px-2.5 py-1 text-sm font-medium text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground">
+    <button type="button" onClick={pick} className="inline-flex items-center gap-1 rounded-control px-3 py-1 text-sm font-medium text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground">
       <Reply aria-hidden className="size-3.5" />
       Reply<span className="sr-only"> to {name}</span>
     </button>

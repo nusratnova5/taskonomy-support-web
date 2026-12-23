@@ -150,7 +150,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   return (
     <div className="relative text-left" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}>
       <Form action="/search" role="search" onSubmit={() => setOpen(false)}>
-        <div className="flex items-center gap-2 rounded-panel border border-border bg-surface py-1.5 pr-1.5 pl-4 transition duration-[160ms] hover:border-input focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
+        <div className="flex items-center gap-2 rounded-panel border border-border bg-surface py-2 pr-2 pl-4 transition duration-[160ms] hover:border-input focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
           <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -176,7 +176,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
             onKeyDown={keys}
             className="min-w-0 flex-1 bg-transparent py-2 outline-none"
           />
-          {hint && !value && <Shortcut className="hidden border border-border px-1.5 py-0.5 sm:inline" />}
+          {hint && !value && <Shortcut className="hidden border border-border px-2 py-1 sm:inline" />}
           <button type="submit" className="rounded-field bg-brand px-3 py-2 font-medium text-brand-foreground transition duration-[120ms] hover:brightness-110 sm:px-4">
             <ArrowRight aria-hidden className="size-5 sm:hidden" />
             <span className="sr-only sm:not-sr-only">Search</span>

@@ -27,16 +27,16 @@ type Message = {
 export function Conversation({ messages, isPublic }: { messages: Message[]; isPublic: boolean }) {
   const names = new Map(messages.map((message) => [message.id, message.authorName]));
   return (
-    <ol className="space-y-2.5">
+    <ol className="space-y-3">
       {messages.map((message, index) => (
-        <li key={message.id} className={`rounded-panel border p-3.5 shadow-sm ${message.internal ? "border-warning bg-warning/10" : message.removedAt ? "border-dashed border-border bg-muted" : "border-border bg-surface"}`}>
-          <div className="flex items-center gap-2.5">
+        <li key={message.id} className={`rounded-panel border p-4 shadow-sm ${message.internal ? "border-warning bg-warning/10" : message.removedAt ? "border-dashed border-border bg-muted" : "border-border bg-surface"}`}>
+          <div className="flex items-center gap-3">
             <Avatar name={message.authorName} className="size-8 text-xs" />
             {/* On a phone the date moves under the name when labels need the room. */}
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
                 <span className="max-w-full truncate">{message.authorName}</span>
-                {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-2xs font-semibold">Team note</span>}
+                {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-1 text-2xs font-semibold">Team note</span>}
                 {message.authorKind === "member" && <Badge>Community</Badge>}
                 {message.removedAt && <Badge tone="danger">Removed</Badge>}
               </p>
@@ -44,10 +44,10 @@ export function Conversation({ messages, isPublic }: { messages: Message[]; isPu
             </div>
           </div>
           {message.parentId !== null && <p className="mt-2 text-sm break-words text-muted-foreground">Replying to {names.get(message.parentId) ?? "an earlier reply"}</p>}
-          <p className={`mt-2.5 text-base leading-relaxed break-words whitespace-pre-wrap ${message.removedAt ? "text-muted-foreground" : ""}`}>{message.body}</p>
-          <FileLinks files={message.files} className="mt-2.5" />
+          <p className={`mt-3 text-base leading-relaxed break-words whitespace-pre-wrap ${message.removedAt ? "text-muted-foreground" : ""}`}>{message.body}</p>
+          <FileLinks files={message.files} className="mt-3" />
           {!message.internal && !message.removedAt && (
-            <div className="-ml-2.5 mt-1.5 flex flex-wrap items-center gap-1">
+            <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
               <ReplyToButton id={message.id} name={message.authorName} />
               {/* The question itself stays: the ticket is made private instead. */}
               {isPublic && index > 0 && message.authorKind !== "agent" && (

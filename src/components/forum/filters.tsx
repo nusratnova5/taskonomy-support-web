@@ -12,7 +12,7 @@ import { FORUM_SORTS, FORUM_SORT_LABEL, forumHref, type ForumQuery, type ForumSo
 const TABS: (PublicStatus | undefined)[] = [undefined, "open", "answered", "solved"];
 const PAUSE = 350;
 
-const choice = "flex h-11 items-center gap-1.5 text-sm transition-colors duration-[120ms] hover:text-foreground";
+const choice = "flex h-11 items-center gap-2 text-sm transition-colors duration-[120ms] hover:text-foreground";
 
 type Props = {
   query: ForumQuery;
@@ -82,7 +82,7 @@ export function ForumFilters({ query, topics, children }: Props) {
         {shown.status && <input type="hidden" name="status" value={shown.status} />}
         {shown.topicId && <input type="hidden" name="topic" value={shown.topicId} />}
         {shown.sort !== "activity" && <input type="hidden" name="sort" value={shown.sort} />}
-        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           ref={box}
           type="search"
@@ -95,12 +95,12 @@ export function ForumFilters({ query, topics, children }: Props) {
           // Half-composed text, as in Bangla or Japanese keyboards, is not searched for.
           onChange={(event) => !(event.nativeEvent as InputEvent).isComposing && typed()}
           onCompositionEnd={typed}
-          className="h-11 w-full rounded-field bg-muted pr-3.5 pl-10 placeholder:text-muted-foreground"
+          className="h-11 w-full rounded-field bg-muted pr-4 pl-8 placeholder:text-muted-foreground"
         />
       </form>
 
       <div className="mt-2 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-b sm:border-border">
-        <nav ref={tabs} aria-label="Status" className="flex gap-5 border-b border-border text-sm sm:border-0">
+        <nav ref={tabs} aria-label="Status" className="flex gap-6 border-b border-border text-sm sm:border-0">
           {TABS.map((status) => {
             const current = shown.status === status;
             return (
@@ -120,7 +120,7 @@ export function ForumFilters({ query, topics, children }: Props) {
             );
           })}
         </nav>
-        <div className="flex items-center gap-5 text-muted-foreground">
+        <div className="flex items-center gap-6 text-muted-foreground">
           {(shown.q || shown.topicId || shown.status) && (
             <Link
               href={link({ q: "", topicId: undefined, status: undefined })}

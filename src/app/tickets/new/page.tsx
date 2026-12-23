@@ -44,19 +44,19 @@ async function NewTicket() {
       <FilePicker />
       <fieldset>
         <legend className="text-sm font-medium">Who can see this?</legend>
-        <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
           <label className={choice}>
             <input type="radio" name="visibility" value="private" defaultChecked className="mt-1 accent-brand" />
             <span>
               <span className="font-medium">Private</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">Only you and the Taskonomy team.</span>
+              <span className="mt-1 block text-sm text-muted-foreground">Only you and the Taskonomy team.</span>
             </span>
           </label>
           <label className={choice}>
             <input type="radio" name="visibility" value="public" className="mt-1 accent-brand" />
             <span>
               <span className="font-medium">Public</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">
+              <span className="mt-1 block text-sm text-muted-foreground">
                 Anyone on the internet, including search engines. Posted as &ldquo;{publicName(user.name, "customer")}&rdquo;
               </span>
               <span className="mt-1 block text-sm text-muted-foreground">Do not include passwords, payment details or private information.</span>

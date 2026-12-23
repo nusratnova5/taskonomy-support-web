@@ -17,12 +17,12 @@ type Props = {
 
 export function Filters({ action, q, keep, choices, clear }: Props) {
   return (
-    <div className="space-y-1.5 border-b border-border p-2">
+    <div className="space-y-2 border-b border-border p-2">
       {/* Keyed by the address, so the box always shows what the list shows. */}
       <Form key={q} action={action} scroll={false} className="relative">
         {Object.entries(keep).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-        <Search aria-hidden className="pointer-events-none absolute top-2 left-3 size-4 text-muted-foreground" />
-        <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" autoComplete="off" maxLength={200} className={`${quietField} pl-9`} />
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input type="search" name="q" defaultValue={q} data-search aria-label="Search tickets" placeholder="Search tickets…" autoComplete="off" maxLength={200} className={`${quietField} pl-8`} />
       </Form>
       <div className="relative flex flex-wrap gap-1">
         {choices.map((choice) => (

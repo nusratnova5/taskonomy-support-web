@@ -38,7 +38,7 @@ async function Checks() {
       </Panel>
       <ul className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4">
         {checks.map((check) => (
-          <li key={check.name} className="flex items-center justify-between gap-3 rounded-panel border border-border bg-surface p-5">
+          <li key={check.name} className="flex items-center justify-between gap-3 rounded-panel border border-border bg-surface p-6">
             <span className="min-w-0">
               <span className="block break-words font-medium">{check.name}</span>
               <span className="block text-sm text-muted-foreground break-words">{check.detail}</span>

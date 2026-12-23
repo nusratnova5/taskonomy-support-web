@@ -47,8 +47,8 @@ async function Customers({ searchParams }: Pick<PageProps<"/team/customers">, "s
       <form action="/team/customers" className="mb-4 flex flex-wrap items-center gap-2">
         <label className="relative min-w-0 flex-1 basis-64">
           <span className="sr-only">Search customers</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input type="search" name="q" defaultValue={q} placeholder="Search by name or email…" maxLength={100} className={`${quietField} py-2 pl-9`} />
+          <Search aria-hidden className="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input type="search" name="q" defaultValue={q} placeholder="Search by name or email…" maxLength={100} className={`${quietField} pl-8`} />
         </label>
         {blocked && <input type="hidden" name="blocked" value="1" />}
       </form>

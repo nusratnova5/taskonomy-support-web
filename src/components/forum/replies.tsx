@@ -14,7 +14,7 @@ export function Replies({ count, label, startOpen, children }: { count: number; 
   if (count === 0) return null;
   return (
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="fold group mt-2">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-brand hover:bg-tint [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-control px-2 py-1 text-sm font-medium text-brand hover:bg-tint [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown aria-hidden className="size-4 transition-transform duration-200 group-open:rotate-180" />
       </summary>

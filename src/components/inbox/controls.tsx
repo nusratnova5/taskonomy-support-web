@@ -49,7 +49,7 @@ export function FieldSelect({ ticketId, field, label, value, options, me }: Fiel
         }
       />
       {me && value !== me && (
-        <button type="button" disabled={busy} onClick={() => save(me)} className="ml-[4.5rem] rounded-control text-xs font-semibold text-brand">
+        <button type="button" disabled={busy} onClick={() => save(me)} className="ml-16 pl-2 rounded-control text-xs font-semibold text-brand">
           Assign to me
         </button>
       )}
@@ -67,7 +67,7 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
     <div className="space-y-2">
       <ul className="flex flex-wrap gap-1">
         {tags.map((tag) => (
-          <li key={tag.id} className="flex items-center gap-1 rounded-control bg-muted px-2 py-0.5 text-xs">
+          <li key={tag.id} className="flex items-center gap-1 rounded-control bg-muted px-2 py-1 text-xs">
             {tag.name}
             <button type="button" disabled={busy} aria-label={`Remove tag ${tag.name}`} data-tip="Remove tag" onClick={() => change("removeTag", String(tag.id))} className="rounded-control">
               <X aria-hidden className="size-3" />
@@ -123,7 +123,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarPr
         panel="right-3 w-64"
         tip={assignee ? `Assigned to ${assignee.split("@")[0]}` : "Assign ticket"}
         tipSide="end"
-        className="flex h-8 items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
+        className="flex h-8 items-center gap-2 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
         trigger={
           <>
             {assignee ? <Avatar name={assignee} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}

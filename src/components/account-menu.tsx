@@ -36,7 +36,7 @@ export async function AccountMenu({ inline = false }: { inline?: boolean } = {})
   if (inline) return links;
   return (
     <AccountDropdown initials={initials(name)}>
-      <div className="mb-1 truncate border-b border-border px-2.5 py-2 text-muted-foreground">{user.email}</div>
+      <div className="mb-1 truncate border-b border-border px-3 py-2 text-muted-foreground">{user.email}</div>
       {links}
     </AccountDropdown>
   );

@@ -61,7 +61,7 @@ export function Reply({ action, hidden, files, note, to }: Props) {
         type="button"
         aria-expanded={open}
         onClick={toggle}
-        className={to ? "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-sm text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground" : `ml-auto ${buttonClass()}`}
+        className={to ? "inline-flex h-8 items-center gap-2 rounded-control px-2 text-sm text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground" : `ml-auto ${buttonClass()}`}
       >
         {to && <MessageSquare aria-hidden className="size-4" />}
         {to ? <>Reply<span className="sr-only"> to {to.name}</span></> : label}

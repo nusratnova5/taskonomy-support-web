@@ -1,12 +1,14 @@
 /** The type and control styles every page shares. See docs/design-system.md. */
 
 export const pageTitle = "text-title leading-tight font-bold tracking-tight text-balance break-words";
+/** The space above each section of a page. */
+export const sectionGap = "mt-12";
 export const sectionTitle = "text-heading font-semibold";
 /** The small capitals that label a block in a side panel. */
 export const overline = "text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
 /** The card an account or contact form sits in: one hairline, a soft lift, room to breathe. */
-export const formPanel = "mx-auto w-full rounded-panel border border-border bg-surface p-6 shadow-sm sm:p-10";
+export const formPanel = "mx-auto w-full rounded-panel border border-border bg-surface p-6 shadow-sm sm:p-8";
 /** The quiet line under a form title. */
 export const formLead = "mt-2 text-muted-foreground";
 /** An inline link: brand coloured, underlined only on hover. */
@@ -17,11 +19,11 @@ export const iconButton =
   "flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground disabled:opacity-60";
 
 /** One line of a menu: a link or a button. */
-export const menuItem = "block w-full whitespace-nowrap rounded-control px-2.5 py-1.5 text-left transition-colors duration-[120ms] hover:bg-tint";
+export const menuItem = "block w-full whitespace-nowrap rounded-control px-3 py-2 text-left transition-colors duration-[120ms] hover:bg-tint";
 
 /** A filled field with no border, for search and inline entry. */
-export const quietField = "w-full min-w-0 rounded-field bg-muted px-3 py-1.5 text-sm";
+export const quietField = "w-full min-w-0 rounded-field bg-muted px-3 py-2 text-sm";
 
 /** A small rounded choice: a filter, a tag, a quick action. */
 export const chip = (active = false) =>
-  `inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${active ? "bg-tint text-brand" : "bg-muted text-muted-foreground"}`;
+  `inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${active ? "bg-tint text-brand" : "bg-muted text-muted-foreground"}`;

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { sectionGap } from "@/components/ui/styles";
 import { rate } from "./actions";
 
 export function Rating({ articleId }: { articleId: number }) {
@@ -18,7 +19,7 @@ export function Rating({ articleId }: { articleId: number }) {
     });
 
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface p-5">
+    <div className={`${sectionGap} flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface p-6`}>
       <p className="mr-auto font-semibold">Was this helpful?</p>
       {[true, false].map((helpful) => (
         <button key={String(helpful)} type="button" disabled={busy} onClick={() => vote(helpful)} className={buttonClass("secondary")}>

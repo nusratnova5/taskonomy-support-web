@@ -53,7 +53,7 @@ function Panel() {
         ref={dialog}
         aria-label="Search"
         onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
-        className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100%-1.5rem))] overflow-visible bg-transparent text-base text-foreground backdrop:bg-black/50"
+        className="panel mx-auto mt-16 w-[min(36rem,calc(100%-1.5rem))] overflow-visible bg-transparent text-base text-foreground backdrop:bg-black/50"
       >
         {round > 0 && (
           // Room below for the results, which float under the box.

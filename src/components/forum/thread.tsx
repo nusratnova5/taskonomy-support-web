@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
-import { chip, sectionTitle } from "@/components/ui/styles";
+import { chip, sectionGap, sectionTitle } from "@/components/ui/styles";
 import type { Thread, ThreadSort } from "@/db/thread";
 import { repliesLabel } from "@/lib/forum/group";
 import type { Params } from "@/lib/params";
@@ -42,7 +42,7 @@ export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSu
       <div className="mt-6">
         <PostBody body={question.body} files={question.files} fileCount={question.fileCount} context={context} />
       </div>
-      <section aria-labelledby="replies" className="mt-10">
+      <section aria-labelledby="replies" className={sectionGap}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <h2 id="replies" className={sectionTitle}>{count === 0 ? "No replies yet" : `${count} ${count === 1 ? "reply" : "replies"}`}</h2>
           {answers.length > 1 && (
@@ -62,10 +62,10 @@ export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSu
           {answers.map(({ answer, replies }) => {
             const holdsOpen = openReply !== null && replies.some((nested) => nested.id === openReply);
             return (
-              <li key={answer.id} id={`reply-${answer.id}`} className="scroll-mt-6 rounded-panel border border-border bg-surface p-4 target:border-brand sm:p-5">
+              <li key={answer.id} id={`reply-${answer.id}`} className="scroll-mt-6 rounded-panel border border-border bg-surface p-4 target:border-brand sm:p-6">
                 <Post post={answer} context={context} />
                 <Replies key={String(holdsOpen)} count={replies.length} label={repliesLabel(replies)} startOpen={holdsOpen}>
-                  <ol className="mt-3 space-y-5 border-l-2 border-border pl-4 sm:ml-4 sm:pl-6">
+                  <ol className="mt-3 space-y-6 border-l-2 border-border pl-4 sm:ml-4 sm:pl-6">
                     {replies.map((nested) => (
                       <li key={nested.id} id={`reply-${nested.id}`} className="scroll-mt-6 rounded-field target:outline-2 target:outline-offset-8 target:outline-brand">
                         <Post post={nested} context={context} />

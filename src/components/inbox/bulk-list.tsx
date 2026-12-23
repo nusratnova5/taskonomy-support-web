@@ -64,9 +64,9 @@ export function BulkList({ rows, agents, tags }: Props) {
 
   const urgent = rows.filter((row) => row.priority === "urgent");
   const item = (row: ListRow) => (
-    <li key={row.id} className={`group flex items-start gap-2.5 rounded-field px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
+    <li key={row.id} className={`group flex items-start gap-3 rounded-field px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
       {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun, and always on touch screens, which cannot hover. */}
-      <label className="relative mt-0.5 flex size-9 shrink-0 cursor-pointer items-center justify-center">
+      <label className="relative mt-1 flex size-9 shrink-0 cursor-pointer items-center justify-center">
         <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible pointer-coarse:invisible"}`} />
         <input
           type="checkbox"
@@ -85,9 +85,9 @@ export function BulkList({ rows, agents, tags }: Props) {
         <span className="block truncate text-muted-foreground">{row.preview}</span>
         <span className="mt-1 flex items-center gap-1 overflow-hidden text-2xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
-          {row.isPublic && <span className="rounded-full bg-tint px-1.5 font-semibold text-brand">Public</span>}
-          {row.status !== "open" && <span className="rounded-full border border-border px-1.5">{TEAM_STATUS_LABEL[row.status]}</span>}
-          {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-1.5">{t.name}</span>)}
+          {row.isPublic && <span className="rounded-full bg-tint px-2 font-semibold text-brand">Public</span>}
+          {row.status !== "open" && <span className="rounded-full border border-border px-2">{TEAM_STATUS_LABEL[row.status]}</span>}
+          {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-2">{t.name}</span>)}
           <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee?.split("@")[0] ?? "Unassigned"}</span>
         </span>
       </Link>
@@ -99,7 +99,7 @@ export function BulkList({ rows, agents, tags }: Props) {
       <p role="status" className="px-3 text-xs text-muted-foreground empty:hidden">{state.error ? "" : state.message}</p>
       {state.error && <p role="alert" className="px-3 text-sm text-danger">{state.error}</p>}
       {rows.length > 0 && (
-        <div className="relative flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-1.5 text-xs">
+        <div className="relative flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={chosen.length >= all.length} onChange={(e) => setPicked(e.target.checked ? all : [])} />
             {chosen.length ? `${chosen.length} selected` : "Select all"}
@@ -120,7 +120,7 @@ export function BulkList({ rows, agents, tags }: Props) {
       )}
       {urgent.length > 0 && (
         <div className="m-2 rounded-panel bg-warning/10 p-1">
-          <h2 className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold">
+          <h2 className="flex items-center gap-2 px-2 py-1 text-xs font-semibold">
             <Zap aria-hidden className="size-3.5 text-warning" /> Urgent
           </h2>
           <ul>{urgent.map(item)}</ul>

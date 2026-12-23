@@ -6,6 +6,7 @@ import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { sectionGap } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { isPublic } from "@/db/forum";
 import { loadThread } from "@/db/thread";
@@ -49,7 +50,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
         notice={closed ? <p>This ticket is closed. <Link href="/tickets/new" className="underline">Open a new one</Link> if you need more help.</p> : null}
       />
       {!closed && (
-        <form action={closeTicket} className="mt-8 border-t border-border pt-6">
+        <form action={closeTicket} className={`${sectionGap} border-t border-border pt-6`}>
           <input type="hidden" name="id" value={ticket.id} />
           <button type="submit" className={buttonClass("secondary", false, "sm")}>Close ticket</button>
         </form>

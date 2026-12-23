@@ -52,7 +52,7 @@ function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved,
       <div key={`${state.sent ?? 0}-${fieldsKey}`} className={inline ? "flex items-center gap-2" : "space-y-4"}>{children}</div>
       {waiting && <p role="alert" className="text-danger">A file is still uploading. Send again when it has finished.</p>}
       {danger ? (
-        <button type="submit" disabled={busy} className="rounded-control px-2.5 py-1 text-sm font-medium text-danger transition-colors duration-[120ms] hover:bg-danger/10 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-control px-3 py-1 text-sm font-medium text-danger transition-colors duration-[120ms] hover:bg-danger/10 disabled:opacity-60">
           {busy ? "Removing…" : submit.split(" ")[0]}
           <span className="sr-only"> {submit.split(" ").slice(1).join(" ")}</span>
         </button>

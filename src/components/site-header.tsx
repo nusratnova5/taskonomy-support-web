@@ -20,7 +20,7 @@ function Links() {
 
 function Account({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<Link href="/login" className="px-2.5 py-1.5">Sign in</Link>}>
+    <Suspense fallback={<Link href="/login" className="px-3 py-2">Sign in</Link>}>
       <AccountMenu inline={inline} />
     </Suspense>
   );

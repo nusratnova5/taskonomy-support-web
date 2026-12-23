@@ -5,6 +5,7 @@ import { Toc } from "@/components/docs/toc";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
+import { sectionGap } from "@/components/ui/styles";
 import { article as getArticle } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 import { headings } from "@/lib/content/headings";
@@ -55,7 +56,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
         <Markdown source={article.body} />
         <Rating key={article.id} articleId={article.id} />
         {article.related.length > 0 && (
-          <section aria-labelledby="related" className="mt-10">
+          <section aria-labelledby="related" className={sectionGap}>
             <h2 id="related" className="mb-2 font-semibold">Related guides</h2>
             <ul className="divide-y divide-border border-y border-border">
               {article.related.map((guide) => (
@@ -66,7 +67,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
             </ul>
           </section>
         )}
-        <p className="mt-10 text-muted-foreground">
+        <p className={`${sectionGap} text-muted-foreground`}>
           Not solved? <Link href="/tickets/new" className="text-brand underline">Open a ticket</Link>
         </p>
       </div>

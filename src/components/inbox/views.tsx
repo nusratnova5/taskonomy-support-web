@@ -11,7 +11,7 @@ export function Views({ query, counts }: { query: InboxQuery; counts: Record<Vie
         value={query.view}
         // A view starts clean: keeping filters would make its count look wrong.
         items={VIEWS.map((view) => ({ value: view, label: `${VIEW_LABEL[view]}  ·  ${counts[view]}`, href: inboxHref({ view, sort: query.sort }) }))}
-        className="flex w-fit items-center gap-1.5 rounded-control"
+        className="flex w-fit items-center gap-2 rounded-control"
         trigger={
           <>
             <span className="text-xl font-bold tracking-tight">{VIEW_LABEL[query.view]}</span>

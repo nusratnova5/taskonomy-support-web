@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 
 export default function ErrorPage({ retry }: { error: Error; retry: () => void }) {
   return (
-    <section className="mx-auto max-w-xl py-10 text-center">
+    <section className="mx-auto max-w-xl py-12 text-center">
       <h1 className={pageTitle}>Something went wrong</h1>
       <p className="mt-2 text-muted-foreground">
         Please try again. If it keeps happening, email info@taskonomy.app.

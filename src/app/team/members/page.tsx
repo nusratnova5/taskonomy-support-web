@@ -55,12 +55,12 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
                         {member.role === "admin" ? "Every page" : member.pages.length ? `Inbox, ${TEAM_PAGES.filter((p) => member.pages.includes(p.key)).map((p) => p.label).join(", ")}` : "Inbox only"}
                       </span>
                     </Link>
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <Badge tone={member.role === "admin" ? "brand" : "neutral"}>{member.role === "admin" ? "Admin" : "Agent"}</Badge>
                       {self && <Badge>You</Badge>}
                     </span>
                     <span className="relative z-10 flex min-w-36 items-center justify-end gap-1">
-                      <Link href={`/team/members?edit=${encodeURIComponent(member.email)}`} className="rounded-control px-2.5 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
+                      <Link href={`/team/members?edit=${encodeURIComponent(member.email)}`} className="rounded-control px-3 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
                         Change<span className="sr-only"> {member.email}</span>
                       </Link>
                       {/* Not offered for yourself: you would lock yourself out of this page. */}
@@ -87,7 +87,7 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
                   </Link>
                   <Badge>{tag.uses} {tag.uses === 1 ? "ticket" : "tickets"}</Badge>
                   <span className="relative z-10 flex min-w-36 items-center justify-end gap-1">
-                    <Link href={`/team/members?tag=${tag.id}`} className="rounded-control px-2.5 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
+                    <Link href={`/team/members?tag=${tag.id}`} className="rounded-control px-3 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
                       Change<span className="sr-only"> {tag.name}</span>
                     </Link>
                     <ActionForm action={deleteTicketTag} submit={`Delete ${tag.name}`} danger confirm={`Delete the tag "${tag.name}"? It is taken off ${tag.uses} ${tag.uses === 1 ? "ticket" : "tickets"}.`} inline>
@@ -111,7 +111,7 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
                 </label>
               </ActionForm>
               {tags.length > 1 && (
-                <div className="mt-6 border-t border-border pt-5">
+                <div className="mt-6 border-t border-border pt-6">
                   <h3 className="font-semibold">Merge into another tag</h3>
                   <p className="mt-1 mb-4 text-sm text-muted-foreground">
                     Moves its {editingTag.uses} {editingTag.uses === 1 ? "ticket" : "tickets"} onto the tag you choose and deletes “{editingTag.name}”. This cannot be undone.
@@ -145,7 +145,7 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
               <label className="block">
                 Tickets they can open
                 <Select name="scope" defaultValue={editing?.scope ?? "all"} options={[{ value: "all", label: "All tickets" }, { value: "assigned", label: "Only tickets assigned to them (agents)" }]} />
-                <span className="mt-1.5 block text-sm text-muted-foreground">Agents limited to their own tickets see no unassigned ones, so assign tickets to them. Admins always see everything.</span>
+                <span className="mt-2 block text-sm text-muted-foreground">Agents limited to their own tickets see no unassigned ones, so assign tickets to them. Admins always see everything.</span>
               </label>
               <fieldset>
                 <legend>Other pages they can open</legend>

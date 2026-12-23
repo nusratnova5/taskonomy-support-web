@@ -28,7 +28,7 @@ type Props = {
  * The panel is placed against the nearest positioned parent, so it cannot be cut off.
  */
 export function Menu({ label, value, items, onPick, disabled, trigger, className = "", panel = "inset-x-0", tip, tipSide }: Props) {
-  const row = (item: Item) => `block w-full truncate rounded-control px-2.5 py-1.5 text-left hover:bg-tint ${item.value === value ? "font-semibold text-brand" : ""}`;
+  const row = (item: Item) => `block w-full truncate rounded-control px-3 py-2 text-left hover:bg-tint ${item.value === value ? "font-semibold text-brand" : ""}`;
 
   return (
     <details className="pop" {...dismiss}>

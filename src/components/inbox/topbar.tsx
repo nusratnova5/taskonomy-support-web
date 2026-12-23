@@ -14,7 +14,7 @@ async function Account() {
   if (!user) return null;
   return (
     <AccountDropdown initials={initials(user.name ?? user.email)}>
-      <div className="mb-1 border-b border-border px-2.5 py-2">
+      <div className="mb-1 border-b border-border px-3 py-2">
         {user.name && <p className="truncate font-medium">{user.name}</p>}
         <p className="truncate text-muted-foreground">{user.email}</p>
       </div>
@@ -30,14 +30,14 @@ async function Account() {
 async function Role() {
   const role = await getSessionRole();
   if (!role) return null;
-  return <span className="rounded-control bg-tint px-2 py-0.5 text-xs font-semibold text-brand">{role === "admin" ? "Admin" : "Agent"}</span>;
+  return <span className="rounded-control bg-tint px-2 py-1 text-xs font-semibold text-brand">{role === "admin" ? "Admin" : "Agent"}</span>;
 }
 
 /** The way back to the public help centre, for admins only: agents stay in the team area. */
 async function HelpCentre() {
   if ((await getSessionRole()) !== "admin") return null;
   return (
-    <Link href="/" className="hidden items-center gap-1.5 rounded-control px-2.5 py-1.5 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground sm:flex">
+    <Link href="/" className="hidden items-center gap-2 rounded-control px-3 py-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground sm:flex">
       <CircleHelp aria-hidden className="size-4" />
       Help centre
     </Link>

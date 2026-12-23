@@ -28,6 +28,16 @@ const CORNERS = [
   ["panel · 16px", "rounded-panel"],
   ["full", "rounded-full"],
 ];
+const SPACES = [
+  ["4px", "w-1"],
+  ["8px", "w-2"],
+  ["12px", "w-3"],
+  ["16px", "w-4"],
+  ["24px", "w-6"],
+  ["32px", "w-8"],
+  ["48px", "w-12"],
+  ["64px", "w-16"],
+];
 const SIZES = ["text-2xs", "text-xs", "text-sm", "text-base", "text-heading", "text-xl"];
 
 export default function DesignPage() {
@@ -42,7 +52,7 @@ export default function DesignPage() {
 async function Design() {
   await requireAdmin();
   return (
-    <AdminPage title="Design system" description="The colours, sizes and pieces every page is built from.">
+    <AdminPage title="Design system" description="The colours, sizes, spaces and pieces every page is built from.">
       <div className="space-y-6">
         <Panel className="space-y-3">
           <h2 className={sectionTitle}>Colours</h2>
@@ -62,6 +72,18 @@ async function Design() {
           <p className={sectionTitle}>Section title</p>
           <p className={overline}>Panel label</p>
           {SIZES.map((size) => <p key={size} className={size}>{size.replace("text-", "")}: The quick brown fox</p>)}
+        </Panel>
+
+        <Panel className="space-y-3">
+          <h2 className={sectionTitle}>Spacing</h2>
+          <ul className="space-y-2 text-xs">
+            {SPACES.map(([name, width]) => (
+              <li key={name} className="flex items-center gap-3">
+                <span className="w-8 text-right tabular-nums">{name}</span>
+                <span className={`h-4 bg-brand ${width}`} />
+              </li>
+            ))}
+          </ul>
         </Panel>
 
         <Panel className="space-y-3">

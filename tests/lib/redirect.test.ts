@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requestedNext, safeNext } from "@/lib/auth/redirect";
+import { requestedNext, safeNext, signInReason } from "@/lib/auth/redirect";
 
 describe("safeNext", () => {
   it.each(["https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "/.//evil.com", "javascript:alert(1)", "tickets", "//", "///", "//[", "//a b", "", null])(
@@ -18,5 +18,17 @@ describe("requestedNext", () => {
   it("keeps a local page, even the default one", () => {
     expect(requestedNext("/admin?x=1")).toBe("/admin?x=1");
     expect(requestedNext("/tickets")).toBe("/tickets");
+  });
+});
+
+describe("why someone is asked to sign in", () => {
+  it("says what they were about to do", () => {
+    expect(signInReason("/tickets/new?visibility=public")).toBe("Sign in to send a new ticket.");
+    expect(signInReason("/tickets")).toBe("Sign in to see your tickets.");
+    expect(signInReason("/tickets/16")).toBe("Sign in to see your tickets.");
+    expect(signInReason("/community/20")).toBe("Sign in to reply.");
+  });
+  it("says nothing when it cannot tell", () => {
+    for (const next of [null, "/account", "/team/inbox", "/tickets/newest", "/login/continue"]) expect(signInReason(next)).toBeNull();
   });
 });

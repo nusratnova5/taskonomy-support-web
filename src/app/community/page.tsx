@@ -26,7 +26,7 @@ export const instant = false;
 export default function CommunityPage({ searchParams }: PageProps<"/community">) {
   return (
     <section>
-      <PageHeader title="Community" description={LEAD} actions={<Link href="/tickets/new" className={buttonClass()}>New ticket</Link>} />
+      <PageHeader title="Community" description={LEAD} actions={<Link href="/tickets/new?visibility=public" className={buttonClass()}>New ticket</Link>} />
       <List searchParams={searchParams} />
     </section>
   );

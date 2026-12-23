@@ -1,3 +1,5 @@
+import { readParams, type Params } from "@/lib/params";
+
 export const STATUSES = ["open", "waiting", "solved", "closed"] as const;
 export const PRIORITIES = ["low", "normal", "urgent"] as const;
 /** Who can read a ticket: the customer and the team, or everyone. */
@@ -24,3 +26,6 @@ export function statusAfterReply(status: Status, who: "customer" | "agent"): Sta
   if (status === "closed") return null;
   return who === "agent" ? "waiting" : "open";
 }
+
+/** What the form for a new ticket starts on, from its address. The saved choice is still checked on its own. */
+export const startVisibility = (params: Params): Visibility => readParams(params).oneOf(VISIBILITIES, "visibility") ?? "private";

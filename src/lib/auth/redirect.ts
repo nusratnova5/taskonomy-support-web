@@ -22,3 +22,12 @@ export function requestedNext(value: string | null | undefined): string | null {
 
 /** Where sign-in ends when no page was asked for: team members work in the inbox, customers see their tickets. */
 export const CONTINUE = "/login/continue";
+
+/** Why someone who wanted to open `next` has to sign in, or null when that says nothing useful. */
+export function signInReason(next: string | null): string | null {
+  const path = next?.split("?")[0] ?? "";
+  if (path === "/tickets/new") return "Sign in to send a new ticket.";
+  if (/^\/tickets(\/\d+)?$/.test(path)) return "Sign in to see your tickets.";
+  if (/^\/community\/\d+$/.test(path)) return "Sign in to reply.";
+  return null;
+}

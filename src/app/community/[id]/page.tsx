@@ -57,7 +57,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
 
   return (
     <section>
-      <TicketHeader back={{ href: "/community", label: "Community" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} />} createdAt={ticket.createdAt} topic={ticket.topic} />
+      <TicketHeader back={mine ? { href: "/tickets", label: "My tickets" } : { href: "/community", label: "Community" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} />} createdAt={ticket.createdAt} topic={ticket.topic} />
       <ThreadView
         thread={ticket.thread}
         sort={sort}

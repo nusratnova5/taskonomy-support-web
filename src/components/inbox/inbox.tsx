@@ -8,7 +8,7 @@ import { listTopics } from "@/db/topics";
 import { requireAgent } from "@/lib/auth/session";
 import { age } from "@/lib/tickets/display";
 import type { Params } from "@/lib/params";
-import { inboxHref, parseInbox, SORT_LABEL, SORTS, VIEW_LABEL, type InboxQuery } from "@/lib/tickets/inbox";
+import { filterGroups, inboxHref, parseInbox, type FilterName, SORT_LABEL, SORTS, VIEW_LABEL, type InboxQuery } from "@/lib/tickets/inbox";
 import type { Option } from "@/components/ui/select";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 import { BulkList } from "./bulk-list";
@@ -47,16 +47,17 @@ export async function Inbox({ searchParams, ticketId }: Props) {
       href: inboxHref({ ...query, page: 1, [key]: value === "" ? undefined : key === "topicId" || key === "tagId" ? Number(value) : value }, ticketId),
     })),
   });
-  const choices = [
-    choice("status", "Status", "status", [{ value: "", label: "Any status" }, ...STATUS_OPTIONS]),
-    choice("priority", "Priority", "priority", [{ value: "", label: "Any priority" }, ...PRIORITY_OPTIONS]),
-    choice("topic", "Topic", "topicId", [{ value: "", label: "Any topic" }, ...topicList.map((t) => ({ value: String(t.id), label: t.title }))]),
-    choice("assignee", "Assignee", "assignee", [{ value: "", label: "Anyone" }, { value: "none", label: "Unassigned" }, ...emails.map((email) => ({ value: email, label: email }))]),
-    choice("tag", "Tag", "tagId", [{ value: "", label: "Any tag" }, ...tags.map((t) => ({ value: String(t.id), label: t.name }))]),
-    choice("visibility", "Visibility", "visibility", [{ value: "", label: "Public and private" }, { value: "public", label: "Public" }, { value: "private", label: "Private" }]),
-    choice("sort", "Sort", "sort", SORTS.map((sort) => ({ value: sort, label: SORT_LABEL[sort] }))),
-  ];
-  const filtered = Boolean(query.q) || choices.some((c) => c.active);
+  const choices: Record<FilterName, Choice> = {
+    status: choice("status", "Status", "status", [{ value: "", label: "Any status" }, ...STATUS_OPTIONS]),
+    priority: choice("priority", "Priority", "priority", [{ value: "", label: "Any priority" }, ...PRIORITY_OPTIONS]),
+    topic: choice("topic", "Topic", "topicId", [{ value: "", label: "Any topic" }, ...topicList.map((t) => ({ value: String(t.id), label: t.title }))]),
+    assignee: choice("assignee", "Assignee", "assignee", [{ value: "", label: "Anyone" }, { value: "none", label: "Unassigned" }, ...emails.map((email) => ({ value: email, label: email }))]),
+    tag: choice("tag", "Tag", "tagId", [{ value: "", label: "Any tag" }, ...tags.map((t) => ({ value: String(t.id), label: t.name }))]),
+    visibility: choice("visibility", "Visibility", "visibility", [{ value: "", label: "Public and private" }, { value: "public", label: "Public" }, { value: "private", label: "Private" }]),
+    sort: choice("sort", "Sort", "sort", SORTS.map((sort) => ({ value: sort, label: SORT_LABEL[sort] }))),
+  };
+  const { main, more, used } = filterGroups(query);
+  const filtered = Boolean(query.q) || Object.values(choices).some((c) => c.active);
   const keep = Object.fromEntries(new URL(inboxHref({ ...query, q: "", page: 1 }), "http://x").searchParams);
   if (query.view !== "open") keep.view = query.view;
   const rows = list.rows.map((row) => ({
@@ -85,7 +86,9 @@ export async function Inbox({ searchParams, ticketId }: Props) {
           action={ticketId ? `/team/inbox/${ticketId}` : "/team/inbox"}
           q={query.q}
           keep={keep}
-          choices={choices}
+          main={main.map((name) => choices[name])}
+          more={more.map((name) => choices[name])}
+          used={used}
           clear={filtered ? inboxHref({ view: query.view }, ticketId) : null}
         />
         <BulkList rows={rows} agents={emails} tags={tags} />

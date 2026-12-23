@@ -61,3 +61,19 @@ export function inboxHref(query: Partial<InboxQuery>, ticketId?: number) {
   const path = ticketId ? `/team/inbox/${ticketId}` : "/team/inbox";
   return params.size ? `${path}?${params}` : path;
 }
+
+export type FilterName = "status" | "priority" | "topic" | "assignee" | "tag" | "visibility" | "sort";
+const MORE = { topic: "topicId", tag: "tagId", visibility: "visibility" } as const;
+
+/**
+ * Which filters stand in the list's header and which are one click away, with how many of those are in use.
+ * The view menu already chooses a status, so that filter only shows when an old link has set it.
+ */
+export function filterGroups(query: InboxQuery): { main: FilterName[]; more: FilterName[]; used: number } {
+  const main: FilterName[] = ["priority", "assignee", "sort"];
+  return {
+    main: query.status ? ["status", ...main] : main,
+    more: Object.keys(MORE) as FilterName[],
+    used: Object.values(MORE).filter((key) => query[key] !== undefined).length,
+  };
+}

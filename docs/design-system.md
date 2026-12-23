@@ -9,7 +9,7 @@ See it live at `/team/design` (team members only).
 | Spacing | `1` `2` `3` `4` `6` `8` `12` `16`: 4, 8, 12, 16, 24, 32, 48, 64px | No other margin, padding or gap (`0`, `px` and `auto` are fine). 24px under a page title. 48px between page sections (`sectionGap`). 64px above the footer. Header controls 40px, fields 44px, links in mobile menus 44px. |
 | Corners | `rounded-control` (8px), `rounded-field` (12px), `rounded-panel` (16px), `rounded-full` | No other corner sizes. |
 | Titles | `pageTitle`, `sectionTitle`, `overline` in `src/components/ui/styles.ts` | |
-| Buttons | `buttonClass(variant, full, size)`; `iconButton` for an icon alone | An icon button has `aria-label` and `data-tip`. |
+| Buttons | `buttonClass(variant, full, size)`; `iconButton` for an icon alone; `toolButton` for an icon with its name | An icon button has `aria-label` and `data-tip`. |
 | Fields | `field` (forms), `quietField` (search, inline entry) | |
 | Containers | `Panel`, `PageHeader`, `RowLink` | |
 | Labels | `chip(active)`, `Badge`, `Avatar`, `Menu` | |

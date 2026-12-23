@@ -46,7 +46,7 @@ export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSu
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <h2 id="replies" className={sectionTitle}>{count === 0 ? "No replies yet" : `${count} ${count === 1 ? "reply" : "replies"}`}</h2>
           {answers.length > 1 && (
-            <nav aria-label="Sort replies" className="flex gap-1">
+            <nav aria-label="Sort replies" className="flex gap-2">
               {SORTS.map((option) => (
                 <Link key={option.sort} href={option.sort === "latest" ? path : `${path}?sort=${option.sort}`} scroll={false} aria-current={option.sort === sort ? "true" : undefined} className={chip(option.sort === sort)}>
                   {option.label}

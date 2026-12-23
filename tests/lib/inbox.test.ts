@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { inboxHref, parseInbox } from "@/lib/tickets/inbox";
+import { filterGroups, inboxHref, parseInbox } from "@/lib/tickets/inbox";
 
 const plain = { view: "open", q: "", sort: "queue", page: 1 };
 
@@ -28,3 +28,9 @@ it("keeps the choice of public or private, and drops anything else", () => {
   expect(parseInbox({ visibility: "x" })).toEqual(plain);
   expect(inboxHref(parseInbox({ visibility: "private" }))).toBe("/team/inbox?visibility=private");
 });
+
+it("shows three filters and keeps the rest one click away", () =>
+  expect(filterGroups(parseInbox({}))).toEqual({ main: ["priority", "assignee", "sort"], more: ["topic", "tag", "visibility"], used: 0 }));
+
+it("still shows what an old link filters by", () =>
+  expect(filterGroups(parseInbox({ status: "solved", tag: "3" }))).toEqual({ main: ["status", "priority", "assignee", "sort"], more: ["topic", "tag", "visibility"], used: 1 }));

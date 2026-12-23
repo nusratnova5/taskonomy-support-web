@@ -37,6 +37,10 @@ export function describeActivity(action: string) {
       return `set priority to ${PRIORITY_LABEL[value as Priority] ?? value}`;
     case "topicId":
       return "changed the topic";
+    case "private":
+      return "made the ticket private";
+    case "remove":
+      return "removed a reply";
     case "tag":
       return `added tag ${value}`;
     case "untag":

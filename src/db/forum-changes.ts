@@ -1,9 +1,9 @@
 /** What signed-in people do on the forum. Every change checks that the ticket is still public. */
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Database } from "./client";
 import { addReply, type Saved } from "./conversation";
-import { tickets } from "./schema";
-import { onForum } from "./scope";
+import { auditLog, messageLikes, ticketMessages, tickets, users } from "./schema";
+import { onForum, shown, visible, type Reach } from "./scope";
 
 /** Another customer's reply. Null when the ticket is not on the forum, or closed: the two look the same. */
 export async function replyAsMember(
@@ -19,4 +19,80 @@ export async function replyAsMember(
     if (!ticket) return null;
     return addReply(tx, ticket, { kind: "member", id: who.id, name: who.name || "Taskonomy user" }, body, null, parentId);
   });
+}
+
+/** The first message of a ticket. It is not a reply: it cannot be liked or removed. */
+const isQuestion = (): SQL => sql`${ticketMessages.id} = (select min(q.id) from ${ticketMessages} q where q.ticket_id = ${ticketMessages.ticketId})`;
+
+/** Sets the like to what is wanted, rather than flipping it, so pressing twice is harmless. Null if it cannot be liked. */
+export async function setLike(db: Database, userId: string, messageId: number, on: boolean): Promise<{ likes: number; liked: boolean } | null> {
+  const [message] = await db
+    .select({ id: ticketMessages.id })
+    .from(ticketMessages)
+    .innerJoin(tickets, eq(ticketMessages.ticketId, tickets.id))
+    .where(and(eq(ticketMessages.id, messageId), onForum(), shown(), sql`${ticketMessages.authorId} is distinct from ${userId}::uuid`, sql`not ${isQuestion()}`));
+  if (!message) return null;
+  if (on) await db.insert(messageLikes).values({ messageId, userId }).onConflictDoNothing();
+  else await db.delete(messageLikes).where(and(eq(messageLikes.messageId, messageId), eq(messageLikes.userId, userId)));
+  const [row] = await db
+    .select({ likes: count() })
+    .from(messageLikes)
+    .innerJoin(users, eq(messageLikes.userId, users.id))
+    .where(and(eq(messageLikes.messageId, messageId), isNull(users.blockedAt)));
+  return { likes: row.likes, liked: on };
+}
+
+/** The customer themself, or a team member with what they may reach. */
+export type Actor = { userId: string; email: string } | { agent: Reach };
+const emailOf = (actor: Actor) => ("agent" in actor ? actor.agent.email : actor.email);
+
+/** Takes a customer's reply off the forum. The text is kept for the team. False if this person may not. */
+export async function removeReply(db: Database, actor: Actor, messageId: number): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [message] = await tx
+      .select({ ticketId: ticketMessages.ticketId })
+      .from(ticketMessages)
+      .innerJoin(tickets, eq(ticketMessages.ticketId, tickets.id))
+      .where(
+        and(
+          eq(ticketMessages.id, messageId),
+          eq(ticketMessages.internal, false),
+          isNull(ticketMessages.removedAt),
+          ne(ticketMessages.authorKind, "agent"),
+          sql`not ${isQuestion()}`,
+          // The team can also tidy up after a blocked customer, whose ticket has already left the forum.
+          ...("agent" in actor ? [eq(tickets.visibility, "public"), visible(actor.agent)] : [onForum(), eq(ticketMessages.authorId, actor.userId)]),
+        ),
+      )
+      .for("update");
+    if (!message) return false;
+    await tx.update(ticketMessages).set({ removedAt: new Date() }).where(eq(ticketMessages.id, messageId));
+    await tx.insert(auditLog).values({ actor: emailOf(actor), action: `ticket: remove ${messageId}`, target: String(message.ticketId) });
+    return true;
+  });
+}
+
+/** One way only: nothing in the site sets a ticket back to public. False if it was not public, or not theirs. */
+export async function makePrivate(db: Database, actor: Actor, id: number): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(tickets)
+      .set({ visibility: "private" })
+      .where(and(eq(tickets.id, id), eq(tickets.visibility, "public"), "agent" in actor ? visible(actor.agent) : eq(tickets.requesterId, actor.userId)))
+      .returning({ id: tickets.id });
+    if (!rows.length) return false;
+    await tx.insert(auditLog).values({ actor: emailOf(actor), action: "ticket: private", target: String(id) });
+    return true;
+  });
+}
+
+/** The asker says it is solved. It closes seven days later, as when the team solves it. */
+export async function solveMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
+  const now = new Date();
+  const rows = await db
+    .update(tickets)
+    .set({ status: "solved", solvedAt: now, updatedAt: now })
+    .where(and(eq(tickets.id, id), eq(tickets.requesterId, userId), eq(tickets.visibility, "public"), inArray(tickets.status, ["open", "waiting"])))
+    .returning({ id: tickets.id });
+  return rows.length > 0;
 }

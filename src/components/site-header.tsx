@@ -6,28 +6,33 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
 import { SearchPanel } from "@/components/search/search-panel";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { TicketsLink } from "@/components/tickets-link";
 import { buttonClass } from "@/components/ui/button";
 
 function Links() {
   return (
     <>
+      <NavLink href="/docs">Docs</NavLink>
       <NavLink href="/faq">FAQ</NavLink>
       <NavLink href="/community">Community</NavLink>
-      <NavLink href="/docs">Docs</NavLink>
+      {/* Last, so nothing moves when it appears. */}
+      <Suspense fallback={null}>
+        <TicketsLink />
+      </Suspense>
     </>
   );
 }
 
 function Account({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<Link href="/login" className="px-3 py-2">Sign in</Link>}>
+    <Suspense fallback={<NavLink href="/login">Sign in</NavLink>}>
       <AccountMenu inline={inline} />
     </Suspense>
   );
 }
 
 const open = (
-  <a href="https://dash.taskonomy.app/" className={`${buttonClass()} whitespace-nowrap`}>Open Taskonomy</a>
+  <a href="https://dash.taskonomy.app/" className={`${buttonClass("secondary")} whitespace-nowrap`}>Open Taskonomy</a>
 );
 
 export function SiteHeader() {

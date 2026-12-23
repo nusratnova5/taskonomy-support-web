@@ -19,7 +19,7 @@ function Details({ ref, children }: { ref?: Ref<HTMLDetailsElement>; children: R
         if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false;
       }}
     >
-      <summary aria-label="Menu" className="flex cursor-pointer list-none rounded-control p-2 hover:bg-tint [&::-webkit-details-marker]:hidden">
+      <summary aria-label="Menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-control hover:bg-tint [&::-webkit-details-marker]:hidden">
         <Menu aria-hidden className="size-5" />
       </summary>
       <div className="absolute inset-x-3 top-full z-20 flex flex-col gap-2 rounded-panel border border-border bg-surface p-3 shadow-float">

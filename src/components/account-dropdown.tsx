@@ -9,7 +9,7 @@ export function AccountDropdown({ initials, children }: { initials: string; chil
     <details className="pop relative" {...dismiss}>
       <summary
         aria-label="Account menu"
-        className="flex size-8 cursor-pointer list-none items-center justify-center rounded-full bg-tint text-xs font-semibold text-brand hover:bg-border [&::-webkit-details-marker]:hidden"
+        className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full bg-tint text-xs font-semibold text-brand hover:bg-border [&::-webkit-details-marker]:hidden"
       >
         {initials}
       </summary>

@@ -7,7 +7,7 @@ import { opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
 import { Shortcut } from "./shortcut";
 
-const trigger = "flex items-center gap-2 rounded-field border border-border p-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint";
+const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-border px-3 max-lg:size-11 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint";
 
 function Panel() {
   // A new box each time it opens. The last one stays while the panel fades out.

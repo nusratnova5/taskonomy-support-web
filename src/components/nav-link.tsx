@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-const style = "flex items-center gap-2 whitespace-nowrap rounded-control px-3 py-2 transition-colors duration-[120ms] hover:bg-tint";
+/** 40px tall in the header, 44px in the menu of a small screen. */
+const style = "flex h-10 items-center whitespace-nowrap rounded-control px-3 transition-colors duration-[120ms] hover:bg-tint max-lg:h-11";
 
 function Current({ href, children }: { href: string; children: ReactNode }) {
   const path = usePathname();

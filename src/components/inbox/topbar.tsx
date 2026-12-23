@@ -63,7 +63,7 @@ export function Topbar() {
           <HelpCentre />
         </Suspense>
         <ThemeToggle />
-        <Suspense fallback={<span className="size-8" />}>
+        <Suspense fallback={<span className="size-10" />}>
           <Account />
         </Suspense>
       </div>

@@ -18,8 +18,8 @@ export const link = "font-medium text-brand underline-offset-4 hover:underline";
 export const iconButton =
   "flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground disabled:opacity-60";
 
-/** One line of a menu: a link or a button. */
-export const menuItem = "block w-full whitespace-nowrap rounded-control px-3 py-2 text-left transition-colors duration-[120ms] hover:bg-tint";
+/** One line of a menu: a link or a button. Tall enough for a thumb on small screens. */
+export const menuItem = "block w-full whitespace-nowrap rounded-control px-3 py-2 text-left max-lg:py-3 transition-colors duration-[120ms] hover:bg-tint";
 
 /** A filled field with no border, for search and inline entry. */
 export const quietField = "w-full min-w-0 rounded-field bg-muted px-3 py-2 text-sm";

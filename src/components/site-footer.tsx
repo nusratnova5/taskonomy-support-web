@@ -2,9 +2,11 @@ const columns = [
   {
     title: "Help",
     links: [
-      { label: "Guides", href: "/docs" },
+      { label: "Docs", href: "/docs" },
       { label: "FAQ", href: "/faq" },
+      { label: "Community", href: "/community" },
       { label: "What's new", href: "/changelog" },
+      { label: "New ticket", href: "/tickets/new" },
       { label: "Contact us", href: "/contact" },
     ],
   },
@@ -32,10 +34,10 @@ export function SiteFooter() {
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="font-semibold text-foreground">{column.title}</p>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="hover:text-brand">{link.label}</a>
+                  <a href={link.href} className="inline-block py-1 hover:text-brand">{link.label}</a>
                 </li>
               ))}
             </ul>

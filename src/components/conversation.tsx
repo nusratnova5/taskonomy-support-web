@@ -12,11 +12,10 @@ type Message = {
   files: { id: string; fileName: string }[];
 };
 
-type Props = { messages: Message[]; token?: string };
+type Props = { messages: Message[] };
 
 /** Messages are plain text: nothing typed by anyone is turned into HTML. */
-export function Conversation({ messages, token }: Props) {
-  const suffix = token ? `?token=${encodeURIComponent(token)}` : "";
+export function Conversation({ messages }: Props) {
   return (
     <ol className="space-y-2.5">
       {messages.map((message) => (
@@ -35,7 +34,7 @@ export function Conversation({ messages, token }: Props) {
             <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
               {message.files.map((file) => (
                 <li key={file.id} className="min-w-0">
-                  <a href={`/api/attachments/${file.id}${suffix}`} className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 break-all hover:bg-tint" download>
+                  <a href={`/api/attachments/${file.id}`} className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 break-all hover:bg-tint" download>
                     <Paperclip aria-hidden className="size-3.5 shrink-0" />
                     {file.fileName}
                   </a>

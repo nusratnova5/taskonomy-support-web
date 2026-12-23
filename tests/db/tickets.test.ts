@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import * as team from "@/db/agent-tickets";
 import { hit } from "@/db/rate-limit";
 import { tickets } from "@/db/schema";
+import { loadThread } from "@/db/thread";
 import * as mine from "@/db/tickets";
 import { close, db, empty, setup } from "./helpers";
 
@@ -30,7 +31,8 @@ it("keeps each customer to their own tickets", async () => {
 it("never shows an internal note to the customer", async () => {
   const id = await open();
   await team.addNote(db, agent, id, "secret note");
-  expect((await mine.getMyTicket(db, ann.id, id))?.messages.map((m) => m.body)).toEqual(["Help"]);
+  const thread = await loadThread(db, id, { userId: ann.id, files: true }, { shortNames: false, sort: "latest" });
+  expect([thread.question.body, thread.answers]).toEqual(["Help", []]);
   expect((await team.getTicket(db, id, agent))?.messages).toHaveLength(2);
   expect((await team.getTicket(db, id, agent))?.status).toBe("open");
 });

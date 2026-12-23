@@ -1,10 +1,12 @@
-import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Composer } from "@/components/composer";
-import { Conversation, ThreadScroll } from "@/components/conversation";
+import { connection } from "next/server";
+import { TicketHeader } from "@/components/forum/header";
+import { ThreadView, threadParams } from "@/components/forum/thread";
+import { Badge } from "@/components/ui/badge";
+import { pageTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
+import { loadThread } from "@/db/thread";
 import { closeStale, getGuestTicket } from "@/db/tickets";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
 import { replyToRequest } from "../../contact/actions";
@@ -12,20 +14,15 @@ import { replyToRequest } from "../../contact/actions";
 // The address is the key to this page, so it must not be passed on or indexed.
 export const metadata: Metadata = { title: "Your request", robots: { index: false }, referrer: "no-referrer" };
 
-export default function RequestPage({ params }: PageProps<"/request/[token]">) {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Request params={params} />
-    </Suspense>
-  );
-}
+// Sent in one piece, so a link to one reply can scroll to it.
+export const instant = false;
 
-async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">) {
-  const { token } = await params;
-  const { connection } = await import("next/server");
+export default async function RequestPage({ params, searchParams }: PageProps<"/request/[token]">) {
+  const [{ token }, query] = await Promise.all([params, searchParams]);
   await connection();
-  await closeStale(getDb());
-  const ticket = await getGuestTicket(getDb(), token);
+  const db = getDb();
+  await closeStale(db);
+  const ticket = await getGuestTicket(db, token);
   if (!ticket) {
     return (
       <section className="mx-auto max-w-md">
@@ -34,22 +31,22 @@ async function Request({ params }: Pick<PageProps<"/request/[token]">, "params">
       </section>
     );
   }
+  const { sort, openReply } = threadParams(query);
+  const thread = await loadThread(db, ticket.id, { userId: null, files: true }, { shortNames: false, sort });
+  const closed = ticket.status === "closed";
   return (
-    <section className="mx-auto max-w-2xl">
-      <div className="flex h-[calc(100dvh-11rem)] min-h-96 flex-col overflow-hidden rounded-panel border border-border bg-surface">
-        <div className="shrink-0 border-b border-border px-4 py-2">
-          <h1 className="text-sm font-bold">Your request #{ticket.id}</h1>
-          <p className="text-xs text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
-        </div>
-        <ThreadScroll>
-          <Conversation messages={ticket.messages} token={token} />
-        </ThreadScroll>
-        {ticket.status !== "closed" && (
-          <div className="shrink-0 border-t border-border p-2">
-            <Composer action={replyToRequest} hidden={{ token }} label="Your reply" placeholder="Write a reply…" send="Send reply" />
-          </div>
-        )}
-      </div>
+    <section className="mx-auto max-w-3xl">
+      <TicketHeader by={thread.question.name ?? ""} title={`Your request #${ticket.id}`} status={<Badge tone={ticket.status === "waiting" ? "warning" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>} createdAt={ticket.createdAt} />
+      <ThreadView
+        thread={thread}
+        sort={sort}
+        path={`/request/${encodeURIComponent(token)}`}
+        openReply={openReply}
+        forum={null}
+        reply={closed ? null : { action: replyToRequest, hidden: { token }, files: false, note: null }}
+        fileSuffix={`?token=${encodeURIComponent(token)}`}
+        notice={closed ? <p>This request is closed. Please <Link href="/contact" className="underline">send us a new message</Link> if you need more help.</p> : null}
+      />
     </section>
   );
 }

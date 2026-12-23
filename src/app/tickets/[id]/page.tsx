@@ -1,71 +1,59 @@
-import { buttonClass } from "@/components/ui/button";
-import { iconButton } from "@/components/ui/styles";
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { Composer } from "@/components/composer";
-import { Conversation, ThreadScroll } from "@/components/conversation";
-import { Avatar } from "@/components/ui/avatar";
+import { notFound, redirect } from "next/navigation";
+import { TicketHeader } from "@/components/forum/header";
+import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
+import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { getDb } from "@/db/client";
+import { isPublic } from "@/db/forum";
+import { loadThread } from "@/db/thread";
 import { closeStale, getMyTicket } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { rowId } from "@/lib/form";
+import { ticketHref } from "@/lib/forum/query";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
 import { closeTicket, submitReply } from "../actions";
 
 export const metadata: Metadata = { title: "Ticket", robots: { index: false } };
 
-export default function TicketPage({ params }: PageProps<"/tickets/[id]">) {
-  return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <Ticket params={params} />
-    </Suspense>
-  );
-}
+// Sent in one piece, so a link to one reply can scroll to it.
+export const instant = false;
 
-async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
-  const { id } = await params;
-  const user = await requireUser(`/tickets/${encodeURIComponent(id)}`);
-  const parsed = rowId.safeParse(id);
-  if (!parsed.success) notFound();
-  await closeStale(getDb());
-  const ticket = await getMyTicket(getDb(), user.id, parsed.data);
+export default async function TicketPage({ params, searchParams }: PageProps<"/tickets/[id]">) {
+  const [{ id: text }, query] = await Promise.all([params, searchParams]);
+  const { sort, openReply } = threadParams(query);
+  const id = rowId.safeParse(text);
+  const db = getDb();
+  if (id.success && (await isPublic(db, id.data))) redirect(ticketHref({ id: id.data, visibility: "public" }, openReply ?? undefined));
+  const user = await requireUser(id.success ? ticketHref({ id: id.data, visibility: "private" }, openReply ?? undefined) : "/tickets");
+  if (!id.success) notFound();
+  await closeStale(db);
+  const ticket = await getMyTicket(db, user.id, id.data);
   if (!ticket) notFound();
-  const finished = ticket.status === "solved" || ticket.status === "closed";
-  return (
-    <section>
-      <div className="flex h-[calc(100dvh-11rem)] min-h-96 flex-col overflow-hidden rounded-panel border border-border bg-surface">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
-          <Link href="/tickets" aria-label="Back to my tickets" data-tip="Back to my tickets" data-tip-side="start" className={iconButton}>
-            <ArrowLeft aria-hidden className="size-5" />
-          </Link>
-          <Avatar name="Taskonomy Support" className="size-9 text-xs" />
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-sm font-bold" title={ticket.subject}>#{ticket.id} {ticket.subject}</h1>
-            <p className="truncate text-xs text-muted-foreground">{STATUS_LABEL[ticket.status]}</p>
-          </div>
-          {ticket.status !== "closed" && (
-            <form action={closeTicket}>
-              <input type="hidden" name="id" value={ticket.id} />
-              <button type="submit" className={buttonClass("quiet", false, "sm")}>Close ticket</button>
-            </form>
-          )}
-        </div>
-        <ThreadScroll>
-          <Conversation messages={ticket.messages} />
-        </ThreadScroll>
-        <div className="shrink-0 border-t border-border p-2">
-          {ticket.status === "closed" ? (
-            <p className="text-center text-sm">This ticket is closed. <Link href="/tickets/new" className="underline">Open a new one</Link> if you need more help.</p>
-          ) : (
-            <Composer key={ticket.id} action={submitReply} hidden={{ id: String(ticket.id) }} label="Your reply" placeholder="Write a reply…" send="Send reply" files />
-          )}
-        </div>
-      </div>
+  const thread = await loadThread(db, ticket.id, { userId: user.id, files: true }, { shortNames: false, sort });
+  const closed = ticket.status === "closed";
+  const finished = closed || ticket.status === "solved";
 
+  return (
+    <section className="mx-auto max-w-3xl">
+      <TicketHeader back={{ href: "/tickets", label: "My tickets" }} by={thread.question.name ?? ""} title={ticket.subject} status={<Badge tone={ticket.status === "waiting" ? "warning" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>} createdAt={ticket.createdAt} topic={`Private ticket #${ticket.id}`} />
+      <ThreadView
+        thread={thread}
+        sort={sort}
+        path={`/tickets/${ticket.id}`}
+        openReply={openReply}
+        forum={null}
+        reply={closed ? null : { action: submitReply, hidden: { id: String(ticket.id) }, files: true, note: null }}
+        notice={closed ? <p>This ticket is closed. <Link href="/tickets/new" className="underline">Open a new one</Link> if you need more help.</p> : null}
+      />
+      {!closed && (
+        <form action={closeTicket} className="mt-8 border-t border-border pt-6">
+          <input type="hidden" name="id" value={ticket.id} />
+          <button type="submit" className={buttonClass("secondary", false, "sm")}>Close ticket</button>
+        </form>
+      )}
       {finished && <Rating id={ticket.id} rating={ticket.rating} />}
     </section>
   );

@@ -14,7 +14,7 @@ const NOBODY = "00000000-0000-0000-0000-000000000000";
 /** Null when there is no such ticket or this person may not open it: the two look the same. */
 export async function getTicket(db: Database, id: number, who: Reach) {
   const [ticket] = await db.select().from(tickets).where(and(eq(tickets.id, id), visible(who)));
-  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, true) } : null;
+  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id) } : null;
 }
 
 /** Whether the inbox would open this ticket for them. */

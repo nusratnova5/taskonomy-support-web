@@ -6,6 +6,7 @@ import { forumPaths, getForumTicket, listForum } from "@/db/forum";
 import { replyAsMember } from "@/db/forum-changes";
 import { agents, attachments, messageLikes, ticketMessages, tickets } from "@/db/schema";
 import { addTag } from "@/db/tags";
+import { loadThread } from "@/db/thread";
 import * as mine from "@/db/tickets";
 import { parseForum } from "@/lib/forum/query";
 import { ann, ask, block, bob, boss, cat, messages, nameless, people, removed } from "./forum-seed";
@@ -103,7 +104,8 @@ it("opens files only where the reader may read the message", async () => {
 
 it("leaves a removed reply out of what the asker reads too", async () => {
   await db.update(tickets).set({ visibility: "private" }).where(eq(tickets.id, open));
-  const own = await mine.getMyTicket(db, nameless.id, open);
-  expect(own!.messages.map((m) => m.body)).toEqual(["About Export", "Try this", "Works for me"]);
+  const own = await loadThread(db, open, { userId: nameless.id, files: true }, { shortNames: false, sort: "earliest" });
+  expect([own.question.body, ...own.answers.map((g) => g.answer.body)]).toEqual(["About Export", "Try this", "Works for me", null]);
+  expect(await mine.getMyTicket(db, nameless.id, open)).not.toHaveProperty("messages");
   expect(await db.$count(ticketMessages, eq(ticketMessages.ticketId, open))).toBe(5);
 });

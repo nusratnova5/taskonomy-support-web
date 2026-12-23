@@ -120,6 +120,11 @@ async function latestReplies(db: Database, ids: number[]) {
   };
 }
 
+/** Whether a ticket has a page on the forum. */
+export async function isPublic(db: Database, id: number): Promise<boolean> {
+  return (await db.$count(tickets, and(eq(tickets.id, id), onForum()))) > 0;
+}
+
 const teamReplies = (db: Database) =>
   db
     .select({ one: sql`1` })

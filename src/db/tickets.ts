@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
 import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Visibility } from "@/lib/tickets/rules";
 import type { Database } from "./client";
-import { addMessage, addReply, loadMessages, type Saved, type Ticket } from "./conversation";
+import { addMessage, addReply, type Saved, type Ticket } from "./conversation";
 import { normalizeEmail } from "./email";
 import { guestLinks, tickets } from "./schema";
 
@@ -57,7 +57,7 @@ export async function listMyTickets(db: Database, userId: string) {
 
 export async function getMyTicket(db: Database, userId: string, id: number) {
   const [ticket] = await db.select().from(tickets).where(owned(userId, id));
-  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
+  return ticket ?? null;
 }
 
 export async function isMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
@@ -119,7 +119,7 @@ export async function createGuestTicket(db: Database, input: { name: string; ema
   return { ...ticket, token: await issueGuestLink(db, ticket.id) };
 }
 
-async function findGuest(db: Database, token: string, now: Date): Promise<Ticket | null> {
+export async function getGuestTicket(db: Database, token: string, now = new Date()): Promise<Ticket | null> {
   const [row] = await db
     .select({ ticket: tickets })
     .from(guestLinks)
@@ -128,13 +128,8 @@ async function findGuest(db: Database, token: string, now: Date): Promise<Ticket
   return row?.ticket ?? null;
 }
 
-export async function getGuestTicket(db: Database, token: string, now = new Date()) {
-  const ticket = await findGuest(db, token, now);
-  return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, false) } : null;
-}
-
 export async function replyAsGuest(db: Database, token: string, body: string, parentId: number | null = null): Promise<Saved | null> {
-  const found = await findGuest(db, token, new Date());
+  const found = await getGuestTicket(db, token);
   if (!found) return null;
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, found.id)).for("update");

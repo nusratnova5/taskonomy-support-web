@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import * as team from "@/db/agent-tickets";
-import { forumPaths, getForumTicket, listForum } from "@/db/forum";
+import { forumPaths, getForumTicket, isPublic, listForum } from "@/db/forum";
 import { replyAsMember } from "@/db/forum-changes";
 import { agents, messageLikes, ticketMessages, tickets, topics } from "@/db/schema";
 import { loadThread } from "@/db/thread";
@@ -147,6 +147,15 @@ it("says whose ticket it is, and whether it still takes replies", async () => {
   await answer(id, "one");
   await db.update(tickets).set({ status: "solved", solvedAt: new Date(Date.now() - 8 * 86_400_000) }).where(eq(tickets.id, id));
   expect(await read(id, bob.id)).toMatchObject({ mine: false, closed: true, teamAnswered: true, status: "solved" });
+});
+
+it("knows which tickets have a forum page", async () => {
+  const id = await ask("Export");
+  expect(await isPublic(db, id)).toBe(true);
+  expect(await isPublic(db, await ask("Secret", "private"))).toBe(false);
+  expect(await isPublic(db, 999_999)).toBe(false);
+  await block(ann.id);
+  expect(await isPublic(db, id)).toBe(false);
 });
 
 it("lists only team-answered tickets for search engines", async () => {

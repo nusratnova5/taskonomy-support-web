@@ -7,5 +7,5 @@ export const db = createDb(
 );
 
 export const setup = () => migrate(db, { migrationsFolder: "drizzle" });
-export const empty = () => db.execute(sql`truncate table tags, ticket_tags, users, sessions, accounts, verifications, two_factors, rate_limits, agents, topics, articles, faqs, article_ratings, search_log, audit_log, tickets, ticket_messages, message_likes, attachments, guest_links, saved_replies, rate_events, changelog_entries, components, incidents, incident_updates restart identity cascade`);
+export const empty = () => db.execute(sql`truncate table tags, ticket_tags, users, sessions, accounts, verifications, two_factors, rate_limits, agents, topics, articles, faqs, article_ratings, search_log, audit_log, tickets, ticket_messages, message_likes, attachments, guest_links, saved_replies, rate_events, limits, changelog_entries, components, incidents, incident_updates restart identity cascade`);
 export const close = () => db.$client.end();

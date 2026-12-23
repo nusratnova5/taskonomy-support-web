@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BarChart3, BookOpen, Inbox, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Gauge, Inbox, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
@@ -55,7 +55,7 @@ const Name = ({ open, children }: { open: boolean; children: string }) =>
 function Links({ admin, pages, path, open }: { admin: boolean; pages: string[]; path: string; open: boolean }) {
   // The inbox is everyone's; the rest only where an admin opened that page.
   const shown = LINKS.filter((link) => !link.page || pages.includes(link.page));
-  const links = admin ? [...shown, { href: "/team/members", label: "Team", Icon: Users }] : shown;
+  const links = admin ? [...shown, { href: "/team/members", label: "Team", Icon: Users }, { href: "/team/limits", label: "Limits", Icon: Gauge }] : shown;
   return links.map(({ href, label, Icon }) => {
     const current = path.startsWith(href);
     const { className, ...rest } = shape(open, label);

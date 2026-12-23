@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import * as team from "@/db/agent-tickets";
 import { agents, attachments, tickets } from "@/db/schema";
+import { saveLimits } from "@/db/limits";
 import * as mine from "@/db/tickets";
 import { ann, ask, bob, boss, cat, messages, people, removed, ticket } from "./forum-seed";
 import { close, db, empty, setup } from "./helpers";
@@ -186,4 +187,21 @@ it("takes the asker to the private page when the ticket turned private while the
   await expect(posting).rejects.toThrow(/^redirect:\/tickets\/1\?reply=\d+#reply-\d+$/);
   expect(await last()).toMatchObject({ body: "More", authorKind: "customer" });
   expect(told).toHaveBeenCalledWith(expect.objectContaining({ id }), "customer");
+});
+
+it("follows the limits an admin set, for replies and likes", async () => {
+  await saveLimits(db, boss.email, { forumReplies: { on: true, amount: 1 }, ownReplies: { on: true, amount: 2 }, likes: { on: true, amount: 1 } });
+  expect(await forum.postReply({}, form({ id, body: "one" }))).toEqual({ sent: 1 });
+  expect(await forum.postReply({}, form({ id, body: "two" }))).toEqual({ error: "You can post 1 reply an hour on other people’s tickets. Please try again later." });
+  const target = (await last()).id;
+  signedIn = ann;
+  expect(await forum.like(target, true)).toHaveProperty("likes", 1);
+  expect(await forum.like(target, false)).toEqual({ error: "You can like or unlike 1 time an hour. Please try again later." });
+  // The same count on the forum and on the private page.
+  expect(await forum.postReply({}, form({ id, body: "three" }))).toEqual({ sent: 1 });
+  expect(await submitReply({}, form({ id, body: "four" }))).toEqual({ sent: 1 });
+  expect(await submitReply({}, form({ id, body: "five" }))).toEqual({ error: "You can post 2 replies an hour on your own tickets. Please try again later." });
+  await saveLimits(db, boss.email, { forumReplies: { on: false } });
+  signedIn = bob;
+  for (let i = 0; i < 25; i++) expect(await forum.postReply({}, form({ id, body: `r${i}` }))).toEqual({ sent: 1 });
 });

@@ -59,6 +59,9 @@ with spam, remove a reply from the conversation, make a ticket private under its
 or block the customer: that takes everything they posted off the forum until they are
 unblocked. A private ticket can never be made public.
 
+Admins set how much one customer can post at `/team/limits`: each limit can be changed or
+switched off.
+
 ## Checks
 
 ```bash

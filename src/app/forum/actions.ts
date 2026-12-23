@@ -7,10 +7,10 @@ import { getAgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
 import { Refused } from "@/db/conversation";
 import * as forum from "@/db/forum-changes";
-import { hit } from "@/db/rate-limit";
+import { overLimit } from "@/db/limits";
 import { closeStale, isMyTicket, replyAsCustomer } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
-import { fileIds, HOUR, parentId, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
+import { fileIds, parentId, required, rowId, type FormState } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
 import { tellReply } from "@/lib/mail/notify";
 
@@ -36,7 +36,8 @@ export async function postReply(state: FormState, data: FormData): Promise<FormS
     if (await getAgentRole(db, user.email)) return { error: "Answer from the team inbox." };
     if (attachments.length) return { error: "Only the person who asked can attach files." };
   }
-  if (!(await hit(db, mine ? `reply:${user.id}` : `forum-reply:${user.id}`, mine ? 30 : 20, HOUR))) return { error: TOO_MANY };
+  const over = await overLimit(db, mine ? "ownReplies" : "forumReplies", user.id);
+  if (over) return { error: over };
   await closeStale(db);
   let saved;
   try {
@@ -58,7 +59,8 @@ export async function like(messageId: number, on: boolean): Promise<{ likes: num
   const parsed = z.object({ messageId: rowId, on: z.boolean() }).safeParse({ messageId, on });
   if (!parsed.success) return { error: "This reply cannot be liked." };
   const db = getDb();
-  if (!(await hit(db, `forum-like:${user.id}`, 100, HOUR))) return { error: TOO_MANY };
+  const over = await overLimit(db, "likes", user.id);
+  if (over) return { error: over };
   return (await forum.setLike(db, user.id, parsed.data.messageId, parsed.data.on)) ?? { error: "This reply cannot be liked." };
 }
 

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { saveLimits } from "@/db/limits";
 import { tickets } from "@/db/schema";
 import { close, db, empty, setup } from "./helpers";
 
@@ -68,6 +69,15 @@ it("opens a public ticket on the forum", async () => {
 it("allows five public tickets a day, and private ones after that", async () => {
   for (let i = 0; i < 5; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/");
   expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 5 public tickets a day. Choose Private, or try again tomorrow." });
+  await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
+});
+
+it("follows the limits an admin set for new tickets", async () => {
+  await saveLimits(db, "boss@x.com", { publicTickets: { on: true, amount: 7 }, tickets: { on: true, amount: 8 } });
+  for (let i = 0; i < 7; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/");
+  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 7 public tickets a day. Choose Private, or try again tomorrow." });
+  expect(await submitTicket({}, form(ticket))).toEqual({ error: "You can open 8 tickets an hour. Please try again later." });
+  await saveLimits(db, "boss@x.com", { tickets: { on: false } });
   await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
 });
 

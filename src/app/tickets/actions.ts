@@ -5,16 +5,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { FilesGone, Refused } from "@/db/conversation";
-import { hit } from "@/db/rate-limit";
+import { overLimit } from "@/db/limits";
 import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
-import { fileIds, HOUR, parentId, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
+import { fileIds, parentId, required, rowId, type FormState } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 import { VISIBILITIES } from "@/lib/tickets/rules";
-
-const PUBLIC_A_DAY = 5;
 
 const ticket = z.object({
   topicId: rowId.optional().catch(undefined),
@@ -30,10 +28,8 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   const parsed = ticket.safeParse({ ...Object.fromEntries(data), attachments: data.getAll("file") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
-  if (!(await hit(db, `ticket:${user.id}`, 10, HOUR))) return { error: TOO_MANY };
-  if (parsed.data.visibility === "public" && !(await hit(db, `forum-ticket:${user.id}`, PUBLIC_A_DAY, 24 * HOUR))) {
-    return { error: `You can open ${PUBLIC_A_DAY} public tickets a day. Choose Private, or try again tomorrow.` };
-  }
+  const over = (await overLimit(db, "tickets", user.id)) ?? (parsed.data.visibility === "public" ? await overLimit(db, "publicTickets", user.id) : null);
+  if (over) return { error: over };
 
   let created;
   try {
@@ -59,7 +55,8 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
     .safeParse({ ...Object.fromEntries(data), attachments: data.getAll("file") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
-  if (!(await hit(db, `reply:${user.id}`, 30, HOUR))) return { error: TOO_MANY };
+  const over = await overLimit(db, "ownReplies", user.id);
+  if (over) return { error: over };
   await mine.closeStale(db);
   let updated;
   try {

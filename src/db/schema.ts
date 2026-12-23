@@ -343,6 +343,18 @@ export const rateEvents = pgTable(
   (table) => [index("rate_events_key_idx").on(table.key, table.createdAt)],
 ).enableRLS();
 
+/** What admins changed under Limits. A limit without a row here has the number in `lib/limits.ts`. */
+export const limits = pgTable(
+  "limits",
+  {
+    key: text("key").primaryKey(),
+    amount: integer("amount").notNull(),
+    /** Off means no limit; the number is kept for when it is switched on again. */
+    on: boolean("is_on").notNull().default(true),
+  },
+  (table) => [check("limits_amount_check", sql`${table.amount} between 1 and 1000`)],
+).enableRLS();
+
 export const changelogEntries = pgTable(
   "changelog_entries",
   {

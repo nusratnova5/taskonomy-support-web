@@ -349,3 +349,12 @@ The forum should not go live before step 6: the team needs its tools for removin
 
 Exact limits, page size, file and component layout, icons, and the wording of empty states and
 confirmations.
+
+## Added later: limits set by admins
+
+Asked for and approved on 23 December 2026. At `/team/limits`, admins switch five limits on or
+off and choose their numbers, from 1 to 1,000: public tickets a day, new tickets an hour,
+replies on one's own tickets an hour, replies on other people's tickets an hour, and likes an
+hour. They start at 5, 10, 30, 20 and 100. Each change is recorded and listed on the page.
+Sign-in, emails, the contact form, uploads and search keep fixed limits, because switching
+those off would open the site to password guessing and spam.

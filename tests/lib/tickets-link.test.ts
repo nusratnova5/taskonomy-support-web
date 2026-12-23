@@ -14,7 +14,7 @@ async function link() {
 
 beforeEach(() => Object.assign(state, { user: { id: "1", email: "a@x.com", name: "A" }, role: null }));
 
-describe("the last link of the main menu", () => {
+describe("the link beside the account", () => {
   it("sends a visitor to the contact page", async () => {
     state.user = null;
     expect(await link()).toEqual(["/contact", "Contact us"]);

@@ -1,4 +1,4 @@
-/** The measures of success in section 2 of the plan. */
+/** The numbers on the team's Reports page. */
 import { sql } from "drizzle-orm";
 import type { Database } from "./client";
 

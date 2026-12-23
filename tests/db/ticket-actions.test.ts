@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { saveLimits } from "@/db/limits";
-import { tickets } from "@/db/schema";
+import { tickets, topics } from "@/db/schema";
 import { close, db, empty, setup } from "./helpers";
 
 const ann = { id: "11111111-1111-4111-8111-111111111111", email: "ann@x.com", name: "Ann" };
@@ -107,6 +107,14 @@ it("cannot be fooled by a made-up visitor address", async () => {
 it("asks for another topic when the chosen one was deleted meanwhile", async () => {
   expect((await submitTicket({}, form({ ...ticket, topicId: "999" }))).error).toBe("That topic no longer exists. Choose another one.");
   expect(await db.select().from(tickets)).toHaveLength(0);
+});
+
+it("files a contact request under the topic chosen, if any", async () => {
+  const [topic] = await db.insert(topics).values({ slug: "billing", title: "Billing", position: 9 }).returning();
+  expect(await contact("a@x.com", { topicId: String(topic.id) })).toMatchObject({ sent: 1 });
+  expect(await contact("b@x.com", { topicId: "" })).toMatchObject({ sent: 1 });
+  expect((await contact("c@x.com", { topicId: "999" })).error).toBe("That topic no longer exists. Choose another one.");
+  expect((await db.select().from(tickets).orderBy(tickets.id)).map((row) => row.topicId)).toEqual([topic.id, null]);
 });
 
 it("never cuts an emoji in half in the subject of a contact request", async () => {

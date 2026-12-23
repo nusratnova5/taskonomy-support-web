@@ -5,7 +5,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { ForumList } from "@/components/forum/card";
 import { TopicLinks } from "@/components/topic-links";
 import { buttonClass } from "@/components/ui/button";
-import { link, sectionGap, sectionTitle } from "@/components/ui/styles";
+import { chip, link, sectionGap, sectionTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { listForum } from "@/db/forum";
 import { navTopics, popular } from "@/lib/content/cached";
@@ -49,9 +49,9 @@ export default async function HomePage() {
           <SearchBox hint />
         </div>
         {guides.length > 0 && (
-          <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <p className="mt-4 flex flex-wrap justify-center gap-2">
             {guides.slice(0, 3).map((guide) => (
-              <Link key={guide.slug} href={`/docs/${guide.topic}/${guide.slug}`} className="underline-offset-4 hover:text-brand hover:underline">
+              <Link key={guide.slug} href={`/docs/${guide.topic}/${guide.slug}`} className={`${chip()} transition-colors duration-[120ms] hover:bg-tint hover:text-brand`}>
                 {guide.title}
               </Link>
             ))}

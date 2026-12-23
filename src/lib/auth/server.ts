@@ -85,6 +85,7 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
         const body: Record<string, unknown> = { ...ctx.body };
         if (typeof body.name === "string") {
           body.name = withoutNul(body.name).trim();
+          if (!body.name) throw new APIError("BAD_REQUEST", { message: "Fill in the name." });
           if ((body.name as string).length > MAX_NAME) throw new APIError("BAD_REQUEST", { message: "The name is too long." });
         }
         if (typeof body.email !== "string") return { context: { body } };

@@ -13,7 +13,8 @@
     "housekeeping": "tsx scripts/housekeeping.ts",
     "admin:add": "tsx scripts/add-admin.ts",
     "admin:remove": "tsx scripts/remove-admin.ts",
-    "content:import": "tsx scripts/import-content.ts"
+    "content:import": "tsx scripts/import-content.ts",
+    "content:update": "tsx scripts/update-guides.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

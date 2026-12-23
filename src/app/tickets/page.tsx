@@ -1,3 +1,4 @@
+import { Ticket as TicketIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -5,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
+import { sectionTitle } from "@/components/ui/styles";
 import { LocalTime } from "@/components/local-time";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
@@ -28,11 +30,19 @@ async function Tickets() {
   const list = await listMyTickets(getDb(), user.id);
   return (
     <section>
-      <PageHeader title="My tickets" actions={<Link href="/tickets/new" className={buttonClass()}>New ticket</Link>} />
+      <PageHeader title="My tickets" actions={list.length > 0 && <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>} />
       {list.length === 0 && (
-        <p className="text-muted-foreground">
-          No tickets yet. <Link href="/" className="text-brand underline">Search the docs</Link>, or send a new ticket.
-        </p>
+        <div className="flex flex-col items-center rounded-panel border border-border bg-surface px-6 py-12 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-tint text-brand">
+            <TicketIcon aria-hidden className="size-6" />
+          </span>
+          <h2 className={`mt-4 ${sectionTitle}`}>No tickets yet</h2>
+          <p className="mt-1 max-w-md text-balance text-muted-foreground">Ask the team a question and follow the answer here. Many answers are already in the docs.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>
+            <Link href="/docs" className={buttonClass("secondary")}>Browse docs</Link>
+          </div>
+        </div>
       )}
       <ul className="divide-y divide-border border-y border-border empty:hidden">
         {list.map((ticket) => (

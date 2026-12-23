@@ -26,6 +26,16 @@ export class ParentGone extends Refused {
   }
 }
 
+/** Waits for a change. A refusal comes back as the message to show; any other error is thrown as usual. */
+export async function orRefusal<T>(change: Promise<T>): Promise<{ saved: T } | { error: string }> {
+  try {
+    return { saved: await change };
+  } catch (error) {
+    if (error instanceof Refused) return { error: error.message };
+    throw error;
+  }
+}
+
 export type Ticket = typeof tickets.$inferSelect;
 /** "customer" asked the question; "member" is another customer on the forum. */
 export type Author = { kind: "customer" | "agent" | "member"; id: string | null; name: string };

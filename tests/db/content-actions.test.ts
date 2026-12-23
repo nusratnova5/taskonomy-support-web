@@ -25,6 +25,10 @@ vi.mock("@/lib/auth/session", () => ({
     if (!agent.allowed) throw new Error("not-found");
     return { email: "agent@x.com", role: agent.role, scope: "all" };
   },
+  requireAdmin: async () => {
+    if (!agent.allowed || agent.role !== "admin") throw new Error("not-found");
+    return { email: "agent@x.com", role: agent.role, scope: "all" };
+  },
 }));
 
 const { removeGuide, removeTopic, submitGuide, submitTopic } = await import("@/app/team/content/actions");
@@ -45,7 +49,7 @@ const form = (values: Record<string, string>) => {
 it("refuses someone who is not on the team, and changes nothing", async () => {
   agent.allowed = false;
   const { topic, live } = await seed();
-  await expect(submitGuide(null, form({ topicId: String(topic.id), title: "X", body: "y", status: "published" }))).rejects.toThrow("not-found");
+  await expect(submitGuide({}, form({ topicId: String(topic.id), title: "X", body: "y", status: "published" }))).rejects.toThrow("not-found");
   await expect(removeGuide(form({ id: String(live.id) }))).rejects.toThrow("not-found");
   expect(await db.select().from(articles)).toHaveLength(2);
   expect(updateTag).not.toHaveBeenCalled();
@@ -54,28 +58,28 @@ it("refuses someone who is not on the team, and changes nothing", async () => {
 it("saves, clears the cache and returns to the guide", async () => {
   agent.allowed = true;
   const { topic } = await seed();
-  await expect(submitGuide(null, form({ topicId: String(topic.id), title: "X", body: "y", status: "published", position: "1" }))).rejects.toThrow("redirect:/team/content/guides/");
+  await expect(submitGuide({}, form({ topicId: String(topic.id), title: "X", body: "y", status: "published", position: "1" }))).rejects.toThrow("redirect:/team/content/guides/");
   expect(updateTag).toHaveBeenCalledWith("content");
 });
 
 it("reports missing fields", async () => {
   agent.allowed = true;
-  expect(await submitGuide(null, form({ title: "" }))).toHaveProperty("error");
+  expect(await submitGuide({}, form({ title: "" }))).toHaveProperty("error");
 });
 
 it("edits with the version the editor was opened with, and insists on one", async () => {
   agent.allowed = true;
   const { topic, live } = await seed();
   const values = { id: String(live.id), topicId: String(topic.id), title: "New title", body: "y", status: "published" };
-  expect(await submitGuide(null, form(values))).toEqual({ error: "Reload the page and try again." });
-  await expect(submitGuide(null, form({ ...values, version: live.updatedAt.toISOString() }))).rejects.toThrow("redirect:");
+  expect(await submitGuide({}, form(values))).toEqual({ error: "Reload the page and try again." });
+  await expect(submitGuide({}, form({ ...values, version: live.updatedAt.toISOString() }))).rejects.toThrow("redirect:");
 });
 
 it("leaves topics to admins", async () => {
   Object.assign(agent, { allowed: true, role: "agent" });
   const { topic } = await seed();
-  await expect(submitTopic(null, form({ title: "New", position: "1" }))).rejects.toThrow("not-found");
+  await expect(submitTopic({}, form({ title: "New", position: "1" }))).rejects.toThrow("not-found");
   await expect(removeTopic(form({ id: String(topic.id) }))).rejects.toThrow("not-found");
   agent.role = "admin";
-  await expect(submitTopic(null, form({ title: "New", position: "1" }))).rejects.toThrow("redirect:");
+  await expect(submitTopic({}, form({ title: "New", position: "1" }))).rejects.toThrow("redirect:");
 });

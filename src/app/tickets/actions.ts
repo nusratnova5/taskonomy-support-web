@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { Refused } from "@/db/conversation";
+import { orRefusal } from "@/db/conversation";
 import { overLimit } from "@/db/limits";
 import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
@@ -32,21 +32,12 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   const over = (await overLimit(db, "tickets", user.id)) ?? (parsed.data.visibility === "public" ? await overLimit(db, "publicTickets", user.id) : null);
   if (over) return { error: over };
 
-  let created;
-  try {
-    created = await mine.createTicket(db, user, {
-      ...parsed.data,
-      // Customers do not rank their own request; the team sets it.
-      priority: "normal",
-      topicId: parsed.data.topicId ?? null,
-    });
-  } catch (error) {
-    if (error instanceof Refused) return { error: error.message };
-    throw error;
-  }
-  tellCustomer("received", created);
-  tellTeam("new", created);
-  redirect(ticketHref(created));
+  // Customers do not rank their own request; the team sets the priority.
+  const result = await orRefusal(mine.createTicket(db, user, { ...parsed.data, priority: "normal", topicId: parsed.data.topicId ?? null }));
+  if ("error" in result) return result;
+  tellCustomer("received", result.saved);
+  tellTeam("new", result.saved);
+  redirect(ticketHref(result.saved));
 }
 
 export async function submitReply(state: FormState, data: FormData): Promise<FormState> {
@@ -59,15 +50,10 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
   const over = await overLimit(db, "ownReplies", user.id);
   if (over) return { error: over };
   await mine.closeStale(db);
-  let updated;
-  try {
-    updated = await mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments, parsed.data.parentId);
-  } catch (error) {
-    if (error instanceof Refused) return { error: error.message };
-    throw error;
-  }
-  if (!updated) return { error: "This ticket is closed. Please open a new one." };
-  tellReply(updated, "customer");
+  const result = await orRefusal(mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments, parsed.data.parentId));
+  if ("error" in result) return result;
+  if (!result.saved) return { error: "This ticket is closed. Please open a new one." };
+  tellReply(result.saved, "customer");
   return succeed(state);
 }
 

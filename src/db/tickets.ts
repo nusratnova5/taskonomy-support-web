@@ -21,17 +21,19 @@ export async function closeStale(db: Database, now = new Date()) {
     .where(and(eq(tickets.status, "solved"), lt(tickets.solvedAt, new Date(now.getTime() - CLOSE_AFTER_DAYS * DAY))));
 }
 
+/** Locks the topic, so it cannot be deleted before the ticket is saved. */
+async function holdTopic(tx: Pick<Database, "select">, id: number) {
+  const found = await tx.select({ id: topics.id }).from(topics).where(eq(topics.id, id)).for("key share");
+  if (!found.length) throw new TopicGone();
+}
+
 export async function createTicket(
   db: Database,
   who: Person,
   input: { topicId: number | null; subject: string; body: string; priority: Priority; attachments: string[]; visibility?: Visibility },
 ) {
   return db.transaction(async (tx) => {
-    if (input.topicId) {
-      // Locked, so the topic cannot be deleted before the ticket is saved.
-      const found = await tx.select({ id: topics.id }).from(topics).where(eq(topics.id, input.topicId)).for("key share");
-      if (!found.length) throw new TopicGone();
-    }
+    if (input.topicId) await holdTopic(tx, input.topicId);
     const [ticket] = await tx
       .insert(tickets)
       .values({
@@ -109,13 +111,15 @@ export async function issueGuestLink(db: Database, ticketId: number): Promise<st
   return token;
 }
 
-export async function createGuestTicket(db: Database, input: { name: string; email: string; body: string }) {
+export async function createGuestTicket(db: Database, input: { name: string; email: string; body: string; topicId?: number | null }) {
   const ticket = await db.transaction(async (tx) => {
+    if (input.topicId) await holdTopic(tx, input.topicId);
     const [row] = await tx
       .insert(tickets)
       .values({
         requesterEmail: normalizeEmail(input.email),
         requesterName: input.name,
+        topicId: input.topicId,
         subject: `Contact form: ${clip(input.body.replace(/\s+/g, " "), 80)}`,
       })
       .returning();

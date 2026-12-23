@@ -16,6 +16,9 @@ export function enterTarget({ query, active, hits, composing }: Enter): string |
 
 export const isCurrent = (responseQuery: string, boxValue: string) => responseQuery === boxValue.trim();
 
+/** Browser only. */
+export const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 export function opensSearch(
   event: { key: string; metaKey: boolean; ctrlKey: boolean },
   mac: boolean,

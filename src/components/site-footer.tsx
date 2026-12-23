@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const columns = [
   {
     title: "Help",
@@ -37,7 +39,7 @@ export function SiteFooter() {
             <ul className="mt-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="inline-block py-1 hover:text-brand">{link.label}</a>
+                  <Link href={link.href} className="inline-block py-1 hover:text-brand">{link.label}</Link>
                 </li>
               ))}
             </ul>

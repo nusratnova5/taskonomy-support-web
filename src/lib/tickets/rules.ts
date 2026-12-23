@@ -18,6 +18,8 @@ export const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({ value: priority,
 
 export const MAX_FILES = 5;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const TOO_MANY_FILES = `Attach up to ${MAX_FILES} files.`;
+export const FILE_TOO_BIG = "Files can be up to 10 MB.";
 export const CLOSE_AFTER_DAYS = 7;
 export const GUEST_LINK_DAYS = 30;
 

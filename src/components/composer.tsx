@@ -2,9 +2,10 @@
 
 import { ChevronUp, SendHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { FilePicker } from "@/components/file-picker";
 import { Menu } from "@/components/ui/menu";
+import { useFormAction } from "@/components/use-form-action";
 import type { FormState } from "@/lib/form";
 
 type Props = {
@@ -25,21 +26,9 @@ export function Composer(props: Props) {
   return <Form key={bfcacheId} {...props} />;
 }
 
-function Form({ action, hidden, label, placeholder, send, files, saved = [] }: Props) {
-  const [state, run, busy] = useActionState(action, {});
-  const [waiting, setWaiting] = useState(false);
+function Form({ action, hidden, label, placeholder, send: sendLabel, files, saved = [] }: Props) {
+  const { state, busy, waiting, form } = useFormAction(action);
   const text = useRef<HTMLTextAreaElement>(null);
-
-  // Submitted by hand: a form `action` would clear what was typed when it fails.
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const uploading = Boolean(event.currentTarget.querySelector("[data-uploading]"));
-    setWaiting(uploading);
-    if (uploading) return;
-    const data = new FormData(event.currentTarget);
-    startTransition(() => run(data));
-  }
 
   function keys(event: KeyboardEvent<HTMLTextAreaElement>) {
     // Enter sends with a keyboard; on touch screens it makes a new line.
@@ -57,7 +46,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
   }
 
   return (
-    <form onSubmit={submit} className="space-y-1">
+    <form {...form} className="space-y-1">
       {Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       {state.error && <p role="alert" className="px-2 text-sm text-danger">{state.error}</p>}
       {waiting && <p role="alert" className="px-2 text-sm text-danger">A file is still uploading. Send again when it has finished.</p>}
@@ -87,7 +76,7 @@ function Form({ action, hidden, label, placeholder, send, files, saved = [] }: P
             />
           )}
         </div>
-        <button type="submit" disabled={busy} aria-label={send} data-tip={send} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+        <button type="submit" disabled={busy} aria-label={sendLabel} data-tip={sendLabel} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
           <SendHorizontal aria-hidden className="size-4" />
         </button>
       </div>

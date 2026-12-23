@@ -13,22 +13,30 @@ export const metadata: Metadata = { title: "FAQ", description: "Short answers ab
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
 
+/**
+ * Two fixed columns, so opening an answer never moves a topic across. The topics stay in order:
+ * the first ones fill the left column, up to where the two are closest in height.
+ */
+function twoColumns<T>(topics: [string, T[]][]) {
+  // A topic takes one line for its heading and one for each question.
+  const height = (list: typeof topics) => list.reduce((sum, [, faqs]) => sum + faqs.length + 1, 0);
+  let best = 1;
+  let smallest = Infinity;
+  for (let split = 1; split < topics.length; split++) {
+    const difference = Math.abs(height(topics.slice(0, split)) - height(topics.slice(split)));
+    if (difference < smallest) {
+      best = split;
+      smallest = difference;
+    }
+  }
+  return [topics.slice(0, best), topics.slice(best)];
+}
+
 export default async function FaqPage() {
   await connection();
   const faqs = await faqList();
   const byTopic = Map.groupBy(faqs, (faq) => faq.topic);
-  // Two fixed columns, so opening an answer never moves a topic across. The topics stay in their order:
-  // the first ones fill the left column, cut where the two come closest in height.
-  const entries = [...byTopic];
-  const weights = entries.map((entry) => entry[1].length + 1);
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  let cut = 1;
-  let gap = Infinity;
-  for (let i = 1, left = 0; i < entries.length; i++) {
-    left += weights[i - 1];
-    if (Math.abs(total - 2 * left) < gap) [cut, gap] = [i, Math.abs(total - 2 * left)];
-  }
-  const columns = [entries.slice(0, cut), entries.slice(cut)];
+  const columns = twoColumns([...byTopic]);
   return (
     <section>
       <OpenTarget />

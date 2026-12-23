@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { BrowseDocs } from "@/components/docs/sidebar";
 import { TopicGrid } from "@/components/topic-grid";
 import { PageHeader } from "@/components/ui/page-header";
 import { navTopics } from "@/lib/content/cached";
@@ -15,6 +16,7 @@ export default async function DocsPage() {
   return (
     <div className="min-w-0">
       <PageHeader title="Docs" />
+      <BrowseDocs />
       <TopicGrid topics={topics} />
     </div>
   );

@@ -1,8 +1,9 @@
 import { sql, type SQL } from "drizzle-orm";
+import { preview, START, STOP, type Piece } from "@/lib/search/preview";
 import type { Database } from "./client";
 import { searchLog } from "./schema";
 
-export type Hit = { kind: "guide" | "faq"; title: string; href: string; topic: string; snippet: string };
+export type Hit = { kind: "guide" | "faq"; title: string; href: string; topic: string; snippet: Piece[] };
 
 const MAX_QUERY = 200;
 
@@ -24,12 +25,13 @@ export async function searchContent(db: Database, query: string): Promise<Hit[]>
   // numnode is 0 when only filler words were typed.
   const matches = (column: SQL, text: SQL) => sql`(${column} @@ ${stemmed}
     or (numnode(${stemmed}) > 0 and to_tsvector('simple', ${text}) @@ to_tsquery('simple', ${prefix})))`;
-  // Markdown marks and link addresses are taken out, so the line reads as plain text.
-  const snippet = (column: SQL) => sql`regexp_replace(ts_headline('english',
-    translate(regexp_replace(${column}, ${"\\]\\([^)]*\\)"}, '', 'g'), ${"#*`[]<>_|"}, ''),
-    ${stemmed}, 'StartSel="", StopSel="", MaxWords=20, MinWords=10'), ${"\\s+"}, ' ', 'g')`;
-  const { rows } = await db.execute<Hit>(sql`
-    select kind, title, href, topic, ${snippet(sql`body`)} as snippet from (
+  const options = `StartSel="${START}", StopSel="${STOP}", HighlightAll=true`;
+  const { rows } = await db.execute<Omit<Hit, "snippet"> & { marked: string }>(sql`
+    select kind, title, href, topic,
+      -- A half-typed word is found only as typed, so that is tried when the stemmed words mark nothing.
+      case when position(${START} in stems) > 0 then stems
+           else ts_headline('simple', plain, to_tsquery('simple', ${prefix}), ${options}) end as marked
+    from (
       select 'guide' as kind, a.title, '/docs/' || t.slug || '/' || a.slug as href,
              t.title as topic, a.body, ts_rank(a.search, ${stemmed}) as rank
       from articles a join topics t on t.id = a.topic_id
@@ -40,10 +42,14 @@ export async function searchContent(db: Database, query: string): Promise<Hit[]>
       where f.status = 'published' and ${matches(sql`f.search`, sql`f.question || ' ' || f.answer`)}
       order by rank desc, title
       limit 20
-    ) hits
+    ) hits,
+    -- Pictures, link addresses and Markdown marks are taken out. "#", "|" and line ends stay, for preview().
+    lateral (select translate(regexp_replace(regexp_replace(body, ${"!\\[[^\\]]*\\]\\([^)]*\\)"}, '', 'g'),
+      ${"\\]\\([^)]*\\)"}, '', 'g'), ${"*`[]<>_"}, '') as plain) text,
+    lateral (select ts_headline('english', plain, ${stemmed}, ${options}) as stems) marks
     order by rank desc, title
   `);
-  return rows;
+  return rows.map(({ marked, ...hit }) => ({ ...hit, snippet: preview(marked) }));
 }
 
 export async function logSearch(db: Database, query: string, results: number): Promise<void> {

@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as team from "@/db/agent-tickets";
 import { getDb, type Database } from "@/db/client";
-import { Refused } from "@/db/conversation";
+import { orRefusal } from "@/db/conversation";
 import { makePrivate, removeReply } from "@/db/forum-changes";
 import { topics } from "@/db/schema";
 import { addTag, MAX_TAG, removeTag } from "@/db/tags";
@@ -32,15 +32,10 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
     return (await team.addNote(db, agent, id, body)) ? succeed(state) : { error: GONE };
   }
   await closeStale(db);
-  let updated;
-  try {
-    updated = await team.agentReply(db, agent, id, body, attachments, agent.id, parent);
-  } catch (error) {
-    if (error instanceof Refused) return { error: error.message };
-    throw error;
-  }
-  if (!updated) return { error: "This ticket is closed, so no reply can be sent." };
-  tellReply(updated, "agent");
+  const result = await orRefusal(team.agentReply(db, agent, id, body, attachments, agent.id, parent));
+  if ("error" in result) return result;
+  if (!result.saved) return { error: "This ticket is closed, so no reply can be sent." };
+  tellReply(result.saved, "agent");
   return succeed(state);
 }
 

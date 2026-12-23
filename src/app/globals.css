@@ -77,6 +77,9 @@ body {
   color: var(--foreground);
 }
 
+/* The header stays in view (69px on phones), so whatever a link or the keyboard leads to stops below it. */
+html { scroll-padding-top: 4.5rem; }
+
 /* In the base layer, so a component can draw the ring itself. */
 @layer base {
   :focus-visible {
@@ -87,15 +90,22 @@ body {
 
 .prose-content { font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
 .prose-content > * + * { margin-top: 1rem; }
-.prose-content h2 { font-size: 1.0625rem; font-weight: 600; margin-top: 2rem; scroll-margin-top: 1.5rem; }
+.prose-content h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 600; margin-top: 2rem; scroll-margin-top: 1.5rem; }
 .prose-content h3 { font-weight: 600; margin-top: 1.5rem; }
 .prose-content ul { list-style: disc; padding-left: 1.5rem; }
 .prose-content ol { list-style: decimal; padding-left: 1.5rem; }
 .prose-content li + li { margin-top: 0.25rem; }
 .prose-content a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .prose-content code { background: var(--muted); border-radius: 4px; padding: 0.1em 0.3em; }
-.prose-content table { display: block; overflow-x: auto; }
-.prose-content th, .prose-content td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; }
+/* break-word, unlike anywhere, never makes a column narrower than its longest word. */
+.prose-content table { display: block; overflow-x: auto; overflow-wrap: break-word; }
+.prose-content th, .prose-content td { border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem 0.75rem 0; text-align: start; vertical-align: top; }
+.prose-content th { font-weight: 600; }
+.prose-content :is(th, td):last-child { padding-right: 0; }
+/* No taller than a laptop screen, so a phone or form screenshot does not push the steps away. */
+.prose-content img { display: block; max-width: 100%; max-height: 32rem; border: 1px solid var(--border); border-radius: var(--radius-field); }
+/* Under a 17px title, so no larger than it. */
+:is(.changelog-entry, .fold) .prose-content h2 { font-size: 1.0625rem; line-height: 1.5rem; }
 /* A changelog entry packs several short sections, so its headings sit close to their text. */
 .changelog-entry .prose-content h2 { margin-top: 1.5rem; }
 .changelog-entry .prose-content h3 { margin-top: 1rem; }
@@ -171,6 +181,10 @@ dialog:is(.panel, .drawer)[open]::backdrop { opacity: 1; }
 ::view-transition-group(.page),
 ::view-transition-old(.page),
 ::view-transition-new(.page) { animation-duration: 180ms; }
+/* The header stays still, above a page that fades from further down. */
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
 
 /*
  * A label that appears at once on hover or keyboard focus, for buttons that are only an icon.

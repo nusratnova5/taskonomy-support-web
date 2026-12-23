@@ -3,17 +3,14 @@
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, type ReactNode, type Ref } from "react";
+import { dismiss } from "@/components/ui/details";
 
 function Details({ ref, children }: { ref?: Ref<HTMLDetailsElement>; children: ReactNode }) {
   return (
     <details
       ref={ref}
       className="pop group"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector("summary")?.focus();
-      }}
+      onKeyDown={dismiss.onKeyDown}
       // A chosen link closes the menu; theme buttons leave it open.
       onClick={(event) => {
         if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false;
@@ -22,7 +19,7 @@ function Details({ ref, children }: { ref?: Ref<HTMLDetailsElement>; children: R
       <summary aria-label="Menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-control hover:bg-tint [&::-webkit-details-marker]:hidden">
         <Menu aria-hidden className="size-5" />
       </summary>
-      <div className="absolute inset-x-3 top-full z-20 flex flex-col gap-2 rounded-panel border border-border bg-surface p-3 shadow-float">
+      <div className="absolute inset-x-3 top-full z-20 flex max-h-[calc(100dvh-5.5rem)] flex-col gap-2 overflow-y-auto overscroll-contain rounded-panel border border-border bg-surface p-3 shadow-float">
         {children}
       </div>
     </details>

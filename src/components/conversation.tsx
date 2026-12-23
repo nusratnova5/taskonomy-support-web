@@ -36,7 +36,7 @@ export function Conversation({ messages, isPublic }: { messages: Message[]; isPu
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
                 <span className="max-w-full truncate">{message.authorName}</span>
-                {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-1 text-2xs font-semibold">Team note</span>}
+                {message.internal && <span className="shrink-0 rounded-full bg-warning/20 px-2 py-1 text-xs font-semibold">Team note</span>}
                 {message.authorKind === "member" && <Badge>Community</Badge>}
                 {message.removedAt && <Badge tone="danger">Removed</Badge>}
               </p>

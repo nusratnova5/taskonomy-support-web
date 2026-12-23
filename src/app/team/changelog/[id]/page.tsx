@@ -13,7 +13,7 @@ import { today } from "@/lib/status/states";
 import { DeleteForm } from "../../content/forms";
 import { editorRequest } from "../../content/load";
 import { STATES } from "../../content/parts";
-import { removeEntry, submitEntry } from "../../updates-actions";
+import { removeEntry, submitEntry } from "../actions";
 
 export const metadata: Metadata = { title: "Edit update", robots: { index: false } };
 

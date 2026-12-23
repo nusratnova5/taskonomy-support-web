@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import { ConfirmForm } from "@/components/confirm-form";
 import { Select } from "@/components/ui/select";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ bfcacheId: "1" }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ bfcacheId: "1" }), unstable_rethrow: (error: Error) => { if (error.message === "redirect") throw error; } }));
 vi.mock("@/lib/auth/client", () => ({ authClient: {} }));
 const { ActionForm } = await import("@/components/action-form");
-const { EditorForm } = await import("@/app/team/content/forms");
+const { DeleteForm, EditorForm } = await import("@/app/team/content/forms");
 const { PasswordForm } = await import("@/app/account/forms");
+const { Composer } = await import("@/components/composer");
+const { keepingText } = await import("@/components/use-form-action");
 
 const css = readFileSync("src/app/globals.css", "utf8");
 
@@ -21,6 +24,28 @@ it("marks a custom list so its label looks like the others", () => {
 it("leaves no gap for an empty status line, and keeps it in the page", () => {
   const emptyLine = /<p (?=[^>]*role="status")(?=[^>]*class="empty:m-0")[^>]*><\/p>/;
   expect(renderToStaticMarkup(<ActionForm action={async () => ({})} submit="Save">{null}</ActionForm>)).toMatch(emptyLine);
-  expect(renderToStaticMarkup(<EditorForm action={async () => null}>{null}</EditorForm>)).toMatch(emptyLine);
+  expect(renderToStaticMarkup(<EditorForm action={async () => ({})}>{null}</EditorForm>)).toMatch(emptyLine);
   expect(renderToStaticMarkup(<PasswordForm />)).toMatch(emptyLine);
+});
+
+it("holds a form sent before the page is ready, so its text never lands in the address", () => {
+  const held = /<form [^>]*action="javascript:throw/;
+  expect(renderToStaticMarkup(<ActionForm action={async () => ({})} submit="Send">{null}</ActionForm>)).toMatch(held);
+  expect(renderToStaticMarkup(<EditorForm action={async () => ({})}>{null}</EditorForm>)).toMatch(held);
+  expect(renderToStaticMarkup(<Composer action={async () => ({})} hidden={{}} label="" placeholder="" send="Send" />)).toMatch(held);
+});
+
+it("holds a form that asks first when it is sent before the page is ready", () => {
+  expect(renderToStaticMarkup(<ConfirmForm action={async () => {}} question="Sure?">{null}</ConfirmForm>)).toMatch(/<form [^>]*action="javascript:throw/);
+  expect(renderToStaticMarkup(<DeleteForm action={async () => {}} id={1} />)).toMatch(/<form [^>]*action="javascript:throw/);
+});
+
+it("keeps what was typed when sending fails", async () => {
+  const data = new FormData();
+  const send = (action: () => Promise<{ error?: string; sent?: number }>) => keepingText(action)({ sent: 2 }, data);
+  // The form empties when `sent` changes.
+  expect(await send(async () => { throw new TypeError("Failed to fetch"); })).toEqual({ error: expect.stringContaining("Could not send"), sent: 2 });
+  expect(await send(async () => ({ error: "Too long." }))).toEqual({ error: "Too long.", sent: 2 });
+  expect(await send(async () => ({ sent: 3 }))).toEqual({ sent: 3 });
+  await expect(send(async () => { throw new Error("redirect"); })).rejects.toThrow("redirect");
 });

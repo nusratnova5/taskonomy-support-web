@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { FormState } from "@/lib/form";
 import { buttonClass } from "./ui/button";
+import { useFormAction } from "./use-form-action";
 
 type Props = {
   action: (state: FormState, data: FormData) => Promise<FormState>;
@@ -30,22 +31,10 @@ export function ActionForm(props: Props) {
 }
 
 function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved, children }: Props) {
-  const [state, run, busy] = useActionState(action, {});
-  const [waiting, setWaiting] = useState(false);
-
-  // Submitted by hand: a form `action` would clear what was typed when it fails.
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (confirm && !window.confirm(confirm)) return;
-    const uploading = Boolean(event.currentTarget.querySelector("[data-uploading]"));
-    setWaiting(uploading);
-    if (uploading) return;
-    const data = new FormData(event.currentTarget);
-    startTransition(() => run(data));
-  }
+  const { state, busy, waiting, form } = useFormAction(action, confirm);
 
   return (
-    <form onSubmit={send} className={inline ? "flex flex-wrap items-center gap-2" : "space-y-4"}>
+    <form {...form} className={inline ? "flex flex-wrap items-center gap-2" : "space-y-4"}>
       {/* Outside the redrawn fields, so screen readers hear changes and focus stays. An empty line takes no room. */}
       {state.error && <p role="alert" className="text-danger">{state.error}</p>}
       <p role="status" className="empty:m-0">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>

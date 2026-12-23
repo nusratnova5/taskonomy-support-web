@@ -38,7 +38,7 @@ export function LimitRow({ name, limit }: { name: LimitKey; limit: Limit }) {
             aria-label={`${label}: how many ${PERIOD[per].label}`}
             disabled={!on}
             hidden={!on}
-            className="min-h-11 w-24 rounded-field border border-border bg-surface px-3 py-2 text-base text-foreground tabular-nums hover:border-input focus-visible:border-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tint"
+            className="min-h-11 w-24 rounded-field border border-input bg-surface px-3 py-2 text-base text-foreground tabular-nums hover:border-muted-foreground focus-visible:border-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tint"
           />
           <span role="status">{on ? PERIOD[per].label : "No limit"}</span>
         </div>

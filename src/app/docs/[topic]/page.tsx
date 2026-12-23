@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BrowseDocs } from "@/components/docs/sidebar";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
 import { topic as getTopic } from "@/lib/content/cached";
@@ -18,6 +19,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   return (
     <section className="min-w-0">
       <PageHeader title={topic.title} crumbs={[{ href: "/docs", label: "Docs" }]} />
+      <BrowseDocs />
       <ul className="divide-y divide-border border-y border-border">
         {topic.articles.map((article) => (
           <li key={article.slug}>

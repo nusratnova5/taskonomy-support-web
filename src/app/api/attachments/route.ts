@@ -7,7 +7,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { DAY, HOUR } from "@/lib/dates";
 import { sniff } from "@/lib/files/sniff";
 import { deleteFile, putFile } from "@/lib/files/storage";
-import { MAX_FILE_BYTES } from "@/lib/tickets/rules";
+import { FILE_TOO_BIG, MAX_FILE_BYTES } from "@/lib/tickets/rules";
 
 const MAX_UNSENT_BYTES = 10 * MAX_FILE_BYTES;
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (!user) return fail(401, "Sign in again.");
   // Refuse before reading a body that is clearly too big.
   const length = Number(request.headers.get("content-length"));
-  if (!length || length > MAX_FILE_BYTES + 64 * 1024) return fail(413, "Files can be up to 10 MB.");
+  if (!length || length > MAX_FILE_BYTES + 64 * 1024) return fail(413, FILE_TOO_BIG);
   const db = getDb();
   const allowed =
     (await hit(db, `upload:${user.id}`, 30, HOUR)) && (await hit(db, `upload-day:${user.id}`, 60, DAY));
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 
   const file = (await request.formData()).get("file");
   if (!(file instanceof File) || file.size === 0) return fail(400, "Choose a file.");
-  if (file.size > MAX_FILE_BYTES) return fail(413, "Files can be up to 10 MB.");
+  if (file.size > MAX_FILE_BYTES) return fail(413, FILE_TOO_BIG);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const contentType = sniff(bytes);
   if (!contentType) return fail(415, "Only images and PDF files.");

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { logSearch, searchContent } from "@/db/search";
+import { logSearch, searchContent, type Hit } from "@/db/search";
 import { searchLog } from "@/db/schema";
 import { record } from "@/lib/search/record";
 import { suggest } from "@/lib/search/suggest";
@@ -13,6 +13,9 @@ beforeEach(async () => {
   await seed();
 });
 afterAll(close);
+
+const lineOf = (hit?: Hit) => hit?.snippet.map((piece) => piece.text).join("");
+const found = (hit: Hit) => hit.snippet.filter((piece) => piece.match).map((piece) => piece.text);
 
 describe("searchContent", () => {
   it("matches the start of a word, in published guides and FAQs only", async () => {
@@ -43,12 +46,12 @@ it("matches a half-typed long word", async () =>
 
 it("gives each result its topic and a plain line of text", async () => {
   for (const kind of ["guide", "faq"]) {
-    const found = (await searchContent(db, "biometric")).find((h) => h.kind === kind);
-    expect(found?.topic).toBe("Time");
-    expect(found?.snippet).toBeTruthy();
-    expect(found?.snippet).not.toMatch(/[<>#*`\[\]]/);
+    const hit = (await searchContent(db, "biometric")).find((h) => h.kind === kind);
+    expect(hit?.topic).toBe("Time");
+    expect(lineOf(hit)).toBeTruthy();
+    expect(lineOf(hit)).not.toMatch(/[<>#*`\[\]]/);
   }
-  expect((await searchContent(db, "terminal"))[0].snippet).toContain("terminal");
+  expect(found((await searchContent(db, "terminal"))[0])).toEqual(["terminal"]);
 });
 
 describe("suggest", () => {
@@ -82,5 +85,15 @@ describe("record", () => {
 
 it("keeps the line of text on one line", async () => {
   await db.execute(sql`update articles set body = 'Connect a' || chr(10) || chr(10) || 'ZKTeco   terminal'`);
-  expect((await searchContent(db, "zkteco"))[0].snippet).not.toMatch(/\s\s|\n/);
+  expect(lineOf((await searchContent(db, "zkteco"))[0])).not.toMatch(/\s\s|\n/);
+});
+
+it("marks other forms of a word, and a half-typed one", async () => {
+  expect(found((await searchContent(db, "connecting"))[0])).toEqual(["Connect"]);
+  expect(found((await searchContent(db, "notifica"))[0])).toEqual(["notifications"]);
+});
+
+it("leaves pictures and link addresses out of the line of text", async () => {
+  await db.execute(sql`update articles set body = '![The sign-in page](/guides/a.webp)' || chr(10) || chr(10) || 'Open [the ZKTeco page](https://x.com/zkteco).'`);
+  expect(lineOf((await searchContent(db, "zkteco"))[0])).toBe("Open the ZKTeco page.");
 });

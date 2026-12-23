@@ -5,7 +5,10 @@ export type ParsedTopic = {
   guides: { slug: string; title: string; body: string }[];
 };
 
-/** Reads "## Topic" and "### Guide" headings. An `<!-- id: x -->` comment sets the address. */
+/**
+ * Reads "## Topic" and "### Guide" headings. An `<!-- id: x -->` comment sets the address.
+ * Inside a guide, "####" is a main section, because "##" and "###" are taken.
+ */
 export function parseGuides(markdown: string): ParsedTopic[] {
   return markdown
     .split(/^## /m)
@@ -21,7 +24,7 @@ export function parseGuides(markdown: string): ParsedTopic[] {
           return {
             slug: id ?? slugify(heading),
             title: heading.trim(),
-            body: text.replace(/<!--[\s\S]*?-->/g, "").trim(),
+            body: text.replace(/<!--[\s\S]*?-->/g, "").replace(/^#### /gm, "## ").trim(),
           };
         }),
       };

@@ -15,6 +15,24 @@ describe("parseGuides", () => {
     const [{ guides }] = parseGuides("## A\n\n### Sign in\n\n<!-- id: sign-in -->\n\nOpen it.\n");
     expect(guides).toEqual([{ slug: "sign-in", title: "Sign in", body: "Open it." }]);
   });
+  it("shows #### headings as main sections of the guide", () => {
+    const [{ guides }] = parseGuides("## A\n\n### B\n\nIntro.\n\n#### First\n\n1. Go.\n\n#### Second\n");
+    expect(guides[0].body).toBe("Intro.\n\n## First\n\n1. Go.\n\n## Second");
+  });
+});
+
+describe("the guides", () => {
+  const guides = parseGuides(source).flatMap((t) => t.guides);
+  it("keep internal terms out of customer help", () => {
+    const internal = /\b(RLS|LiveKit|heartbeats?|service workers?|PWA|Progressive Web App|entitle\w*|onboarding|TOTP|OTP|deployment|database|Global Create)\b/i;
+    expect(guides.filter((g) => internal.test(`${g.title} ${g.body}`)).map((g) => g.slug)).toEqual([]);
+  });
+  it("name no prices", () => {
+    expect(guides.filter((g) => /\$\s?\d/.test(g.body)).map((g) => g.slug)).toEqual([]);
+  });
+  it("have one address each", () => {
+    expect(new Set(guides.map((g) => g.slug)).size).toBe(guides.length);
+  });
 });
 
 describe("slugify", () => {

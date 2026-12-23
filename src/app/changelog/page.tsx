@@ -15,7 +15,7 @@ export default async function ChangelogPage() {
   await connection();
   const entries = await changelog();
   return (
-    <section>
+    <section className="max-w-3xl">
       <PageHeader title="What's new" />
       {entries.length === 0 && <p className="text-muted-foreground">No updates yet.</p>}
       {entries.map((entry) => (

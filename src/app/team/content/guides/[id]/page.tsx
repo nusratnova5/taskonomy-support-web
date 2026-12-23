@@ -53,6 +53,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/content/guides/
         <Field label="Address (left empty, it is made from the title)"><input name="slug" maxLength={100} defaultValue={guide?.slug} className={field} /></Field>
         <TopicAndState topics={topics} value={guide} />
         <Field label="Text (Markdown)"><textarea name="body" required rows={16} defaultValue={guide?.body} className={`${field} font-mono text-sm`} /></Field>
+        <p className="text-sm text-muted-foreground">Picture: <code>![what it shows](/guides/file.webp)</code>. Files are in the project&rsquo;s <code>public/guides</code> folder.</p>
       </EditorForm>
     </EditorPage>
   );

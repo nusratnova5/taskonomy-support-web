@@ -21,7 +21,7 @@ export const instant = false;
 
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
-    <section>
+    <section className="max-w-3xl">
       <PageHeader title="Search" />
       <Results searchParams={searchParams} />
     </section>

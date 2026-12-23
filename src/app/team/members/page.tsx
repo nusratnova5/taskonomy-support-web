@@ -27,6 +27,19 @@ export default function MembersPage({ searchParams }: PageProps<"/team/members">
   );
 }
 
+const row = (active: boolean) =>
+  `relative -mx-3 flex flex-wrap items-center gap-3 rounded-field px-3 py-3 transition-colors duration-[120ms] hover:bg-tint hover:[&_.bg-muted]:bg-surface ${active ? "bg-tint [&_.bg-muted]:bg-surface" : ""}`;
+/** Covers the whole row, so a click anywhere on it opens the form. */
+const rowLink = "min-w-0 flex-1 basis-48 break-all font-medium after:absolute after:inset-0 after:rounded-field";
+
+function ChangeLink({ href, name }: { href: string; name: string }) {
+  return (
+    <Link href={href} className="rounded-control px-3 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
+      Change<span className="sr-only"> {name}</span>
+    </Link>
+  );
+}
+
 async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchParams">) {
   const me = await requireAdmin();
   const [team, tags] = await Promise.all([listTeam(getDb()), listTags(getDb())]);
@@ -46,10 +59,11 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
             <ul className="space-y-1">
               {team.map((member) => {
                 const self = member.email === me.email;
+                const href = `/team/members?edit=${encodeURIComponent(member.email)}`;
                 return (
-                  <li key={member.email} className={`relative -mx-3 flex flex-wrap items-center gap-3 rounded-field px-3 py-3 transition-colors duration-[120ms] hover:bg-tint hover:[&_.bg-muted]:bg-surface ${editing?.email === member.email ? "bg-tint [&_.bg-muted]:bg-surface" : ""}`}>
+                  <li key={member.email} className={row(editing?.email === member.email)}>
                     <Avatar name={member.email} className="size-9 text-xs" />
-                    <Link href={`/team/members?edit=${encodeURIComponent(member.email)}`} className="min-w-0 flex-1 basis-48 break-all font-medium after:absolute after:inset-0 after:rounded-field">
+                    <Link href={href} className={rowLink}>
                       {member.email}
                       <span className="block text-sm font-normal text-muted-foreground">
                         {member.role === "admin" ? "Every page" : member.pages.length ? `Inbox, ${TEAM_PAGES.filter((p) => member.pages.includes(p.key)).map((p) => p.label).join(", ")}` : "Inbox only"}
@@ -60,9 +74,7 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
                       {self && <Badge>You</Badge>}
                     </span>
                     <span className="relative z-10 flex min-w-36 items-center justify-end gap-1">
-                      <Link href={`/team/members?edit=${encodeURIComponent(member.email)}`} className="rounded-control px-3 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
-                        Change<span className="sr-only"> {member.email}</span>
-                      </Link>
+                      <ChangeLink href={href} name={member.email} />
                       {/* Not offered for yourself: you would lock yourself out of this page. */}
                       {!self && (
                         <ActionForm action={dropMember} submit={`Remove ${member.email}`} danger confirm={`Remove ${member.email} from the team? They lose access to the team area straight away.`} inline>
@@ -80,16 +92,14 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
             {tags.length === 0 && <p className="text-sm text-muted-foreground">No tags yet. Add one from a ticket.</p>}
             <ul className="space-y-1">
               {tags.map((tag) => (
-                <li key={tag.id} className={`relative -mx-3 flex flex-wrap items-center gap-3 rounded-field px-3 py-3 transition-colors duration-[120ms] hover:bg-tint hover:[&_.bg-muted]:bg-surface ${editingTag?.id === tag.id ? "bg-tint [&_.bg-muted]:bg-surface" : ""}`}>
+                <li key={tag.id} className={row(editingTag?.id === tag.id)}>
                   <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-tint text-brand"><Tag className="size-4" /></span>
-                  <Link href={`/team/members?tag=${tag.id}`} className="min-w-0 flex-1 basis-48 break-all font-medium after:absolute after:inset-0 after:rounded-field">
+                  <Link href={`/team/members?tag=${tag.id}`} className={rowLink}>
                     {tag.name}
                   </Link>
                   <Badge>{tag.uses} {tag.uses === 1 ? "ticket" : "tickets"}</Badge>
                   <span className="relative z-10 flex min-w-36 items-center justify-end gap-1">
-                    <Link href={`/team/members?tag=${tag.id}`} className="rounded-control px-3 py-1 text-sm font-medium text-brand transition-colors duration-[120ms] hover:bg-tint">
-                      Change<span className="sr-only"> {tag.name}</span>
-                    </Link>
+                    <ChangeLink href={`/team/members?tag=${tag.id}`} name={tag.name} />
                     <ActionForm action={deleteTicketTag} submit={`Delete ${tag.name}`} danger confirm={`Delete the tag "${tag.name}"? It is taken off ${tag.uses} ${tag.uses === 1 ? "ticket" : "tickets"}.`} inline>
                       <input type="hidden" name="id" value={tag.id} />
                     </ActionForm>

@@ -150,7 +150,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   return (
     <div className="relative text-left" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}>
       <Form action="/search" role="search" onSubmit={() => setOpen(false)}>
-        <div className="flex items-center gap-2 rounded-panel border border-border bg-surface py-2 pr-2 pl-4 transition duration-[160ms] hover:border-input focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
+        <div className="flex items-center gap-2 rounded-panel border border-input bg-surface py-2 pr-2 pl-4 transition duration-[160ms] hover:border-muted-foreground focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
           <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"

@@ -18,7 +18,7 @@ vi.mock("@/lib/auth/session", () => ({
   },
 }));
 
-const actions = await import("@/app/team/updates-actions");
+const actions = await import("@/app/team/changelog/actions");
 
 beforeAll(setup);
 beforeEach(async () => {

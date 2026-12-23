@@ -64,7 +64,8 @@ export function BulkList({ rows, agents, tags }: Props) {
 
   const urgent = rows.filter((row) => row.priority === "urgent");
   const item = (row: ListRow) => (
-    <li key={row.id} className={`group flex items-start gap-3 rounded-field px-2 py-2 ${row.current ? "bg-tint" : "hover:bg-muted"}`}>
+    // On the tinted open row, green labels sit on a plain surface: on a second tint they are too faint in the dark theme.
+    <li key={row.id} className={`group flex items-start gap-3 rounded-field px-2 py-2 ${row.current ? "bg-tint [&_.bg-tint]:bg-surface" : "hover:bg-muted"}`}>
       {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun, and always on touch screens, which cannot hover. */}
       <label className="relative mt-1 flex size-9 shrink-0 cursor-pointer items-center justify-center">
         <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible pointer-coarse:invisible"}`} />
@@ -79,11 +80,11 @@ export function BulkList({ rows, agents, tags }: Props) {
       <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control text-sm leading-snug">
         <span className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{row.customer}</span>
-          <span className="shrink-0 text-2xs text-muted-foreground">{row.age}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{row.age}</span>
         </span>
         <span className="block truncate font-medium">{row.subject}</span>
         <span className="block truncate text-muted-foreground">{row.preview}</span>
-        <span className="mt-1 flex items-center gap-1 overflow-hidden text-2xs whitespace-nowrap">
+        <span className="mt-1 flex items-center gap-1 overflow-hidden text-xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
           {row.isPublic && <span className="rounded-full bg-tint px-2 font-semibold text-brand">Public</span>}
           {row.status !== "open" && <span className="rounded-full border border-border px-2">{TEAM_STATUS_LABEL[row.status]}</span>}

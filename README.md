@@ -46,6 +46,25 @@ To add an agent without admin rights: `npm run admin:add -- person@example.com a
 
 To take someone off the team: `npm run admin:remove -- you@example.com`.
 
+### Updating the guides
+
+`content:import` fills an empty site once. To bring later changes in `content/guides.md`
+to a site that already has guides, compare with the version it was filled from:
+
+```bash
+git show <old-commit>:content/guides.md > /tmp/guides-old.md
+npm run content:update -- /tmp/guides-old.md
+npm run content:update -- /tmp/guides-old.md --apply
+```
+
+The first run only lists what would change. A guide is replaced only if its title and text
+are still exactly the old ones, so nothing the team edited, renamed or deleted is touched.
+Drafts stay drafts. The site shows the new text within a few minutes.
+
+Pictures go in `public/guides/` as WebP, at twice the size they are shown, and are written as
+`![what it shows](/guides/file.webp)`. Deploy the site before running `content:update`, so the
+pictures are there when the text is. Use an account with made-up data, never a customer's.
+
 Deployment, backups and restore: [docs/deployment.md](docs/deployment.md).
 
 ## Community

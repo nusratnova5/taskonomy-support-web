@@ -7,6 +7,7 @@ import { chip } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { report } from "@/db/reports";
 import { requirePage } from "@/lib/auth/session";
+import { duration } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Reports", robots: { index: false } };
 
@@ -20,9 +21,6 @@ export default function ReportsPage({ searchParams }: PageProps<"/team/reports">
   );
 }
 
-const hours = (value: number | null) =>
-  value === null ? "No data" : value < 48 ? `${value.toFixed(1)} hours` : `${(value / 24).toFixed(1)} days`;
-
 async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searchParams">) {
   await requirePage("reports");
   const asked = Number((await searchParams).days);
@@ -31,8 +29,8 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
   const facts = [
     ["New tickets", String(data.created)],
     ["Waiting for an answer now", String(data.open)],
-    ["Typical first reply", hours(data.firstReplyHours)],
-    ["Typical time to solve", hours(data.solveHours)],
+    ["Typical first reply", duration(data.firstReplyHours)],
+    ["Typical time to solve", duration(data.solveHours)],
     ["Customer rating", data.rating === null ? "No data" : `${data.rating.toFixed(1)} of 5 (${data.ratings})`],
   ];
   return (

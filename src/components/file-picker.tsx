@@ -2,7 +2,7 @@
 
 import { Paperclip, X } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
-import { MAX_FILE_BYTES, MAX_FILES } from "@/lib/tickets/rules";
+import { FILE_TOO_BIG, MAX_FILE_BYTES, MAX_FILES, TOO_MANY_FILES } from "@/lib/tickets/rules";
 
 type Uploaded = { id: string; name: string };
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,application/pdf";
@@ -18,8 +18,8 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
     const picked = [...(input.files ?? [])];
     input.value = "";
     setMessage("");
-    if (files.length + picked.length > MAX_FILES) return setMessage("Attach up to 5 files.");
-    if (picked.some((file) => file.size > MAX_FILE_BYTES)) return setMessage("Files can be up to 10 MB.");
+    if (files.length + picked.length > MAX_FILES) return setMessage(TOO_MANY_FILES);
+    if (picked.some((file) => file.size > MAX_FILE_BYTES)) return setMessage(FILE_TOO_BIG);
     setBusy(true);
     try {
       for (const file of picked) {

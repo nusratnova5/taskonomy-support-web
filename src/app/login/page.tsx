@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
@@ -19,7 +20,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         Use your Taskonomy Support account.
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
-        Cannot sign in? <a href="/contact" className={link}>Contact us</a>.
+        Cannot sign in? <Link href="/contact" className={link}>Contact us</Link>.
       </p>
       <Suspense fallback={<p className="mt-6 late">Loading…</p>}>
         <Login searchParams={searchParams} />

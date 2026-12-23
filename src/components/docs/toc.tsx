@@ -21,7 +21,8 @@ export function Toc({ items }: { items: { text: string; id: string }[] }) {
         const first = items.find((item) => seen.has(item.id));
         if (first) setCurrent(first.id);
       },
-      { rootMargin: "0px 0px -60% 0px" },
+      // The top 64px are under the header.
+      { rootMargin: "-64px 0px -60% 0px" },
     );
     for (const item of items) {
       const heading = article.querySelector(`#${CSS.escape(item.id)}`);
@@ -31,7 +32,7 @@ export function Toc({ items }: { items: { text: string; id: string }[] }) {
   }, [items]);
 
   return (
-    <nav ref={nav} aria-label="Contents" className="text-sm xl:sticky xl:top-6">
+    <nav ref={nav} aria-label="Contents" className="text-sm xl:sticky xl:top-22">
       <p className="mb-2 font-semibold">On this page</p>
       <ul className="border-l border-border">
         {items.map((item) => (

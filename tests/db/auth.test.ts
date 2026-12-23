@@ -67,6 +67,10 @@ describe("sign-up", () => {
     await named(" A\0nn ");
     expect((await db.select().from(users))[0].name).toBe("Ann");
   });
+  it("refuses a name made only of spaces", async () => {
+    await expect(auth.api.signUpEmail({ body: { name: "   ", email: "ann@x.com", password: PASSWORD } })).rejects.toThrow("Fill in the name.");
+    expect(await db.select().from(users)).toHaveLength(0);
+  });
   it("treats capitals and spaces as the same address", async () => {
     await signUp(" Ann@X.com ");
     expect((await db.select().from(users))[0].email).toBe("ann@x.com");

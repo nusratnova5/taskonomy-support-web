@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { opensSearch } from "@/lib/search/box";
+import { isMac, opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
 import { Shortcut } from "./shortcut";
 
@@ -28,8 +28,7 @@ function Panel() {
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-      if (!opensSearch(event, mac, target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (!opensSearch(event, isMac(), target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       event.preventDefault();
       show();
     };

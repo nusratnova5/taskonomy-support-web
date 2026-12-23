@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BrowseDocs } from "@/components/docs/sidebar";
 import { Toc } from "@/components/docs/toc";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui/page-header";
@@ -22,7 +23,7 @@ const load = async (params: Props["params"]) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await load(params);
   if (!article) return { title: "Not found" };
-  return { title: article.title, description: clip(article.body.replace(/[#*_`>\[\]]/g, ""), 155) };
+  return { title: article.title, description: clip(article.body.replace(/!\[[^\]]*\]\([^)]*\)|[#*_`>\[\]]/g, ""), 155) };
 }
 
 // Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
@@ -33,12 +34,8 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   if (!article) notFound();
   const contents = headings(article.body);
   return (
-    <article className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12">
-      {contents.length > 1 && (
-        <div className="xl:sticky xl:top-6 xl:order-2">
-          <Toc items={contents} />
-        </div>
-      )}
+    // On wide screens the contents list sits beside both rows; the second row takes any height it has to spare.
+    <article className="grid min-w-0 items-start xl:grid-cols-[minmax(0,1fr)_14rem] xl:grid-rows-[auto_1fr] xl:gap-x-12">
       <div className="min-w-0">
         <PageHeader
           title={article.title}
@@ -53,6 +50,14 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
             </span>
           }
         />
+        <BrowseDocs />
+      </div>
+      {contents.length > 1 && (
+        <div className="mb-8 xl:sticky xl:top-22 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mb-0">
+          <Toc items={contents} />
+        </div>
+      )}
+      <div className="min-w-0 xl:col-start-1">
         <Markdown source={article.body} />
         <Rating key={article.id} articleId={article.id} />
         {article.related.length > 0 && (

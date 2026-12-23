@@ -59,22 +59,32 @@ function Nav({ topics }: { topics: Topic[] }) {
   );
 }
 
-/** A column on wide screens; a drawer below that. */
+const DRAWER = "docs-drawer";
+
+/** Opens the drawer, on screens without the column. Goes under the page title, so the title comes first. */
+export function BrowseDocs() {
+  return (
+    <div className="mb-6 lg:hidden">
+      <button type="button" className={buttonClass("secondary")} onClick={() => (document.getElementById(DRAWER) as HTMLDialogElement | null)?.showModal()}>
+        <List aria-hidden className="size-4" /> Browse docs
+      </button>
+    </div>
+  );
+}
+
+/** A column on wide screens; a drawer below that, opened by `BrowseDocs`. */
 export function Sidebar({ topics }: { topics: Topic[] }) {
   const drawer = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <div className="hidden lg:block">
+      {/* Scrolls by itself when taller than the window. The padding leaves room for focus rings. */}
+      <div className="-m-1 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto p-1 lg:sticky lg:top-22 lg:block">
         <Nav topics={topics} />
       </div>
-      <div className="lg:hidden">
-        <button type="button" className={buttonClass("secondary")} onClick={() => drawer.current?.showModal()}>
-          <List aria-hidden className="size-4" /> Browse docs
-        </button>
-      </div>
-      {/* Beside the bar, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}
+      {/* Beside the column, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}
       <dialog
         ref={drawer}
+        id={DRAWER}
         aria-label="Docs"
         // A chosen guide, or a click outside, closes it.
         onClick={(event) => (event.target === event.currentTarget || (event.target as HTMLElement).closest("a")) && event.currentTarget.close()}

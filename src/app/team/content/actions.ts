@@ -1,16 +1,14 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import * as admin from "@/db/content-admin";
-import { requirePage } from "@/lib/auth/session";
+import { requireAdmin, requirePage } from "@/lib/auth/session";
 import { CONTENT_TAG } from "@/lib/content/cached";
-import { required, rowId } from "@/lib/form";
+import { required, rowId, type FormState } from "@/lib/form";
 import { withoutNul } from "@/lib/text";
-
-export type FormState = { error: string } | null;
 
 const optionalId = z.preprocess((value) => value || undefined, rowId.optional());
 const position = z.coerce.number().int().min(0).max(10_000).default(0);
@@ -57,11 +55,8 @@ export async function submitGuide(_: FormState, data: FormData) {
 export async function submitFaq(_: FormState, data: FormData) {
   return save(faq, data, (actor, input) => admin.saveFaq(getDb(), actor, input), "faqs");
 }
-/** The plan gives topics to admins. */
-async function requireAdmin() {
-  if ((await requirePage("content")).role !== "admin") notFound();
-}
 
+// Topics are for admins only.
 export async function submitTopic(_: FormState, data: FormData) {
   await requireAdmin();
   return save(topic, data, (actor, input) => admin.saveTopic(getDb(), actor, input), "topics");

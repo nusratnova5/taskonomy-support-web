@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
-import { Refused } from "@/db/conversation";
+import { orRefusal } from "@/db/conversation";
 import * as forum from "@/db/forum-changes";
 import { overLimit } from "@/db/limits";
 import { closeStale, isMyTicket, replyAsCustomer } from "@/db/tickets";
@@ -33,13 +33,9 @@ export async function postReply(state: FormState, data: FormData): Promise<FormS
   const over = await overLimit(db, mine ? "ownReplies" : "forumReplies", user.id);
   if (over) return { error: over };
   await closeStale(db);
-  let saved;
-  try {
-    saved = mine ? await replyAsCustomer(db, user, id, body, attachments, parent) : await forum.replyAsMember(db, user, id, body, parent);
-  } catch (error) {
-    if (error instanceof Refused) return { error: error.message };
-    throw error;
-  }
+  const result = await orRefusal(mine ? replyAsCustomer(db, user, id, body, attachments, parent) : forum.replyAsMember(db, user, id, body, parent));
+  if ("error" in result) return result;
+  const { saved } = result;
   if (!saved) return { error: "This ticket is no longer open for replies." };
   tellReply(saved, mine ? "customer" : "member");
   // It turned private while they were writing: this page is gone, and their reply is on the other one.

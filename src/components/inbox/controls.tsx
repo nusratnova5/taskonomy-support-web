@@ -95,8 +95,8 @@ type ToolbarProps = {
   people: Option[];
 };
 
-/** What a tool does, written out from the small width up. */
-const ToolName = ({ children }: { children: string }) => <span className="max-sm:sr-only">{children}</span>;
+/** Phones have room for a tool's name or its icon, and the name says more. */
+const toolIcon = "size-4.5 max-sm:hidden";
 
 /** The actions above the conversation. */
 function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarProps) {
@@ -106,15 +106,16 @@ function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarPr
   return (
     <>
       <button type="button" disabled={busy} onClick={() => save("status", solved ? "open" : "solved", status)} className={toolButton}>
-        {solved ? <RotateCcw aria-hidden className="size-4.5" /> : <Check aria-hidden className="size-4.5" />}
-        <ToolName>{solved ? "Reopen" : "Solve"}</ToolName>
+        {solved ? <RotateCcw aria-hidden className={toolIcon} /> : <Check aria-hidden className={toolIcon} />}
+        {solved ? "Reopen" : "Solve"}
       </button>
-      <Menu label="Status" value={status} items={STATUS_OPTIONS} onPick={(value) => save("status", value, status)} disabled={busy} className={toolButton} panel="left-3 w-56" trigger={<><CircleDot aria-hidden className="size-4.5" /><ToolName>Status</ToolName></>} />
-      <Menu label="Priority" value={priority} items={PRIORITY_OPTIONS} onPick={(value) => save("priority", value, priority)} disabled={busy} className={toolButton} panel="left-3 w-56" trigger={<><Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} /><ToolName>Priority</ToolName></>} />
+      <Menu label="Status" value={status} items={STATUS_OPTIONS} onPick={(value) => save("status", value, status)} disabled={busy} className={toolButton} panel="left-3 w-56" trigger={<><CircleDot aria-hidden className={toolIcon} />Status</>} />
+      <Menu label="Priority" value={priority} items={PRIORITY_OPTIONS} onPick={(value) => save("priority", value, priority)} disabled={busy} className={`${toolButton} ${priority === "urgent" ? "max-sm:text-danger" : ""}`} panel="left-3 w-56" trigger={<><Zap aria-hidden className={`${toolIcon} ${priority === "urgent" ? "text-danger" : ""}`} />Priority</>} />
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
+      {/* On a phone this is in the list of people beside it, and under details. */}
       {assignee !== me && (
-        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className={`${buttonClass("quiet", false, "sm")} shrink-0 whitespace-nowrap`}>
+        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className={`${buttonClass("quiet", false, "sm")} shrink-0 whitespace-nowrap max-sm:hidden`}>
           Assign to me
         </button>
       )}

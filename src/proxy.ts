@@ -42,5 +42,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Uploads check the session themselves; see api/attachments/route.ts.
-  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|api/attachments|api/auth|api/health).*)"],
+  matcher: ["/((?!_next/static|_next/image|brand/|guides/|favicon.ico|api/attachments|api/auth|api/health).*)"],
 };

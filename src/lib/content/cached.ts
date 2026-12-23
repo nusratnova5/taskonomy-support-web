@@ -2,6 +2,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db/client";
 import * as content from "@/db/content";
+import { listTopics } from "@/db/topics";
 import { listEntries } from "@/db/updates";
 
 export const CONTENT_TAG = "content";
@@ -16,6 +17,12 @@ export async function navTopics() {
   "use cache";
   cached();
   return content.navTopics(getDb());
+}
+/** Every topic, for the contact form to choose from. */
+export async function topicOptions() {
+  "use cache";
+  cached();
+  return listTopics(getDb());
 }
 export async function topic(slug: string) {
   "use cache";

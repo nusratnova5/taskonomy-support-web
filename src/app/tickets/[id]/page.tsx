@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ConfirmForm } from "@/components/confirm-form";
 import { TicketHeader } from "@/components/forum/header";
 import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
@@ -50,10 +51,10 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
         notice={closed ? <p>This ticket is closed. <Link href="/tickets/new" className="underline">Open a new one</Link> if you need more help.</p> : null}
       />
       {!closed && (
-        <form action={closeTicket} className={`${sectionGap} border-t border-border pt-6`}>
+        <ConfirmForm action={closeTicket} question="Close this ticket? You cannot reply to it or open it again." className={`${sectionGap} border-t border-border pt-6`}>
           <input type="hidden" name="id" value={ticket.id} />
           <button type="submit" className={buttonClass("secondary", false, "sm")}>Close ticket</button>
-        </form>
+        </ConfirmForm>
       )}
       {finished && <Rating id={ticket.id} rating={ticket.rating} />}
     </section>

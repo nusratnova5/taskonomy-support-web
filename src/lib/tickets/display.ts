@@ -9,6 +9,18 @@ export function age(date: Date, now: Date) {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
+/** The same, in words, for readers who are not working through a queue. */
+export function ago(date: Date, now: Date) {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  const say = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return say(minutes, "minute");
+  if (minutes < 60 * 24) return say(Math.floor(minutes / 60), "hour");
+  if (minutes < 60 * 24 * 30) return say(Math.floor(minutes / (60 * 24)), "day");
+  const year = date.getUTCFullYear() === now.getUTCFullYear() ? undefined : "numeric";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year, timeZone: "UTC" });
+}
+
 export function describeActivity(action: string) {
   const [verb, ...rest] = action.replace(/^ticket: /, "").split(" ");
   const value = rest.join(" ");

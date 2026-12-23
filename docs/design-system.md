@@ -12,5 +12,7 @@ See it live at `/team/design` (team members only).
 | Fields | `field` (forms), `quietField` (search, inline entry) | |
 | Containers | `Panel`, `PageHeader`, `RowLink` | |
 | Labels | `chip(active)`, `Badge`, `Avatar`, `Menu` | |
+| Opening and closing | `fold`, `pop`, `unfold` on what opens; `panel`, `drawer` on a `<dialog>`; all in `src/app/globals.css` | Nothing appears or goes in a single frame. 120 to 200 ms, and none with reduced motion. |
+| Waiting | `late` on "Loading…" | Shows only after 300 ms, so quick pages do not flash it. |
 
-`tests/lib/design.test.ts` fails if a component breaks the colour, size or corner rules.
+`tests/lib/design.test.ts` fails if a component breaks the colour, size or corner rules, or opens without one of these.

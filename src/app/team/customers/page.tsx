@@ -11,6 +11,7 @@ import { getDb } from "@/db/client";
 import { CUSTOMERS_PER_PAGE, listCustomers } from "@/db/customers";
 import { requirePage } from "@/lib/auth/session";
 import { day } from "@/lib/dates";
+import { readParams } from "@/lib/params";
 
 export const metadata: Metadata = { title: "Customers", robots: { index: false } };
 
@@ -33,13 +34,13 @@ function href(q: string, blocked: boolean, page: number) {
 }
 
 async function Customers({ searchParams }: Pick<PageProps<"/team/customers">, "searchParams">) {
-  await requirePage("customers");
+  const agent = await requirePage("customers");
   const params = await searchParams;
-  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const q = readParams(params).text("q").slice(0, 100);
   const blocked = params.blocked === "1";
   const asked = Number(params.page);
   const page = Number.isInteger(asked) && asked > 0 ? asked : 1;
-  const { rows, total, counts } = await listCustomers(getDb(), { q, page, blocked });
+  const { rows, total, counts } = await listCustomers(getDb(), { q, page, blocked }, agent);
   const pages = Math.max(1, Math.ceil(total / CUSTOMERS_PER_PAGE));
   return (
     <AdminPage title="Customers" description="Everyone with an account. Open one to see their tickets or block them.">

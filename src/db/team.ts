@@ -1,10 +1,10 @@
 /** Who is on the support team. Callers must have checked that the actor is an admin. */
 import { eq, sql } from "drizzle-orm";
+import type { TeamPage } from "@/lib/team/pages";
 import type { AgentRole } from "./agents";
-import type { Database } from "./client";
+import type { Database, Tx } from "./client";
 import { normalizeEmail } from "./email";
 import { agents, auditLog } from "./schema";
-import type { TeamPage } from "@/lib/team/pages";
 import type { Scope } from "./scope";
 
 export type TeamResult = { ok: true } | { error: string };
@@ -13,7 +13,7 @@ const LAST_ADMIN = "There must be at least one admin.";
 export const listTeam = (db: Database) => db.select().from(agents).orderBy(agents.email);
 
 /** True if taking admin rights from `email` would leave nobody with them. */
-async function isLastAdmin(tx: Parameters<Parameters<Database["transaction"]>[0]>[0], email: string) {
+async function isLastAdmin(tx: Tx, email: string) {
   // Locked, so two admins cannot remove each other at the same moment.
   const admins = await tx.select({ email: agents.email }).from(agents).where(eq(agents.role, "admin")).for("update");
   return admins.length === 1 && admins[0].email === email;

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Team inbox", robots: { index: false 
 
 export default function InboxPage({ searchParams }: PageProps<"/team/inbox">) {
   return (
-    <Suspense fallback={<p className="p-4">Loading…</p>}>
+    <Suspense fallback={<p className="p-4 late">Loading…</p>}>
       <Inbox searchParams={searchParams} />
     </Suspense>
   );

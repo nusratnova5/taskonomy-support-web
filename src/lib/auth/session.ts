@@ -41,10 +41,18 @@ export async function requireUser(next: string): Promise<SessionUser> {
 
 /** `scope` is what this person may reach: admins always get "all". Pass the result to the ticket reads and changes. */
 export async function requireAgent(): Promise<SessionUser & { role: AgentRole; scope: Scope; pages: TeamPage[] }> {
-  const user = await requireUser("/team/inbox");
+  // Set by proxy.ts.
+  const user = await requireUser((await headers()).get("x-path") ?? "/team/inbox");
   const agent = await getAgent(getDb(), user.email);
   if (!agent) notFound();
   return { ...user, role: agent.role, scope: agent.scope, pages: agent.pages };
+}
+
+/** For what only an admin may see or change. Anyone else gets a 404. */
+export async function requireAdmin() {
+  const agent = await requireAgent();
+  if (agent.role !== "admin") notFound();
+  return agent;
 }
 
 /** For a team page other than the inbox: an admin always passes, an agent only if an admin opened that page to them. Anyone else gets a 404. */

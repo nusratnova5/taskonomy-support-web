@@ -1,6 +1,6 @@
-import { sectionTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { sectionTitle } from "@/components/ui/styles";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { changelog } from "@/lib/content/cached";

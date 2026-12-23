@@ -2,7 +2,7 @@ const columns = [
   {
     title: "Help",
     links: [
-      { label: "Guides", href: "/" },
+      { label: "Guides", href: "/docs" },
       { label: "FAQ", href: "/faq" },
       { label: "What's new", href: "/changelog" },
       { label: "Contact us", href: "/contact" },

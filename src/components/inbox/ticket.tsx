@@ -1,8 +1,7 @@
-import { iconButton, overline } from "@/components/ui/styles";
-import { asc } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { iconButton, overline } from "@/components/ui/styles";
 import { makeTicketPrivate } from "@/app/team/actions";
 import { ActionForm } from "@/components/action-form";
 import { Conversation, ThreadScroll } from "@/components/conversation";
@@ -12,12 +11,12 @@ import * as team from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
 import { isPublic as onForum } from "@/db/forum";
 import { customerTickets, ticketActivity } from "@/db/inbox";
-import { topics } from "@/db/schema";
 import type { Reach } from "@/db/scope";
 import { listTags, tagsFor } from "@/db/tags";
+import { listTopics } from "@/db/topics";
 import { describeActivity } from "@/lib/tickets/display";
 import { inboxHref, type InboxQuery } from "@/lib/tickets/inbox";
-import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL } from "@/lib/tickets/rules";
+import { PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL } from "@/lib/tickets/rules";
 import { FieldSelect, TagEditor, TicketColumns } from "./controls";
 import { ReplyBox } from "./reply-box";
 import { ReplyTargetProvider } from "./reply-target";
@@ -33,35 +32,35 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   const [agents, saved, topicList, tagMap, allTags, others, activity, readable] = await Promise.all([
     team.listAgents(db),
     team.listSavedReplies(db),
-    db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
+    listTopics(db),
     tagsFor(db, [id]),
     listTags(db),
     customerTickets(db, ticket.requesterEmail, id, who),
     ticketActivity(db, id),
     onForum(db, id),
   ]);
-  const people = agents.map((a): [string, string] => [a.email, a.email]);
+  const people = [{ value: "", label: "Nobody" }, ...agents.map(({ email }) => ({ value: email, label: email }))];
   // Someone who left the team can still be on a ticket.
-  if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push([ticket.assignee, ticket.assignee]);
+  if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push({ value: ticket.assignee, label: ticket.assignee });
 
   const isPublic = ticket.visibility === "public";
 
   const details = (
     <div className="space-y-4 p-3 text-sm">
       <section className="space-y-3">
-        <FieldSelect ticketId={id} field="status" label="Status" value={ticket.status} options={STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])} />
-        <FieldSelect ticketId={id} field="priority" label="Priority" value={ticket.priority} options={PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])} />
-        <FieldSelect ticketId={id} field="topicId" label="Topic" value={String(ticket.topicId ?? "")} options={[["", "Not set"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]} />
-        <FieldSelect ticketId={id} field="assignee" label="Assignee" value={ticket.assignee ?? ""} options={[["", "Nobody"], ...people]} me={me} />
+        <FieldSelect ticketId={id} field="status" label="Status" value={ticket.status} options={STATUS_OPTIONS} />
+        <FieldSelect ticketId={id} field="priority" label="Priority" value={ticket.priority} options={PRIORITY_OPTIONS} />
+        <FieldSelect ticketId={id} field="topicId" label="Topic" value={String(ticket.topicId ?? "")} options={[{ value: "", label: "Not set" }, ...topicList.map((topic) => ({ value: String(topic.id), label: topic.title }))]} />
+        <FieldSelect ticketId={id} field="assignee" label="Assignee" value={ticket.assignee ?? ""} options={people} me={me} />
       </section>
       {isPublic && (
         <section>
-          <h3 className={heading}>Forum</h3>
+          <h3 className={heading}>Community</h3>
           <p>
-            {readable ? <>Everyone can read this ticket. <Link href={`/forum/${id}`} className="underline">See it on the forum</Link></> : "Off the forum while this customer is blocked."}
+            {readable ? <>Everyone can read this ticket. <Link href={`/community/${id}`} className="underline">See it in the community</Link></> : "Off the community page while this customer is blocked."}
           </p>
           <div className="-ml-4 mt-2">
-            <ActionForm inline action={makeTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the forum and cannot be made public again. Only the customer who asked and the team will see it.">
+            <ActionForm inline action={makeTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the community page and cannot be made public again. Only the customer who asked and the team will see it.">
               <input type="hidden" name="id" value={id} />
             </ActionForm>
           </div>
@@ -121,9 +120,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     priority: ticket.priority,
     assignee: ticket.assignee ?? "",
     me,
-    statuses: STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]]),
-    priorities: PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]]),
-    people: [["", "Nobody"] as [string, string], ...people],
+    people,
   };
   const thread = (
     <ThreadScroll>

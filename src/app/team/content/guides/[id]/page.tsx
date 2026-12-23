@@ -1,9 +1,9 @@
-import { Panel } from "@/components/ui/panel";
-import { AdminLoading } from "@/components/ui/admin-page";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Panel } from "@/components/ui/panel";
+import { AdminLoading } from "@/components/ui/admin-page";
 import { field } from "@/components/form-styles";
 import { Markdown } from "@/components/markdown";
 import { getDb } from "@/db/client";
@@ -24,10 +24,10 @@ export default function GuideEditor(props: PageProps<"/team/content/guides/[id]"
 }
 
 async function Editor({ params, searchParams }: PageProps<"/team/content/guides/[id]">) {
-  const { id, saved, error } = await editorRequest(params, searchParams);
+  const { id, saved, error } = await editorRequest("content", params, searchParams);
   const [topics, [guide]] = await Promise.all([
     allTopics(),
-    id ? getDb().select().from(articles).where(eq(articles.id, id)) : Promise.resolve([]),
+    id ? getDb().select().from(articles).where(eq(articles.id, id)) : [],
   ]);
   if (id && !guide) notFound();
   return (

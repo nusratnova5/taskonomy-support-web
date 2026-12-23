@@ -1,14 +1,15 @@
 /** Customer and visitor access. Every query names the owner or the link. */
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { DAY } from "@/lib/dates";
+import { clip } from "@/lib/text";
 import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Visibility } from "@/lib/tickets/rules";
 import type { Database } from "./client";
-import { addMessage, addReply, type Saved, type Ticket } from "./conversation";
+import { addMessage, addReply, TopicGone, type Saved, type Ticket } from "./conversation";
 import { normalizeEmail } from "./email";
-import { guestLinks, tickets } from "./schema";
+import { guestLinks, tickets, topics } from "./schema";
 
 type Person = { id: string; email: string; name: string | null };
-const DAY = 86_400_000;
 
 const owned = (userId: string, id: number) => and(eq(tickets.id, id), eq(tickets.requesterId, userId));
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -26,6 +27,11 @@ export async function createTicket(
   input: { topicId: number | null; subject: string; body: string; priority: Priority; attachments: string[]; visibility?: Visibility },
 ) {
   return db.transaction(async (tx) => {
+    if (input.topicId) {
+      // Locked, so the topic cannot be deleted before the ticket is saved.
+      const found = await tx.select({ id: topics.id }).from(topics).where(eq(topics.id, input.topicId)).for("key share");
+      if (!found.length) throw new TopicGone();
+    }
     const [ticket] = await tx
       .insert(tickets)
       .values({
@@ -61,7 +67,7 @@ export async function getMyTicket(db: Database, userId: string, id: number) {
 }
 
 export async function isMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
-  return (await db.$count(tickets, and(eq(tickets.id, id), eq(tickets.requesterId, userId)))) > 0;
+  return (await db.$count(tickets, owned(userId, id))) > 0;
 }
 
 export async function replyAsCustomer(db: Database, who: Person, id: number, body: string, files: string[], parentId: number | null = null): Promise<Saved | null> {
@@ -110,7 +116,7 @@ export async function createGuestTicket(db: Database, input: { name: string; ema
       .values({
         requesterEmail: normalizeEmail(input.email),
         requesterName: input.name,
-        subject: `Contact form: ${input.body.replace(/\s+/g, " ").slice(0, 80)}`,
+        subject: `Contact form: ${clip(input.body.replace(/\s+/g, " "), 80)}`,
       })
       .returning();
     await addMessage(tx, { ticketId: row.id, authorKind: "customer", authorName: input.name, body: input.body }, null);

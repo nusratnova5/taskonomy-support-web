@@ -11,17 +11,13 @@ import { topics } from "@/db/schema";
 import { addTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { requireAgent, requirePage } from "@/lib/auth/session";
-import { fileIds, parentId, required, rowId, type FormState } from "@/lib/form";
+import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply } from "@/lib/mail/notify";
 import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
 
 // Every action checks the team member itself; a page check does not protect an action.
 
 const GONE = "That ticket no longer exists.";
-const next = (state: FormState) => {
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
-};
 
 export async function sendAgentReply(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
@@ -33,7 +29,7 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
   const db = getDb();
   if (internal) {
     if (attachments.length) return { error: "Notes cannot have files. Remove them or untick the note." };
-    return (await team.addNote(db, agent, id, body)) ? next(state) : { error: GONE };
+    return (await team.addNote(db, agent, id, body)) ? succeed(state) : { error: GONE };
   }
   await closeStale(db);
   let updated;
@@ -45,7 +41,7 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
   }
   if (!updated) return { error: "This ticket is closed, so no reply can be sent." };
   tellReply(updated, "agent");
-  return next(state);
+  return succeed(state);
 }
 
 /** Takes a customer's reply off the forum. The team still sees it, marked as removed. */
@@ -53,14 +49,14 @@ export async function removeCustomerReply(state: FormState, data: FormData): Pro
   const agent = await requireAgent();
   const id = rowId.safeParse(data.get("messageId"));
   const done = id.success && (await removeReply(getDb(), { agent }, id.data));
-  return done ? next(state) : { error: "This reply cannot be removed." };
+  return done ? succeed(state) : { error: "This reply cannot be removed." };
 }
 
 export async function makeTicketPrivate(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const id = rowId.safeParse(data.get("id"));
   const done = id.success && (await makePrivate(getDb(), { agent }, id.data));
-  return done ? next(state) : { error: "This ticket cannot be made private." };
+  return done ? succeed(state) : { error: "This ticket cannot be made private." };
 }
 
 const FIELDS = ["status", "priority", "assignee", "topicId"] as const;
@@ -98,7 +94,7 @@ export async function changeTicket(state: FormState, data: FormData): Promise<Fo
     return { error: "This ticket changed while you were looking at it. Check it and change it again." };
   }
   if (result.becameSolved) tellCustomer("solved", result.ticket);
-  return next(state);
+  return succeed(state);
 }
 
 export async function bulkChange(state: FormState, data: FormData): Promise<FormState> {
@@ -132,7 +128,7 @@ export async function bulkChange(state: FormState, data: FormData): Promise<Form
       if (result.becameSolved) tellCustomer("solved", result.ticket);
     }
   }
-  return { ...next(state), message: `Changed ${count} ${count === 1 ? "ticket" : "tickets"}.` };
+  return { ...succeed(state), message: `Changed ${count} ${count === 1 ? "ticket" : "tickets"}.` };
 }
 
 export async function addSavedReply(state: FormState, data: FormData): Promise<FormState> {
@@ -140,7 +136,7 @@ export async function addSavedReply(state: FormState, data: FormData): Promise<F
   const parsed = z.object({ title: required(100, "title"), body: required(5000, "text") }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   await team.saveReply(getDb(), agent.email, parsed.data.title, parsed.data.body);
-  return next(state);
+  return succeed(state);
 }
 
 export async function removeSavedReply(data: FormData) {

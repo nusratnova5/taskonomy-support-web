@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Ticket (team)", robots: { index: fal
 
 export default function TeamTicketPage({ params, searchParams }: PageProps<"/team/inbox/[id]">) {
   return (
-    <Suspense fallback={<p className="p-4">Loading…</p>}>
+    <Suspense fallback={<p className="p-4 late">Loading…</p>}>
       <Ticket params={params} searchParams={searchParams} />
     </Suspense>
   );

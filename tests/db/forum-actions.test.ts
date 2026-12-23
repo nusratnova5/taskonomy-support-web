@@ -26,7 +26,7 @@ vi.mock("@/lib/auth/session", () => ({
 }));
 vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
 
-const forum = await import("@/app/forum/actions");
+const forum = await import("@/app/community/actions");
 const { submitReply } = await import("@/app/tickets/actions");
 const { replyToRequest } = await import("@/app/contact/actions");
 
@@ -58,8 +58,8 @@ const last = async (ticketId = id) => (await messages(ticketId)).at(-1)!;
 
 it("needs a signed-in person for every action", async () => {
   signedIn = null;
-  await expect(forum.postReply({}, form({ id, body: "x" }))).rejects.toThrow("redirect:/login?next=/forum/1");
-  await expect(forum.like(1, true)).rejects.toThrow("redirect:/login?next=/forum");
+  await expect(forum.postReply({}, form({ id, body: "x" }))).rejects.toThrow("redirect:/login?next=/community/1");
+  await expect(forum.like(1, true)).rejects.toThrow("redirect:/login?next=/community");
   await expect(forum.removeMyReply({}, form({ messageId: 1 }))).rejects.toThrow("redirect:/login");
   await expect(forum.makeMyTicketPrivate({}, form({ id }))).rejects.toThrow("redirect:/login");
   await expect(forum.markSolved({}, form({ id }))).rejects.toThrow("redirect:/login");

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getCustomer, isBlocked, listCustomers, setBlocked } from "@/db/customers";
-import { agents, auditLog, sessions, users } from "@/db/schema";
+import { agents, auditLog, sessions, tickets, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { createAuth } from "@/lib/auth/server";
 import { close, db, empty, setup } from "./helpers";
@@ -12,6 +12,8 @@ beforeAll(setup);
 beforeEach(empty);
 afterAll(close);
 
+const everything = { email: "admin@x.com", scope: "all" } as const;
+
 const person = (email: string, name: string | null = null) =>
   db.insert(users).values({ email, name, emailVerified: true }).returning().then(([row]) => row);
 
@@ -20,7 +22,7 @@ describe("listing", () => {
     const ann = await person("ann@x.com", "Ann");
     await person("bob@x.com");
     await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [] });
-    const { rows, total } = await listCustomers(db);
+    const { rows, total } = await listCustomers(db, {}, everything);
     expect(total).toBe(2);
     expect(rows.find((row) => row.email === "ann@x.com")?.tickets).toBe(1);
     expect(rows.find((row) => row.email === "bob@x.com")?.tickets).toBe(0);
@@ -28,21 +30,21 @@ describe("listing", () => {
   it("searches by name or address, and treats % as plain text", async () => {
     await person("ann@x.com", "Ann Lee");
     await person("bob@x.com", "Bob");
-    expect((await listCustomers(db, { q: "lee" })).rows.map((r) => r.email)).toEqual(["ann@x.com"]);
-    expect((await listCustomers(db, { q: "bob@" })).total).toBe(1);
-    expect((await listCustomers(db, { q: "%" })).total).toBe(0);
+    expect((await listCustomers(db, { q: "lee" }, everything)).rows.map((r) => r.email)).toEqual(["ann@x.com"]);
+    expect((await listCustomers(db, { q: "bob@" }, everything)).total).toBe(1);
+    expect((await listCustomers(db, { q: "%" }, everything)).total).toBe(0);
   });
   it("can show only blocked customers", async () => {
     const ann = await person("ann@x.com");
     await person("bob@x.com");
     await setBlocked(db, "admin@x.com", ann.id, true);
-    expect((await listCustomers(db, { blocked: true })).rows.map((r) => r.email)).toEqual(["ann@x.com"]);
+    expect((await listCustomers(db, { blocked: true }, everything)).rows.map((r) => r.email)).toEqual(["ann@x.com"]);
   });
   it("leaves team members out", async () => {
     await person("agent@x.com");
     await person("ann@x.com");
     await db.insert(agents).values({ email: "agent@x.com", role: "agent" });
-    const { rows, total } = await listCustomers(db);
+    const { rows, total } = await listCustomers(db, {}, everything);
     expect(rows.map((row) => row.email)).toEqual(["ann@x.com"]);
     expect(total).toBe(1);
   });
@@ -53,12 +55,29 @@ describe("one customer", () => {
     const ann = await person("ann@x.com");
     await mine.createTicket(db, ann, { topicId: null, subject: "Signed in", body: "B", priority: "normal", attachments: [] });
     await mine.createGuestTicket(db, { name: "Ann", email: "ann@x.com", body: "From the form" });
-    const customer = await getCustomer(db, ann.id);
+    const customer = await getCustomer(db, ann.id, everything);
     expect(customer?.history).toHaveLength(2);
   });
+  it("shows an agent limited to assigned tickets only those, in the list too", async () => {
+    const ann = await person("ann@x.com");
+    await db.insert(agents).values({ email: "agent@x.com", role: "agent", scope: "assigned" });
+    const ask = (subject: string) => mine.createTicket(db, ann, { topicId: null, subject, body: "B", priority: "normal", attachments: [] });
+    await ask("Someone else's");
+    await ask("Theirs");
+    await db.update(tickets).set({ assignee: "agent@x.com" }).where(eq(tickets.subject, "Theirs"));
+    const limited = { email: "agent@x.com", scope: "assigned" } as const;
+    expect((await getCustomer(db, ann.id, limited))?.history.map((ticket) => ticket.subject)).toEqual(["Theirs"]);
+    expect((await listCustomers(db, {}, limited)).rows.map((row) => [row.email, row.tickets])).toEqual([["ann@x.com", 1]]);
+  });
+  it("still lists a customer with no ticket the agent may see", async () => {
+    const ann = await person("ann@x.com");
+    await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [] });
+    const { rows } = await listCustomers(db, {}, { email: "agent@x.com", scope: "assigned" });
+    expect(rows.map((row) => [row.email, row.tickets])).toEqual([["ann@x.com", 0]]);
+  });
   it("is null for an unknown or malformed id", async () => {
-    expect(await getCustomer(db, "11111111-1111-4111-8111-111111111111")).toBeNull();
-    expect(await getCustomer(db, "not-an-id")).toBeNull();
+    expect(await getCustomer(db, "11111111-1111-4111-8111-111111111111", everything)).toBeNull();
+    expect(await getCustomer(db, "not-an-id", everything)).toBeNull();
   });
 });
 

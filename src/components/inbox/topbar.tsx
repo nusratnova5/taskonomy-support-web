@@ -4,11 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AccountDropdown } from "@/components/account-dropdown";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { initials } from "@/lib/tickets/thread";
-
-const item = "block w-full whitespace-nowrap rounded-control px-2.5 py-1.5 text-left transition-colors duration-[120ms] hover:bg-tint";
 
 async function Account() {
   const user = await getSessionUser();
@@ -19,9 +18,9 @@ async function Account() {
         {user.name && <p className="truncate font-medium">{user.name}</p>}
         <p className="truncate text-muted-foreground">{user.email}</p>
       </div>
-      <Link href="/team/account" className={item}>Account</Link>
+      <Link href="/team/account" className={menuItem}>Account</Link>
       <form action={signOut}>
-        <button type="submit" className={`${item} text-muted-foreground`}>Sign out</button>
+        <button type="submit" className={`${menuItem} text-muted-foreground`}>Sign out</button>
       </form>
     </AccountDropdown>
   );

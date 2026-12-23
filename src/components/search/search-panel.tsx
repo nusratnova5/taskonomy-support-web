@@ -10,7 +10,8 @@ import { Shortcut } from "./shortcut";
 const trigger = "flex items-center gap-2 rounded-field border border-border p-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint";
 
 function Panel() {
-  const [open, setOpen] = useState(false);
+  // A new box each time it opens. The last one stays while the panel fades out.
+  const [round, setRound] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const home = path === "/";
@@ -20,7 +21,7 @@ function Panel() {
     const onPage = document.querySelector<HTMLInputElement>("[data-home-search] input");
     // Pages already left are kept hidden in the document, so it must be a visible one.
     if (onPage?.checkVisibility()) return onPage.focus();
-    setOpen(true);
+    setRound((count) => count + 1);
     dialog.current?.showModal();
   }
 
@@ -51,14 +52,13 @@ function Panel() {
       <dialog
         ref={dialog}
         aria-label="Search"
-        onClose={() => setOpen(false)}
         onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
         className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100%-1.5rem))] overflow-visible bg-transparent text-base text-foreground backdrop:bg-black/50"
       >
-        {open && (
+        {round > 0 && (
           // Room below for the results, which float under the box.
           <div className="min-h-[60vh]" onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}>
-            <SearchBox autoFocus onDone={() => dialog.current?.close()} />
+            <SearchBox key={round} autoFocus onDone={() => dialog.current?.close()} />
           </div>
         )}
       </dialog>

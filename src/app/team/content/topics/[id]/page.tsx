@@ -1,12 +1,12 @@
-import { AdminLoading } from "@/components/ui/admin-page";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdminLoading } from "@/components/ui/admin-page";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
 import { topics } from "@/db/schema";
-import { requireAgent } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { removeTopic, submitTopic } from "../../actions";
 import { DeleteForm, EditorForm } from "../../forms";
 import { editorRequest } from "../../load";
@@ -23,8 +23,8 @@ export default function TopicEditor(props: PageProps<"/team/content/topics/[id]"
 }
 
 async function Editor({ params, searchParams }: PageProps<"/team/content/topics/[id]">) {
-  const { id, saved, error } = await editorRequest(params, searchParams);
-  if ((await requireAgent()).role !== "admin") notFound();
+  const { id, saved, error } = await editorRequest("content", params, searchParams);
+  await requireAdmin();
   const [topic] = id ? await getDb().select().from(topics).where(eq(topics.id, id)) : [];
   if (id && !topic) notFound();
   return (

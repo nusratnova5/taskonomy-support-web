@@ -1,13 +1,14 @@
-import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page";
-import { Panel } from "@/components/ui/panel";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page";
+import { Panel } from "@/components/ui/panel";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { listSavedReplies } from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
 import { requirePage } from "@/lib/auth/session";
 import { addSavedReply, removeSavedReply } from "../actions";
+import { DeleteForm } from "../content/forms";
 
 export const metadata: Metadata = { title: "Saved replies", robots: { index: false } };
 
@@ -35,12 +36,13 @@ async function Replies() {
                   <p className="font-medium">{reply.title}</p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted-foreground">{reply.body}</p>
                 </div>
-                <form action={removeSavedReply}>
-                  <input type="hidden" name="id" value={reply.id} />
-                  <button type="submit" className="text-sm text-danger hover:underline">
-                    Delete <span className="sr-only">{reply.title}</span>
-                  </button>
-                </form>
+                <DeleteForm
+                  action={removeSavedReply}
+                  id={reply.id}
+                  label={<>Delete <span className="sr-only">{reply.title}</span></>}
+                  className=""
+                  linkClass="text-sm text-danger hover:underline"
+                />
               </li>
             ))}
           </ul>

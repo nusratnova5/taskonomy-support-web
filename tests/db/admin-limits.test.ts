@@ -8,13 +8,13 @@ import { close, db, empty, setup } from "./helpers";
 const state = { role: "admin" };
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
-vi.mock("next/navigation", () => ({
-  notFound: () => {
-    throw new Error("not-found");
+vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
+vi.mock("@/lib/auth/session", () => ({
+  requireAdmin: async () => {
+    if (state.role !== "admin") throw new Error("not-found");
+    return { email: "me@x.com", role: state.role };
   },
 }));
-vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
-vi.mock("@/lib/auth/session", () => ({ requireAgent: async () => ({ email: "me@x.com", role: state.role }) }));
 const { changeLimits } = await import("@/app/team/limits/actions");
 
 beforeAll(setup);

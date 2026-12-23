@@ -6,7 +6,7 @@ import { closeDetails, dismiss } from "@/components/ui/details";
 /** One round button that opens the account links, so the header stays a single quiet row. */
 export function AccountDropdown({ initials, children }: { initials: string; children: ReactNode }) {
   return (
-    <details className="relative" {...dismiss}>
+    <details className="pop relative" {...dismiss}>
       <summary
         aria-label="Account menu"
         className="flex size-8 cursor-pointer list-none items-center justify-center rounded-full bg-tint text-xs font-semibold text-brand hover:bg-border [&::-webkit-details-marker]:hidden"

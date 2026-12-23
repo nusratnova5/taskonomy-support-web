@@ -1,10 +1,10 @@
 import { lt } from "drizzle-orm";
+import { DAY } from "@/lib/dates";
 import { dropUnsent } from "./attachments";
 import type { Database } from "./client";
 import { guestLinks, rateEvents, searchLog, sessions, verifications } from "./schema";
 import { closeStale } from "./tickets";
 
-const DAY = 86_400_000;
 const SEARCH_LOG_DAYS = 90;
 
 /** Daily tidy-up. Returns the keys of files whose records were removed. */

@@ -35,7 +35,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const thread = await loadThread(db, ticket.id, { userId: null, files: true }, { shortNames: false, sort });
   const closed = ticket.status === "closed";
   return (
-    <section className="mx-auto max-w-3xl">
+    <section>
       <TicketHeader by={thread.question.name ?? ""} title={`Your request #${ticket.id}`} status={<Badge tone={ticket.status === "waiting" ? "warning" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>} createdAt={ticket.createdAt} />
       <ThreadView
         thread={thread}

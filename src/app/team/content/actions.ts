@@ -7,15 +7,15 @@ import { getDb } from "@/db/client";
 import * as admin from "@/db/content-admin";
 import { requirePage } from "@/lib/auth/session";
 import { CONTENT_TAG } from "@/lib/content/cached";
+import { required, rowId } from "@/lib/form";
+import { withoutNul } from "@/lib/text";
 
 export type FormState = { error: string } | null;
 
-const id = z.coerce.number().int().positive().max(2_147_483_647);
-const optionalId = z.preprocess((value) => value || undefined, id.optional());
-const text = (max: number, name: string) => z.string().trim().min(1, `Fill in the ${name}.`).max(max, `The ${name} is too long.`);
+const optionalId = z.preprocess((value) => value || undefined, rowId.optional());
 const position = z.coerce.number().int().min(0).max(10_000).default(0);
 const status = z.enum(["draft", "published"]);
-const slug = z.string().max(100).default("");
+const slug = z.string().overwrite(withoutNul).max(100).default("");
 const topicId = z.coerce.number({ error: "Choose a topic." }).int().positive("Choose a topic.");
 
 const version = z.preprocess((value) => value || undefined, z.iso.datetime().optional());
@@ -23,9 +23,9 @@ const version = z.preprocess((value) => value || undefined, z.iso.datetime().opt
 const versioned = (value: { id?: number; version?: string }) => !value.id || Boolean(value.version);
 const RELOAD = "Reload the page and try again.";
 
-const guide = z.object({ id: optionalId, version, topicId, slug, title: text(200, "title"), body: text(50_000, "text"), status, position }).refine(versioned, RELOAD);
-const faq = z.object({ id: optionalId, version, topicId, question: text(300, "question"), answer: text(5000, "answer"), status, position }).refine(versioned, RELOAD);
-const topic = z.object({ id: optionalId, slug, title: text(100, "title"), position });
+const guide = z.object({ id: optionalId, version, topicId, slug, title: required(200, "title"), body: required(50_000, "text"), status, position }).refine(versioned, RELOAD);
+const faq = z.object({ id: optionalId, version, topicId, question: required(300, "question"), answer: required(5000, "answer"), status, position }).refine(versioned, RELOAD);
+const topic = z.object({ id: optionalId, slug, title: required(100, "title"), position });
 
 /** Every action checks the team member itself; a page check does not protect an action. */
 async function save<T extends z.ZodType>(
@@ -45,7 +45,7 @@ async function save<T extends z.ZodType>(
 
 async function remove(data: FormData, erase: (actor: string, id: number) => Promise<admin.Result>, path: string) {
   const agent = await requirePage("content");
-  const result = await erase(agent.email, id.parse(data.get("id")));
+  const result = await erase(agent.email, rowId.parse(data.get("id")));
   if ("error" in result) redirect(`/team/content/${path}/${data.get("id")}?error=${encodeURIComponent(result.error)}`);
   updateTag(CONTENT_TAG);
   redirect("/team/content");

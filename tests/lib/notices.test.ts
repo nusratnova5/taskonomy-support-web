@@ -25,7 +25,7 @@ it("sends the customer to the address that keeps working when their ticket turns
 it("tells another customer about an answer to their reply", () => {
   const mail = commentMail("bob@x.com", { id: 6, subject: "Export" }, 12);
   expect(mail).toMatchObject({ to: "bob@x.com", subject: "New reply to your comment on #6" });
-  expect(mail.text).toContain("/forum/6?reply=12#reply-12");
+  expect(mail.text).toContain("/community/6?reply=12#reply-12");
 });
 
 it("tells the team another customer wrote, without naming anyone", () => {

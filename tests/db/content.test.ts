@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
-import { getArticle, getTopic, listFaqs, listTopics, navTopics, popularArticles, publishedPaths } from "@/db/content";
+import { getArticle, getTopic, listFaqs, navTopics, popularArticles, publishedPaths } from "@/db/content";
 import { close, db, empty, setup } from "./helpers";
 import { seed } from "./seed";
 
@@ -11,7 +11,7 @@ beforeEach(async () => {
 afterAll(close);
 
 it("never shows a draft", async () => {
-  expect(await listTopics(db)).toMatchObject([{ slug: "time", guides: 1 }]);
+  expect(await navTopics(db)).toMatchObject([{ slug: "time", guides: [{ slug: "biometric" }] }]);
   expect((await getTopic(db, "time"))?.articles.map((a) => a.slug)).toEqual(["biometric"]);
   expect(await getArticle(db, "time", "secret")).toBeNull();
   expect((await popularArticles(db, 5)).map((a) => a.slug)).toEqual(["biometric"]);

@@ -1,51 +1,166 @@
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
-import { field } from "@/components/form-styles";
-import { buttonClass } from "@/components/ui/button";
-import { PUBLIC_STATUSES, PUBLIC_STATUS_LABEL } from "@/lib/forum/public";
-import { FORUM_SORTS, FORUM_SORT_LABEL, type ForumQuery } from "@/lib/forum/query";
+"use client";
 
-/** A plain form with the browser's own lists, so it works before, and without, any script. */
-export function ForumFilters({ query, topics }: { query: ForumQuery; topics: { id: number; title: string }[] }) {
-  const set = [query.q, query.topicId, query.status, query.sort !== "activity"].filter(Boolean).length;
+import { ArrowUpDown, ChevronDown, Search } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useOptimistic, useRef, useTransition, type ReactNode } from "react";
+import { Menu } from "@/components/ui/menu";
+import { PUBLIC_STATUS_LABEL, type PublicStatus } from "@/lib/forum/public";
+import { FORUM_SORTS, FORUM_SORT_LABEL, forumHref, type ForumQuery, type ForumSort } from "@/lib/forum/query";
+
+/** Closed without an answer is rare, so it is only under All. */
+const TABS: (PublicStatus | undefined)[] = [undefined, "open", "answered", "solved"];
+const PAUSE = 350;
+
+const choice = "flex h-11 items-center gap-1.5 text-sm transition-colors duration-[120ms] hover:text-foreground";
+
+type Props = {
+  query: ForumQuery;
+  topics: { id: number; title: string }[];
+  /** The results. They dim while new ones load. */
+  children: ReactNode;
+};
+
+/** Search, status, topic and sort. Every choice is also a link, and Enter searches, so it works without script. */
+export function ForumFilters({ query, topics, children }: Props) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  // A choice shows as made at once, before its results arrive.
+  const [shown, setShown] = useOptimistic(query);
+  const box = useRef<HTMLInputElement>(null);
+  const tabs = useRef<HTMLElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Where the person is heading, so a second quick choice adds to the first.
+  const wanted = useRef(query);
+
+  useEffect(() => {
+    if (pending || timer.current !== undefined) return;
+    wanted.current = query;
+    // After Back, Forward or a link, the box follows the list. While someone types, it is left alone.
+    if (box.current && box.current.value.trim() !== query.q) box.current.value = query.q;
+  }, [query, pending]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function go(change: Partial<ForumQuery>, how: "push" | "replace" = "push") {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+    const next = { ...wanted.current, q: box.current?.value.trim() ?? "", ...change, page: 1 };
+    if (forumHref(next) === forumHref(wanted.current)) return;
+    wanted.current = next;
+    startTransition(() => {
+      setShown(next);
+      router[how](forumHref(next), { scroll: false });
+    });
+  }
+
+  function typed() {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => go({}, "replace"), PAUSE);
+  }
+
+  function clear() {
+    if (box.current) box.current.value = "";
+    go({ q: "", topicId: undefined, status: undefined });
+    // Clear goes away, so the focus moves to All. Not to the box: that would open a phone's keyboard.
+    tabs.current?.querySelector("a")?.focus();
+  }
+
+  const link = (change: Partial<ForumQuery>) => forumHref({ ...shown, ...change, page: 1 });
+  const topic = topics.find((item) => item.id === shown.topicId);
+
   return (
-    <details className="group fold rounded-panel border border-border bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-center gap-2 rounded-panel px-4 py-3 font-medium transition-colors duration-[120ms] hover:bg-tint [&::-webkit-details-marker]:hidden">
-        <SlidersHorizontal aria-hidden className="size-4 text-brand" />
-        Filter results
-        {set > 0 && <span className="rounded-full bg-tint px-2 py-0.5 text-xs text-brand">{set} set</span>}
-        <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform duration-[120ms] group-open:rotate-180" />
-      </summary>
-      <form action="/forum" className="grid gap-4 border-t border-border p-4 sm:grid-cols-3 sm:p-5">
-        <label className="block sm:col-span-3">
-          Search
-          <input type="search" name="q" defaultValue={query.q} maxLength={200} autoComplete="off" placeholder="Words in a question or an answer…" className={field} />
-        </label>
-        <label className="block">
-          Topic
-          <select name="topic" defaultValue={query.topicId ?? ""} className={field}>
-            <option value="">Any topic</option>
-            {topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          Status
-          <select name="status" defaultValue={query.status ?? ""} className={field}>
-            <option value="">Any status</option>
-            {PUBLIC_STATUSES.map((status) => <option key={status} value={status}>{PUBLIC_STATUS_LABEL[status]}</option>)}
-          </select>
-        </label>
-        <label className="block">
-          Sort by
-          <select name="sort" defaultValue={query.sort} className={field}>
-            {FORUM_SORTS.map((sort) => <option key={sort} value={sort}>{FORUM_SORT_LABEL[sort]}</option>)}
-          </select>
-        </label>
-        <div className="flex items-center gap-2 sm:col-span-3">
-          <button type="submit" className={buttonClass()}>Show results</button>
-          {set > 0 && <Link href="/forum" className={buttonClass("quiet")}>Clear</Link>}
-        </div>
+    <>
+      <form
+        action="/community"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          go({});
+        }}
+        className="relative"
+      >
+        {shown.status && <input type="hidden" name="status" value={shown.status} />}
+        {shown.topicId && <input type="hidden" name="topic" value={shown.topicId} />}
+        {shown.sort !== "activity" && <input type="hidden" name="sort" value={shown.sort} />}
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          ref={box}
+          type="search"
+          name="q"
+          defaultValue={query.q}
+          maxLength={200}
+          autoComplete="off"
+          aria-label="Search questions"
+          placeholder="Search questions…"
+          // Half-composed text, as in Bangla or Japanese keyboards, is not searched for.
+          onChange={(event) => !(event.nativeEvent as InputEvent).isComposing && typed()}
+          onCompositionEnd={typed}
+          className="h-11 w-full rounded-field bg-muted pr-3.5 pl-10 placeholder:text-muted-foreground"
+        />
       </form>
-    </details>
+
+      <div className="mt-2 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-b sm:border-border">
+        <nav ref={tabs} aria-label="Status" className="flex gap-5 border-b border-border text-sm sm:border-0">
+          {TABS.map((status) => {
+            const current = shown.status === status;
+            return (
+              <Link
+                key={status ?? "all"}
+                href={link({ status })}
+                scroll={false}
+                aria-current={current ? "true" : undefined}
+                onNavigate={(event) => {
+                  event.preventDefault();
+                  go({ status });
+                }}
+                className={`-mb-px flex h-11 items-center border-b-2 transition-colors duration-[120ms] ${current ? "border-brand font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+              >
+                {status ? PUBLIC_STATUS_LABEL[status] : "All"}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-5 text-muted-foreground">
+          {(shown.q || shown.topicId || shown.status) && (
+            <Link
+              href={link({ q: "", topicId: undefined, status: undefined })}
+              scroll={false}
+              onNavigate={(event) => {
+                event.preventDefault();
+                clear();
+              }}
+              className={choice}
+            >
+              Clear
+            </Link>
+          )}
+          <div className="relative order-first sm:order-none">
+            <Menu
+              label={`Topic: ${topic?.title ?? "Any topic"}`}
+              value={String(shown.topicId ?? "")}
+              items={[{ value: "", label: "Any topic", href: link({ topicId: undefined }) }, ...topics.map(({ id, title }) => ({ value: String(id), label: title, href: link({ topicId: id }) }))]}
+              onPick={(value) => go({ topicId: Number(value) || undefined })}
+              className={`${choice} ${topic ? "font-medium text-brand hover:text-brand" : ""}`}
+              panel="left-0 w-56 sm:right-0 sm:left-auto"
+              trigger={<><span className="max-w-40 truncate">{topic?.title ?? "Topic"}</span><ChevronDown aria-hidden className="size-4 shrink-0" /></>}
+            />
+          </div>
+          <div className="relative ml-auto sm:ml-0">
+            <Menu
+              label={`Sort by: ${FORUM_SORT_LABEL[shown.sort]}`}
+              value={shown.sort}
+              items={FORUM_SORTS.map((sort) => ({ value: sort, label: FORUM_SORT_LABEL[sort], href: link({ sort }) }))}
+              onPick={(value) => go({ sort: value as ForumSort })}
+              className={choice}
+              panel="right-0 w-44"
+              trigger={<><ArrowUpDown aria-hidden className="size-4 shrink-0" /><span className="whitespace-nowrap">{FORUM_SORT_LABEL[shown.sort]}</span></>}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Dims only when the wait is long enough to notice, so quick results do not flicker. */}
+      <div aria-busy={pending} className={`transition-opacity duration-[160ms] ${pending ? "opacity-50 delay-200" : ""}`}>{children}</div>
+    </>
   );
 }

@@ -48,15 +48,15 @@ To take someone off the team: `npm run admin:remove -- you@example.com`.
 
 Deployment, backups and restore: [docs/deployment.md](docs/deployment.md).
 
-## Forum
+## Community
 
 Customers choose for each ticket whether it is private (the default) or public. Public
-tickets are listed at `/forum`, where anyone can read them and signed-in customers can
+tickets are listed at `/community`, where anyone can read them and signed-in customers can
 reply and like. Private tickets are seen only by the customer who asked and the team.
 
 The team answers both kinds in the same inbox, where public tickets are marked. To deal
 with spam, remove a reply from the conversation, make a ticket private under its details,
-or block the customer: that takes everything they posted off the forum until they are
+or block the customer: that takes everything they posted off the community page until they are
 unblocked. A private ticket can never be made public.
 
 Admins set how much one customer can post at `/team/limits`: each limit can be changed or

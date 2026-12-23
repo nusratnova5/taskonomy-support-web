@@ -1,13 +1,12 @@
-import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
-import { asc } from "drizzle-orm";
 import { Suspense } from "react";
+import { pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { FilePicker } from "@/components/file-picker";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
 import { getDb } from "@/db/client";
-import { topics } from "@/db/schema";
+import { listTopics } from "@/db/topics";
 import { requireUser } from "@/lib/auth/session";
 import { publicName } from "@/lib/forum/public";
 import { submitTicket } from "../actions";
@@ -21,7 +20,7 @@ export default function NewTicketPage() {
   return (
     <section>
       <h1 className={`mb-4 ${pageTitle}`}>New ticket</h1>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<p className="late">Loading…</p>}>
         <NewTicket />
       </Suspense>
     </section>
@@ -30,7 +29,7 @@ export default function NewTicketPage() {
 
 async function NewTicket() {
   const user = await requireUser("/tickets/new");
-  const topicList = await getDb().select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position));
+  const topicList = await listTopics(getDb());
   return (
     <ActionForm key={user.id} action={submitTicket} submit="Send">
       <label className="block">

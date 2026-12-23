@@ -1,6 +1,6 @@
-import { pageTitle } from "@/components/ui/styles";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { pageTitle } from "@/components/ui/styles";
 
 type Props = {
   title: ReactNode;

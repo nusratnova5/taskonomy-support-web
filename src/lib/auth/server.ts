@@ -11,11 +11,14 @@ import { normalizeEmail } from "@/db/email";
 import { hit } from "@/db/rate-limit";
 import { accounts, rateLimits, sessions, twoFactors, users, verifications } from "@/db/schema";
 import { readEnv } from "@/lib/env";
-import { HOUR } from "@/lib/form";
+import { HOUR } from "@/lib/dates";
 import { confirmMail, existingMail, resetMail } from "@/lib/mail/account";
 import { sendMail, type Mail } from "@/lib/mail/send";
+import { withoutNul } from "@/lib/text";
+import { addressIn } from "@/lib/visitor";
 
 export const MIN_PASSWORD = 6;
+const MAX_NAME = 100;
 const DAY_SECONDS = 86_400;
 
 type Options = { secret: string; siteUrl: string; send: (mail: Mail) => Promise<void> };
@@ -79,17 +82,25 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
     disabledPaths: ["/verify-email"],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const email: unknown = ctx.body?.email;
-        if (typeof email !== "string") return;
-        const address = normalizeEmail(email);
-        if (ctx.path === "/sign-in/email" && !(await hit(db, `signin:${address}`, 10, HOUR / 4))) {
-          throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Please try again later." });
+        const body: Record<string, unknown> = { ...ctx.body };
+        if (typeof body.name === "string") {
+          body.name = withoutNul(body.name).trim();
+          if ((body.name as string).length > MAX_NAME) throw new APIError("BAD_REQUEST", { message: "The name is too long." });
+        }
+        if (typeof body.email !== "string") return { context: { body } };
+        const address = normalizeEmail(body.email);
+        if (ctx.path === "/sign-in/email") {
+          // Per visitor first, so one person's wrong guesses do not keep the owner out. The second
+          // limit is for guesses sent from many places at once.
+          const allowed =
+            (await hit(db, `signin:${address}:${addressIn(ctx.headers)}`, 10, HOUR / 4)) && (await hit(db, `signin:${address}`, 50, HOUR / 4));
+          if (!allowed) throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Please try again later." });
         }
         // Said plainly: the person is known to us, and the contact form still works for an appeal.
         if (ctx.path === "/sign-in/email" && (await isBlocked(db, address))) {
           throw new APIError("FORBIDDEN", { message: "This account has been blocked. Please contact us if you think this is a mistake." });
         }
-        return { context: { body: { ...ctx.body, email: address } } };
+        return { context: { body: { ...body, email: address } } };
       }),
     },
     // nextCookies has to be last.

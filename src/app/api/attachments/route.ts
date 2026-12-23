@@ -4,11 +4,11 @@ import { addUpload, dropUnsent, removeUpload, unsentBytes } from "@/db/attachmen
 import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import { getSessionUser } from "@/lib/auth/session";
+import { DAY, HOUR } from "@/lib/dates";
 import { sniff } from "@/lib/files/sniff";
 import { deleteFile, putFile } from "@/lib/files/storage";
 import { MAX_FILE_BYTES } from "@/lib/tickets/rules";
 
-const DAY = 86_400_000;
 const MAX_UNSENT_BYTES = 10 * MAX_FILE_BYTES;
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
 
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (!length || length > MAX_FILE_BYTES + 64 * 1024) return fail(413, "Files can be up to 10 MB.");
   const db = getDb();
   const allowed =
-    (await hit(db, `upload:${user.id}`, 30, DAY / 24)) && (await hit(db, `upload-day:${user.id}`, 60, DAY));
+    (await hit(db, `upload:${user.id}`, 30, HOUR)) && (await hit(db, `upload-day:${user.id}`, 60, DAY));
   if (!allowed) return fail(429, "Too many files. Try again later.");
 
   const file = (await request.formData()).get("file");

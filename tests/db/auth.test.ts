@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { sessions, users } from "@/db/schema";
+import { rateEvents, sessions, users } from "@/db/schema";
 import { confirmEmail } from "@/lib/auth/confirm";
 import { createAuth } from "@/lib/auth/server";
 import type { Mail } from "@/lib/mail/send";
@@ -60,6 +60,13 @@ describe("sign-up", () => {
   it("rejects a 5 character password", async () => {
     await expect(signUp("ann@x.com", "12345")).rejects.toThrow();
   });
+  it("refuses a name too long to show, and drops characters that cannot be saved", async () => {
+    const named = (name: string) => auth.api.signUpEmail({ body: { name, email: "ann@x.com", password: PASSWORD } });
+    await expect(named("x".repeat(101))).rejects.toThrow("The name is too long.");
+    expect(await db.select().from(users)).toHaveLength(0);
+    await named(" A\0nn ");
+    expect((await db.select().from(users))[0].name).toBe("Ann");
+  });
   it("treats capitals and spaces as the same address", async () => {
     await signUp(" Ann@X.com ");
     expect((await db.select().from(users))[0].email).toBe("ann@x.com");
@@ -112,6 +119,18 @@ describe("password reset", () => {
 describe("limits", () => {
   it("limits sign-in attempts per address", async () => {
     for (let i = 0; i < 10; i++) await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "UNAUTHORIZED" });
+    await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "TOO_MANY_REQUESTS" });
+  });
+  it("does not let a stranger's wrong guesses keep the owner out", async () => {
+    await confirmed();
+    const from = (address: string, password: string) =>
+      auth.api.signInEmail({ body: { email: "ann@x.com", password }, headers: new Headers({ "x-real-ip": address }) });
+    for (let i = 0; i < 10; i++) await expect(from("1.1.1.1", "wrong-password")).rejects.toMatchObject({ status: "UNAUTHORIZED" });
+    await expect(from("1.1.1.1", "wrong-password")).rejects.toMatchObject({ status: "TOO_MANY_REQUESTS" });
+    expect((await from("2.2.2.2", PASSWORD)).token).toBeTruthy();
+  });
+  it("still limits guesses that come from many places at once", async () => {
+    await db.insert(rateEvents).values(Array.from({ length: 50 }, () => ({ key: "signin:ann@x.com" })));
     await expect(signIn("ann@x.com", "wrong-password")).rejects.toMatchObject({ status: "TOO_MANY_REQUESTS" });
   });
   it("still sends a reset after someone else used up the other mail", async () => {

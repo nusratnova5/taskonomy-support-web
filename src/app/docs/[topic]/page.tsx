@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/docs/[topic]">): 
   return { title: topic?.title ?? "Not found", description: topic && `Taskonomy guides: ${topic.title}.` };
 }
 
-// Checked before anything is sent, so a missing page answers 404.
+// Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
 export const instant = false;
 
 export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic]">, "params">) {

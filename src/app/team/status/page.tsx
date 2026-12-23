@@ -1,8 +1,8 @@
-import { AdminLoading, AdminPage } from "@/components/ui/admin-page";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AdminLoading, AdminPage } from "@/components/ui/admin-page";
 import { StatusBadge } from "@/components/status-badge";
 import { Panel } from "@/components/ui/panel";
 import { getDb } from "@/db/client";

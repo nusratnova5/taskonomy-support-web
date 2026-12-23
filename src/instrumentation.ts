@@ -12,7 +12,8 @@ export const onRequestError: Instrumentation.onRequestError = (error, request, c
   console.error(
     JSON.stringify({
       level: "error",
-      message: error instanceof Error ? error.message : String(error),
+      // Without the values of a failed query; see db/client.ts.
+      message: (error instanceof Error ? error.message : String(error)).split("\nparams:")[0],
       method: request.method,
       route: context.routePath,
     }),

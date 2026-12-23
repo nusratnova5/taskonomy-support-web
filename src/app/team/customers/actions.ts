@@ -1,12 +1,11 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { setBlocked } from "@/db/customers";
 import { getDb } from "@/db/client";
 import { requirePage } from "@/lib/auth/session";
-import type { FormState } from "@/lib/form";
+import { succeed, type FormState } from "@/lib/form";
 
 async function change(state: FormState, data: FormData, blocked: boolean): Promise<FormState> {
   const actor = await requirePage("customers");
@@ -16,8 +15,7 @@ async function change(state: FormState, data: FormData, blocked: boolean): Promi
   if (!parsed.success) return { error: "That customer no longer exists." };
   const result = await setBlocked(getDb(), actor.email, parsed.data.id, blocked);
   if ("error" in result) return result;
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
+  return succeed(state);
 }
 
 export async function blockCustomer(state: FormState, data: FormData) {

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-import { ViewTransition } from "react";
 import { HideOnTeam, Main } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   // Each page names itself as the canonical address, so shared and indexed links agree.
   alternates: { canonical: "./" },
   openGraph: { siteName: "Taskonomy Support", type: "website" },
@@ -30,10 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <HideOnTeam>
             <SiteHeader />
           </HideOnTeam>
-          <Main>
-            {/* A short crossfade between pages; header and footer stay still. */}
-            <ViewTransition default="page">{children}</ViewTransition>
-          </Main>
+          <Main>{children}</Main>
           <HideOnTeam>
             <SiteFooter />
           </HideOnTeam>

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { chip, sectionTitle } from "@/components/ui/styles";
 import type { Thread, ThreadSort } from "@/db/thread";
 import { repliesLabel } from "@/lib/forum/group";
+import type { Params } from "@/lib/params";
 import { Post, PostBody, type PostContext } from "./post";
 import { Replies } from "./replies";
 import { Reply } from "./reply";
@@ -21,11 +23,11 @@ type Props = Pick<PostContext, "forum" | "reply"> & {
   openReply: number | null;
   fileSuffix?: string;
   /** Said in place of the reply button, such as why there is none. */
-  notice?: React.ReactNode;
+  notice?: ReactNode;
 };
 
 /** What the address asks for. Anything else shows the page as usual. */
-export function threadParams(params: Record<string, string | string[] | undefined>): { sort: ThreadSort; openReply: number | null } {
+export function threadParams(params: Params): { sort: ThreadSort; openReply: number | null } {
   const reply = typeof params.reply === "string" && /^[1-9]\d{0,9}$/.test(params.reply) ? Number(params.reply) : null;
   return { sort: params.sort === "earliest" ? "earliest" : "latest", openReply: reply };
 }

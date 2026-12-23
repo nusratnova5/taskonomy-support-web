@@ -16,6 +16,9 @@ export const link = "font-medium text-brand underline-offset-4 hover:underline";
 export const iconButton =
   "flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground disabled:opacity-60";
 
+/** One line of a menu: a link or a button. */
+export const menuItem = "block w-full whitespace-nowrap rounded-control px-2.5 py-1.5 text-left transition-colors duration-[120ms] hover:bg-tint";
+
 /** A filled field with no border, for search and inline entry. */
 export const quietField = "w-full min-w-0 rounded-field bg-muted px-3 py-1.5 text-sm";
 

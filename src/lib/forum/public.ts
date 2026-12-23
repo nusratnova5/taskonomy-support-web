@@ -1,4 +1,5 @@
 /** What the public may be told about a ticket and the people on it. */
+import { DAY } from "@/lib/dates";
 import { CLOSE_AFTER_DAYS, type Status } from "@/lib/tickets/rules";
 
 export const PUBLIC_STATUSES = ["open", "answered", "solved", "closed"] as const;
@@ -8,7 +9,6 @@ export const PUBLIC_STATUS_LABEL: Record<PublicStatus, string> = { open: "Open",
 type Progress = { status: Status; solvedAt: Date | null };
 export type Author = "customer" | "member" | "agent";
 
-const DAY = 86_400_000;
 const STAND_IN: Record<Author, string> = { customer: "Taskonomy user", member: "Taskonomy user", agent: "Taskonomy team" };
 
 /**

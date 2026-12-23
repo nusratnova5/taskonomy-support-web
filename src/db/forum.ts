@@ -47,8 +47,8 @@ function search(db: Database, q: string): SQL | undefined {
   );
 }
 
-export async function listForum(db: Database, query: ForumQuery): Promise<{ rows: ForumRow[]; more: boolean }> {
-  const limit = query.page * FORUM_PAGE;
+export async function listForum(db: Database, query: ForumQuery, size = FORUM_PAGE): Promise<{ rows: ForumRow[]; more: boolean }> {
+  const limit = query.page * size;
   const lastActivity = db
     .select({ at: sql`max(${ticketMessages.createdAt})` })
     .from(ticketMessages)
@@ -179,5 +179,5 @@ export async function getForumTicket(db: Database, id: number, userId: string | 
 /** For the sitemap: only tickets the team has answered. */
 export async function forumPaths(db: Database): Promise<string[]> {
   const rows = await db.select({ id: tickets.id }).from(tickets).where(and(onForum(), exists(teamReplies(db)))).orderBy(tickets.id);
-  return rows.map((row) => `/forum/${row.id}`);
+  return rows.map((row) => `/community/${row.id}`);
 }

@@ -1,14 +1,15 @@
 "use client";
 
-import { chip } from "@/components/ui/styles";
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
+import { Zap } from "lucide-react";
+import { chip } from "@/components/ui/styles";
 import { bulkChange } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
-import { Zap } from "lucide-react";
 import { Menu } from "@/components/ui/menu";
 import type { FormState } from "@/lib/form";
-import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
+import type { Option } from "@/components/ui/select";
+import { PRIORITY_LABEL, PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
 
 export type ListRow = {
   id: number;
@@ -55,8 +56,8 @@ export function BulkList({ rows, agents, tags }: Props) {
     startTransition(() => run(data));
   }
 
-  const action = (field: string, label: string, options: [string, string][]) => (
-    <Menu label={label} items={options.map(([value, title]) => ({ value, label: title }))} onPick={(value) => apply(field, value)} disabled={busy} trigger={label} className={control} />
+  const action = (field: string, label: string, items: Option[]) => (
+    <Menu label={label} items={items} onPick={(value) => apply(field, value)} disabled={busy} trigger={label} className={control} />
   );
   // Never more than a bulk change takes.
   const all = rows.slice(0, 50).map((row) => row.id);
@@ -105,14 +106,14 @@ export function BulkList({ rows, agents, tags }: Props) {
           </label>
           {chosen.length > 0 && (
             <>
-              {action("assignee", "Assign", [["", "Nobody"], ...agents.map((a): [string, string] => [a, a])])}
-              {action("status", "Status", STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]]))}
-              {action("priority", "Priority", PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]]))}
+              {action("assignee", "Assign", [{ value: "", label: "Nobody" }, ...agents.map((email) => ({ value: email, label: email }))])}
+              {action("status", "Status", STATUS_OPTIONS)}
+              {action("priority", "Priority", PRIORITY_OPTIONS)}
               <form onSubmit={(e) => { e.preventDefault(); if (tag.trim()) apply("addTag", tag); }} className="flex gap-1">
                 <input value={tag} onChange={(e) => setTag(e.target.value)} list={tagList} autoComplete="off" maxLength={30} aria-label="Tag to add" placeholder="Add tag…" className={`${control} w-24`} />
                 <datalist id={tagList}>{tags.map((t) => <option key={t.id} value={t.name} />)}</datalist>
               </form>
-              {tags.length > 0 && action("removeTag", "Remove tag", tags.map((t): [string, string] => [String(t.id), t.name]))}
+              {tags.length > 0 && action("removeTag", "Remove tag", tags.map((t) => ({ value: String(t.id), label: t.name })))}
             </>
           )}
         </div>

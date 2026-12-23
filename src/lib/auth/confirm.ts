@@ -1,7 +1,7 @@
 import { verifyJWT } from "better-auth/crypto";
 import type { Database } from "@/db/client";
 import { hit } from "@/db/rate-limit";
-import { HOUR } from "@/lib/form";
+import { HOUR } from "@/lib/dates";
 import type { Auth } from "./server";
 
 export type Confirmation = "ok" | "bad-link" | "bad-password";

@@ -1,5 +1,5 @@
-import { pageTitle } from "@/components/ui/styles";
 import Link from "next/link";
+import { pageTitle } from "@/components/ui/styles";
 import { SearchBox } from "@/components/search/search-box";
 import { buttonClass } from "@/components/ui/button";
 

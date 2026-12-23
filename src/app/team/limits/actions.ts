@@ -1,16 +1,13 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { saveLimits } from "@/db/limits";
-import { requireAgent } from "@/lib/auth/session";
-import type { FormState } from "@/lib/form";
+import { requireAdmin } from "@/lib/auth/session";
+import { succeed, type FormState } from "@/lib/form";
 import { LIMIT_KEYS, LIMITS, MAX_LIMIT, type LimitKey } from "@/lib/limits";
 
 export async function changeLimits(state: FormState, data: FormData): Promise<FormState> {
-  const agent = await requireAgent();
-  if (agent.role !== "admin") notFound();
+  const agent = await requireAdmin();
   const changes: Partial<Record<LimitKey, { on: boolean; amount?: number }>> = {};
   for (const key of LIMIT_KEYS) {
     if (data.get(`${key}-on`) !== "on") {
@@ -23,6 +20,5 @@ export async function changeLimits(state: FormState, data: FormData): Promise<Fo
     changes[key] = { on: true, amount };
   }
   await saveLimits(getDb(), agent.email, changes);
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
+  return succeed(state);
 }

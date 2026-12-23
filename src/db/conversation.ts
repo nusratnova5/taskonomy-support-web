@@ -1,7 +1,7 @@
 /** Shared by the customer and team queries. */
 import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
 import { statusAfterReply } from "@/lib/tickets/rules";
-import type { Database } from "./client";
+import type { Database, Tx } from "./client";
 import { attachments, messageLikes, ticketMessages, tickets, users } from "./schema";
 import { shown } from "./scope";
 
@@ -14,13 +14,18 @@ export class FilesGone extends Refused {
   }
 }
 
+export class TopicGone extends Refused {
+  constructor() {
+    super("That topic no longer exists. Choose another one.");
+  }
+}
+
 export class ParentGone extends Refused {
   constructor() {
     super("The reply you are answering is no longer there.");
   }
 }
 
-export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type Ticket = typeof tickets.$inferSelect;
 /** "customer" asked the question; "member" is another customer on the forum. */
 export type Author = { kind: "customer" | "agent" | "member"; id: string | null; name: string };

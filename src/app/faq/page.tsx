@@ -1,7 +1,7 @@
-import { sectionTitle } from "@/components/ui/styles";
 import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { sectionTitle } from "@/components/ui/styles";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui/page-header";
 import { faqList } from "@/lib/content/cached";

@@ -1,12 +1,12 @@
+import { Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 import { AdminLoading, AdminPage } from "@/components/ui/admin-page";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { RowLink } from "@/components/ui/row-link";
-import { Plus } from "lucide-react";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { getDb } from "@/db/client";
 import { allEntries } from "@/db/updates-admin";
 import { requirePage } from "@/lib/auth/session";

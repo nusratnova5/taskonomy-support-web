@@ -1,4 +1,5 @@
 /** What the team inbox is showing, kept in the address so it can be reloaded or shared. */
+import { readParams, type Params } from "@/lib/params";
 import { PRIORITIES, STATUSES, VISIBILITIES, type Priority, type Status, type Visibility } from "./rules";
 
 export const VIEWS = ["open", "mine", "unassigned", "waiting", "solved", "closed", "all"] as const;
@@ -31,12 +32,8 @@ export type InboxQuery = {
   page: number;
 };
 
-type Params = Record<string, string | string[] | undefined>;
-
 export function parseInbox(params: Params): InboxQuery {
-  const text = (name: string) => (typeof params[name] === "string" ? (params[name] as string).replaceAll("\0", "").trim() : "");
-  const oneOf = <T extends string>(list: readonly T[], name: string) => list.find((item) => item === text(name));
-  const number = (name: string) => (/^[1-9]\d{0,8}$/.test(text(name)) ? Number(text(name)) : undefined);
+  const { text, oneOf, number } = readParams(params);
   const query: InboxQuery = {
     view: oneOf(VIEWS, "view") ?? "open",
     q: text("q").slice(0, 200),

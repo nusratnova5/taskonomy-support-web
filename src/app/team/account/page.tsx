@@ -1,6 +1,6 @@
-import { AdminLoading, AdminPage } from "@/components/ui/admin-page";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminLoading, AdminPage } from "@/components/ui/admin-page";
 import { requireAgent } from "@/lib/auth/session";
 import { AccountPanels } from "@/app/account/panels";
 

@@ -1,6 +1,7 @@
-import { Paperclip } from "lucide-react";
+import type { ReactNode } from "react";
 import { removeCustomerReply } from "@/app/team/actions";
 import { ActionForm } from "@/components/action-form";
+import { FileLinks } from "@/components/file-links";
 import { ReplyToButton } from "@/components/inbox/reply-target";
 import { LocalTime } from "@/components/local-time";
 import { Avatar } from "@/components/ui/avatar";
@@ -44,24 +45,13 @@ export function Conversation({ messages, isPublic }: { messages: Message[]; isPu
           </div>
           {message.parentId !== null && <p className="mt-2 text-sm break-words text-muted-foreground">Replying to {names.get(message.parentId) ?? "an earlier reply"}</p>}
           <p className={`mt-2.5 text-base leading-relaxed break-words whitespace-pre-wrap ${message.removedAt ? "text-muted-foreground" : ""}`}>{message.body}</p>
-          {message.files.length > 0 && (
-            <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
-              {message.files.map((file) => (
-                <li key={file.id} className="min-w-0">
-                  <a href={`/api/attachments/${file.id}`} className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 break-all hover:bg-tint" download>
-                    <Paperclip aria-hidden className="size-3.5 shrink-0" />
-                    {file.fileName}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          <FileLinks files={message.files} className="mt-2.5" />
           {!message.internal && !message.removedAt && (
             <div className="-ml-2.5 mt-1.5 flex flex-wrap items-center gap-1">
               <ReplyToButton id={message.id} name={message.authorName} />
               {/* The question itself stays: the ticket is made private instead. */}
               {isPublic && index > 0 && message.authorKind !== "agent" && (
-                <ActionForm inline danger action={removeCustomerReply} submit={`Remove the reply by ${message.authorName}`} confirm="Remove this reply from the forum? Its place will say “Reply removed”. This cannot be undone.">
+                <ActionForm inline danger action={removeCustomerReply} submit={`Remove the reply by ${message.authorName}`} confirm="Remove this reply from the community page? Its place will say “Reply removed”. This cannot be undone.">
                   <input type="hidden" name="messageId" value={message.id} />
                 </ActionForm>
               )}
@@ -75,7 +65,7 @@ export function Conversation({ messages, isPublic }: { messages: Message[]; isPu
 }
 
 /** A scrolling thread that starts, and stays, at the newest message without any script. */
-export function ThreadScroll({ children }: { children: React.ReactNode }) {
+export function ThreadScroll({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain bg-background" tabIndex={0} role="region" aria-label="Messages">
       {/* The spare space above, so a short thread sits at the top. */}

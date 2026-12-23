@@ -4,7 +4,7 @@ import { Heart } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import { like } from "@/app/forum/actions";
+import { like } from "@/app/community/actions";
 import { iconButton } from "@/components/ui/styles";
 
 type Props = {

@@ -5,7 +5,8 @@ import { getDb } from "@/db/client";
 import { Refused } from "@/db/conversation";
 import { hit } from "@/db/rate-limit";
 import * as mine from "@/db/tickets";
-import { HOUR, parentId, required, TOO_MANY, type FormState } from "@/lib/form";
+import { HOUR } from "@/lib/dates";
+import { parentId, required, succeed, TOO_MANY, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
 import { visitorAddress } from "@/lib/visitor";
 
@@ -56,7 +57,5 @@ export async function replyToRequest(state: FormState, data: FormData): Promise<
   }
   if (!updated) return { error: "This request is closed. Please use the contact form again." };
   tellReply(updated, "customer");
-  const { refresh } = await import("next/cache");
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
+  return succeed(state);
 }

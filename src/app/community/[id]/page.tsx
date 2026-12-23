@@ -16,9 +16,10 @@ import type { ThreadSort } from "@/db/thread";
 import { myRating } from "@/db/tickets";
 import { getSessionUser } from "@/lib/auth/session";
 import { rowId } from "@/lib/form";
+import { clip } from "@/lib/text";
 import { makeMyTicketPrivate, markSolved, postReply } from "../actions";
 
-// Checked before anything is sent, so a missing page answers 404; and it reads without JavaScript.
+// Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
 export const instant = false;
 
 /** Read once per visit, for the title and the page. A private ticket and a missing one end the same way. */
@@ -31,16 +32,16 @@ const load = cache(async (text: string, sort: ThreadSort) => {
   return { user, ticket };
 });
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/forum/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/community/[id]">): Promise<Metadata> {
   const { ticket } = await load((await params).id, threadParams(await searchParams).sort);
   return {
     title: ticket.subject,
-    description: ticket.thread.question.body?.replace(/\s+/g, " ").slice(0, 160),
+    description: clip(ticket.thread.question.body?.replace(/\s+/g, " ") ?? "", 160) || undefined,
     ...(!ticket.teamAnswered && { robots: { index: false } }),
   };
 }
 
-export default async function ForumTicketPage({ params, searchParams }: PageProps<"/forum/[id]">) {
+export default async function ForumTicketPage({ params, searchParams }: PageProps<"/community/[id]">) {
   const { sort, openReply } = threadParams(await searchParams);
   const { user, ticket } = await load((await params).id, sort);
   const { id, mine, closed } = ticket;
@@ -51,11 +52,11 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
     user && !mine ? getAgent(getDb(), user.email) : null,
   ]);
   const inInbox = agent && user ? await canOpen(getDb(), id, { email: user.email, scope: agent.scope }) : false;
-  const path = `/forum/${id}`;
+  const path = `/community/${id}`;
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <TicketHeader back={{ href: "/forum", label: "Forum" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} />} createdAt={ticket.createdAt} topic={ticket.topic} />
+    <section>
+      <TicketHeader back={{ href: "/community", label: "Community" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} />} createdAt={ticket.createdAt} topic={ticket.topic} />
       <ThreadView
         thread={ticket.thread}
         sort={sort}
@@ -78,7 +79,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
                 <input type="hidden" name="id" value={id} />
               </ActionForm>
             )}
-            <ActionForm inline action={makeMyTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the forum and cannot be made public again.">
+            <ActionForm inline action={makeMyTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the community page and cannot be made public again.">
               <input type="hidden" name="id" value={id} />
             </ActionForm>
           </div>

@@ -30,7 +30,7 @@ export function Select({ name, options, defaultValue = "", required, placeholder
         {required && <option value="" disabled>{placeholder}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      <details {...dismiss}>
+      <details className="pop" {...dismiss}>
         <summary className={`${selectFace} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
           <span className={`truncate ${current ? "" : "text-muted-foreground"}`}>{current?.label ?? placeholder}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />

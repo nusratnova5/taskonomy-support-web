@@ -1,18 +1,9 @@
 /** Public reads. Every query here is limited to published content. */
-import { and, asc, count, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { articleRatings, articles, faqs, topics } from "./schema";
 
 const published = eq(articles.status, "published");
-
-export async function listTopics(db: Database) {
-  return db
-    .select({ slug: topics.slug, title: topics.title, guides: count(articles.id) })
-    .from(topics)
-    .innerJoin(articles, and(eq(articles.topicId, topics.id), published))
-    .groupBy(topics.id)
-    .orderBy(asc(topics.position), asc(topics.title));
-}
 
 /** Every topic with its published guides; a topic without any is left out. */
 export async function navTopics(db: Database) {

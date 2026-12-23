@@ -36,11 +36,14 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   const list = useRef<HTMLUListElement>(null);
   const highlight = useRef<HTMLDivElement>(null);
   const recorded = useRef("");
+  const answered = useRef("");
 
   const typed = value.trim().slice(0, 200);
   const shown = open && typed.length >= 2;
   const current = answer && isCurrent(answer.query, value) ? answer : undefined;
-  const hits = shown && current ? current.hits : [];
+  // The last answer stays until the next one is here, so the list does not shut and open again on every key.
+  const latest = shown ? answer : undefined;
+  const hits = latest?.hits ?? [];
   const nothing = current?.state === "ok" && current.hits.length === 0;
 
   useEffect(() => {
@@ -54,7 +57,11 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
         if (!response.ok) throw new Error();
         const body: { hits: Hit[] } = await response.json();
         // A late answer for older text must not replace a newer one.
-        if (!request.signal.aborted) setAnswer({ query: typed, hits: body.hits, state: "ok" });
+        if (request.signal.aborted) return;
+        // Other results: a row chosen in the old list means nothing in this one.
+        if (answered.current !== typed) setActive(-1);
+        answered.current = typed;
+        setAnswer({ query: typed, hits: body.hits, state: "ok" });
       } catch {
         if (!request.signal.aborted) setAnswer({ query: typed, hits: [], state: "failed" });
       }
@@ -129,13 +136,14 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
     }
   }
 
-  const note = !current
+  const empty = latest?.state === "ok" && hits.length === 0;
+  const note = !latest
     ? "Searching…"
-    : current.state === "limited"
+    : latest.state === "limited"
       ? "Too many searches. Wait a minute."
-      : current.state === "failed"
+      : latest.state === "failed"
         ? "Search is not working."
-        : nothing
+        : empty
           ? "Nothing found. Try fewer words."
           : "";
 
@@ -162,6 +170,8 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
               setValue(event.target.value);
               setActive(-1);
               setOpen(true);
+              // Too short to search: the next list starts fresh.
+              if (event.target.value.trim().length < 2) setAnswer(undefined);
             }}
             onKeyDown={keys}
             className="min-w-0 flex-1 bg-transparent py-2 outline-none"
@@ -198,14 +208,14 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
           {note && (
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
-              {nothing && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Open a ticket</Link>}
-              {current?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
+              {empty && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Open a ticket</Link>}
+              {latest?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
             </div>
           )}
         </div>
       )}
       <p role="status" className="sr-only">
-        {shown ? note || `${hits.length} ${hits.length === 1 ? "result" : "results"}` : ""}
+        {!shown ? "" : !current ? "Searching…" : note || `${hits.length} ${hits.length === 1 ? "result" : "results"}`}
       </p>
     </div>
   );

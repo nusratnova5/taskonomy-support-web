@@ -1,14 +1,14 @@
 "use client";
 
-import { buttonClass } from "@/components/ui/button";
-import { iconButton, quietField } from "@/components/ui/styles";
 import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
+import { buttonClass } from "@/components/ui/button";
+import { iconButton, quietField } from "@/components/ui/styles";
 import { bulkChange, changeTicket } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
-
-const control = quietField;
+import type { Option } from "@/components/ui/select";
+import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 
 const formOf = (values: Record<string, string>) => {
   const data = new FormData();
@@ -21,7 +21,7 @@ type FieldProps = {
   field: "status" | "priority" | "assignee" | "topicId";
   label: string;
   value: string;
-  options: [string, string][];
+  options: Option[];
   /** Offered as "Assign to me" when someone else, or nobody, has it. */
   me?: string;
 };
@@ -30,13 +30,13 @@ type FieldProps = {
 export function FieldSelect({ ticketId, field, label, value, options, me }: FieldProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (next: string) => startTransition(() => run(formOf({ id: String(ticketId), field, value: next, seen: value })));
-  const shown = options.find(([option]) => option === value)?.[1] ?? value;
+  const shown = options.find((option) => option.value === value)?.label ?? value;
   return (
     <div className="relative">
       <Menu
         label={`${label}: ${shown}`}
         value={value}
-        items={options.map(([option, title]) => ({ value: option, label: title }))}
+        items={options}
         onPick={(next) => next !== value && save(next)}
         disabled={busy}
         className="flex items-center gap-2 rounded-control py-1 hover:bg-muted"
@@ -77,7 +77,7 @@ export function TagEditor({ ticketId, tags, all }: { ticketId: number; tags: { i
         {tags.length === 0 && <li className="text-xs text-muted-foreground">No tags yet.</li>}
       </ul>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { change("addTag", name); setName(""); } }} className="flex gap-1">
-        <input value={name} onChange={(e) => setName(e.target.value)} list={list} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={control} />
+        <input value={name} onChange={(e) => setName(e.target.value)} list={list} maxLength={30} autoComplete="off" aria-label="New tag" placeholder="Add a tag…" className={quietField} />
         <datalist id={list}>{all.map((tag) => <option key={tag} value={tag} />)}</datalist>
         <button type="submit" disabled={busy} className={buttonClass("quiet", false, "sm")}>Add</button>
       </form>
@@ -92,24 +92,21 @@ type ToolbarProps = {
   priority: string;
   assignee: string;
   me: string;
-  statuses: [string, string][];
-  priorities: [string, string][];
-  people: [string, string][];
+  people: Option[];
 };
 
 /** The icon actions above the conversation. */
-function Toolbar({ ticketId, status, priority, assignee, me, statuses, priorities, people }: ToolbarProps) {
+function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (field: string, value: string, seen: string) => value !== seen && startTransition(() => run(formOf({ id: String(ticketId), field, value, seen })));
   const solved = status === "solved" || status === "closed";
-  const items = (list: [string, string][]) => list.map(([value, label]) => ({ value, label }));
   return (
     <>
       <button type="button" disabled={busy} data-tip={solved ? "Reopen" : "Solve"} data-tip-side="start" aria-label={solved ? "Reopen" : "Solve"} onClick={() => save("status", solved ? "open" : "solved", status)} className={iconButton}>
         {solved ? <RotateCcw aria-hidden className="size-4.5" /> : <Check aria-hidden className="size-4.5" />}
       </button>
-      <Menu tip="Status" label="Status" value={status} items={items(statuses)} onPick={(value) => save("status", value, status)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
-      <Menu tip="Priority" label="Priority" value={priority} items={items(priorities)} onPick={(value) => save("priority", value, priority)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
+      <Menu tip="Status" label="Status" value={status} items={STATUS_OPTIONS} onPick={(value) => save("status", value, status)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<CircleDot aria-hidden className="size-4.5" />} />
+      <Menu tip="Priority" label="Priority" value={priority} items={PRIORITY_OPTIONS} onPick={(value) => save("priority", value, priority)} disabled={busy} className={iconButton} panel="left-3 w-56" trigger={<Zap aria-hidden className={`size-4.5 ${priority === "urgent" ? "text-danger" : ""}`} />} />
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
       {assignee !== me && (
@@ -120,7 +117,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
       <Menu
         label={`Assignee: ${assignee || "Nobody"}`}
         value={assignee}
-        items={items(people)}
+        items={people}
         onPick={(value) => save("assignee", value, assignee)}
         disabled={busy}
         panel="right-3 w-64"
@@ -142,7 +139,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, statuses, prioritie
 export function TicketColumns({ back, actions, thread, composer, details }: { back: ReactNode; actions: ToolbarProps; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`grid h-[calc(100dvh-5.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-[calc(100dvh-3rem)] lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
+    <div className={`grid h-[calc(100dvh-5.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-[calc(100dvh-3rem)] transition-[grid-template-columns] duration-200 lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : "xl:grid-cols-[minmax(0,1fr)_0rem]"}`}>
       <div className="relative flex min-w-0 items-center gap-1 border-b border-border bg-surface px-3 py-2">
         {back}
         <Toolbar {...actions} />
@@ -155,8 +152,9 @@ export function TicketColumns({ back, actions, thread, composer, details }: { ba
         {thread}
         {composer}
       </div>
-      <aside aria-label="Ticket details" className={`col-start-1 row-start-2 min-h-0 overflow-y-auto bg-surface xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-border ${open ? "" : "hidden"}`}>
-        {details}
+      <aside aria-label="Ticket details" className={`col-start-1 row-start-2 min-h-0 overflow-x-hidden overflow-y-auto bg-surface transition-[visibility] duration-200 xl:col-start-2 xl:row-span-2 xl:row-start-1 ${open ? "" : "invisible max-xl:hidden"}`}>
+        {/* A fixed width, so the text does not wrap again and again while the column slides. */}
+        <div className="min-h-full xl:w-68 xl:border-l xl:border-border">{details}</div>
       </aside>
     </div>
   );

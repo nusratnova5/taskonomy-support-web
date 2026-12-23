@@ -2,7 +2,7 @@
 
 import { Ellipsis } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
-import { removeMyReply } from "@/app/forum/actions";
+import { removeMyReply } from "@/app/community/actions";
 import { Menu } from "@/components/ui/menu";
 import { iconButton } from "@/components/ui/styles";
 

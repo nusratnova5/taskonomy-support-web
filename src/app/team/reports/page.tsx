@@ -1,9 +1,9 @@
-import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page";
-import { Panel } from "@/components/ui/panel";
-import { chip } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page";
+import { Panel } from "@/components/ui/panel";
+import { chip } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { report } from "@/db/reports";
 import { requirePage } from "@/lib/auth/session";

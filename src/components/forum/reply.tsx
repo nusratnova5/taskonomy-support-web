@@ -25,10 +25,10 @@ type Props = ReplySettings & {
 /** A button, and the form it opens on a line of its own. Put it in a row that wraps. */
 export function Reply({ action, hidden, files, note, to }: Props) {
   const [open, setOpen] = useState(false);
-  // Once opened it stays, hidden, so closing it does not lose what was typed.
+  // Once opened it stays, hidden, so closing it does not lose what was typed. Posting empties it.
   const [started, setStarted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const [posted, setPosted] = useState(0);
+  const [posted, setPosted] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const label = to ? `Reply to ${to.name}` : "Write a reply";
 
@@ -36,8 +36,7 @@ export function Reply({ action, hidden, files, note, to }: Props) {
     const result = await action(state, data);
     if (!result.error) {
       setOpen(false);
-      setStarted(false);
-      setPosted((count) => count + 1);
+      setPosted(true);
       button.current?.focus();
     }
     return result;
@@ -46,7 +45,13 @@ export function Reply({ action, hidden, files, note, to }: Props) {
   function toggle() {
     setOpen(!open);
     setStarted(true);
-    if (!open) requestAnimationFrame(() => box.current?.querySelector("textarea")?.focus());
+    if (open) return;
+    requestAnimationFrame(async () => {
+      // Focus straight away, for typing, but scroll only once the form has its full height.
+      box.current?.querySelector("textarea")?.focus({ preventScroll: true });
+      await Promise.allSettled(box.current?.getAnimations().map((animation) => animation.finished) ?? []);
+      box.current?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   return (
@@ -61,19 +66,21 @@ export function Reply({ action, hidden, files, note, to }: Props) {
         {to && <MessageSquare aria-hidden className="size-4" />}
         {to ? <>Reply<span className="sr-only"> to {to.name}</span></> : label}
       </button>
-      <span role="status" className="sr-only">{posted > 0 && !open ? "Your reply was posted." : ""}</span>
+      <span role="status" className="sr-only">{posted && !open ? "Your reply was posted." : ""}</span>
       {started && (
-        <div ref={box} hidden={!open} className="order-3 mt-2 basis-full rounded-field border border-border bg-background p-4">
-          <ActionForm action={send} submit="Post reply">
-            {Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-            {to && <input type="hidden" name="parentId" value={to.id} />}
-            <label className="block">
-              {to ? `Replying to ${to.name}` : "Your reply"}
-              <textarea name="body" required rows={4} maxLength={10000} className={field} />
-            </label>
-            {files && <FilePicker />}
-            {note && <p className="text-sm text-muted-foreground">{note}</p>}
-          </ActionForm>
+        <div ref={box} hidden={!open} className="unfold order-3 basis-full scroll-my-4">
+          <div className="mt-2 rounded-field border border-border bg-background p-4">
+            <ActionForm action={send} submit="Post reply">
+              {Object.entries(hidden).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+              {to && <input type="hidden" name="parentId" value={to.id} />}
+              <label className="block">
+                {to ? `Replying to ${to.name}` : "Your reply"}
+                <textarea name="body" required rows={4} maxLength={10000} className={field} />
+              </label>
+              {files && <FilePicker />}
+              {note && <p className="text-sm text-muted-foreground">{note}</p>}
+            </ActionForm>
+          </div>
         </div>
       )}
     </>

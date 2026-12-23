@@ -1,10 +1,10 @@
+import type { ReactNode } from "react";
 import { AdminPage } from "@/components/ui/admin-page";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
-import type { ReactNode } from "react";
 import { field } from "@/components/form-styles";
 
-const STATES = [
+export const STATES = [
   { value: "draft", label: "Draft (hidden)" },
   { value: "published", label: "Published" },
 ];

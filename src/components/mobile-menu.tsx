@@ -2,12 +2,13 @@
 
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type ReactNode, type Ref } from "react";
 
-function Details({ children }: { children: ReactNode }) {
+function Details({ ref, children }: { ref?: Ref<HTMLDetailsElement>; children: ReactNode }) {
   return (
     <details
-      className="group"
+      ref={ref}
+      className="pop group"
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.currentTarget.open = false;
@@ -29,8 +30,16 @@ function Details({ children }: { children: ReactNode }) {
 }
 
 function ByPath({ children }: { children: ReactNode }) {
-  // Closed again after going back or forward.
-  return <Details key={usePathname()}>{children}</Details>;
+  const path = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
+  // Closed again after going back or forward. Not a `key`: the 404 page is built under another address, so it would not match.
+  useEffect(() => {
+    const details = menu.current;
+    return () => {
+      if (details) details.open = false;
+    };
+  }, [path]);
+  return <Details ref={menu}>{children}</Details>;
 }
 
 export function MobileMenu({ children }: { children: ReactNode }) {

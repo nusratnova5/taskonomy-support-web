@@ -87,6 +87,7 @@ it("gives one page, and says when there is more", async () => {
   for (let i = 0; i <= FORUM_PAGE; i++) await ask(`t${i}`);
   expect(await listForum(db, parseForum({}))).toMatchObject({ rows: { length: FORUM_PAGE }, more: true });
   expect(await listForum(db, parseForum({ page: "2" }))).toMatchObject({ rows: { length: FORUM_PAGE + 1 }, more: false });
+  expect((await listForum(db, parseForum({ sort: "newest" }), 3)).rows.map((r) => r.subject)).toEqual([20, 19, 18].map((i) => `t${i}`));
 });
 
 it("shows replies under their answer and who a deeper one is for", async () => {
@@ -164,7 +165,7 @@ it("lists only team-answered tickets for search engines", async () => {
   await team.addNote(db, boss, await ask("only a note"), "note");
   await answer(answered, "one");
   await answer(await ask("private", "private"), "one");
-  expect(await forumPaths(db)).toEqual([`/forum/${answered}`]);
+  expect(await forumPaths(db)).toEqual([`/community/${answered}`]);
 });
 
 it("keeps other customers' names short for the asker once private", async () => {

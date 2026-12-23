@@ -1,7 +1,7 @@
-import { pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { pageTitle } from "@/components/ui/styles";
 import { getAgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
 import { requireUser } from "@/lib/auth/session";
@@ -13,7 +13,7 @@ export default function AccountPage() {
   return (
     <section>
       <h1 className={pageTitle}>Account</h1>
-      <Suspense fallback={<p className="mt-4">Loading…</p>}>
+      <Suspense fallback={<p className="mt-4 late">Loading…</p>}>
         <Account />
       </Suspense>
     </section>

@@ -37,7 +37,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
   const finished = closed || ticket.status === "solved";
 
   return (
-    <section className="mx-auto max-w-3xl">
+    <section>
       <TicketHeader back={{ href: "/tickets", label: "My tickets" }} by={thread.question.name ?? ""} title={ticket.subject} status={<Badge tone={ticket.status === "waiting" ? "warning" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>} createdAt={ticket.createdAt} topic={`Private ticket #${ticket.id}`} />
       <ThreadView
         thread={thread}

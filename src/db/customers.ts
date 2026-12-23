@@ -4,6 +4,7 @@ import { and, count, desc, eq, ilike, isNotNull, max, or, sql } from "drizzle-or
 import type { Database } from "./client";
 import { contains } from "./like";
 import { agents, auditLog, sessions, tickets, users } from "./schema";
+import { visible, type Reach } from "./scope";
 
 export const CUSTOMERS_PER_PAGE = 25;
 
@@ -17,7 +18,8 @@ const customerWhere = (search: string) =>
     search ? or(ilike(users.email, contains(search)), ilike(users.name, contains(search))) : undefined,
   );
 
-export async function listCustomers(db: Database, { q = "", page = 1, blocked = false }: { q?: string; page?: number; blocked?: boolean } = {}) {
+/** Everyone is listed, but only the tickets `who` may see are counted. */
+export async function listCustomers(db: Database, { q = "", page = 1, blocked = false }: { q?: string; page?: number; blocked?: boolean }, who: Reach) {
   const search = q.trim().slice(0, 100);
   const base = customerWhere(search);
   const where = blocked ? and(base, isNotNull(users.blockedAt)) : base;
@@ -33,7 +35,7 @@ export async function listCustomers(db: Database, { q = "", page = 1, blocked = 
         lastTicketAt: max(tickets.createdAt),
       })
       .from(users)
-      .leftJoin(tickets, eq(tickets.requesterId, users.id))
+      .leftJoin(tickets, and(eq(tickets.requesterId, users.id), visible(who)))
       .where(where)
       .groupBy(users.id)
       .orderBy(desc(users.createdAt), users.email)
@@ -48,7 +50,7 @@ export async function listCustomers(db: Database, { q = "", page = 1, blocked = 
   return { rows, total: blocked ? counts.blocked : counts.all, counts };
 }
 
-export async function getCustomer(db: Database, id: string) {
+export async function getCustomer(db: Database, id: string, who: Reach) {
   // Not a uuid: no such customer, rather than a database error.
   if (!z.uuid().safeParse(id).success) return null;
   const [user] = await db
@@ -69,7 +71,7 @@ export async function getCustomer(db: Database, id: string) {
   const history = await db
     .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, priority: tickets.priority, createdAt: tickets.createdAt, updatedAt: tickets.updatedAt })
     .from(tickets)
-    .where(or(eq(tickets.requesterId, user.id), eq(tickets.requesterEmail, user.email)))
+    .where(and(or(eq(tickets.requesterId, user.id), eq(tickets.requesterEmail, user.email)), visible(who)))
     .orderBy(desc(tickets.updatedAt))
     .limit(50);
   return { ...user, history };

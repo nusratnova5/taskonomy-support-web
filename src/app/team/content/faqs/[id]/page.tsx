@@ -1,8 +1,8 @@
-import { AdminLoading } from "@/components/ui/admin-page";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdminLoading } from "@/components/ui/admin-page";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
 import { faqs } from "@/db/schema";
@@ -22,10 +22,10 @@ export default function FaqEditor(props: PageProps<"/team/content/faqs/[id]">) {
 }
 
 async function Editor({ params, searchParams }: PageProps<"/team/content/faqs/[id]">) {
-  const { id, saved, error } = await editorRequest(params, searchParams);
+  const { id, saved, error } = await editorRequest("content", params, searchParams);
   const [topics, [faq]] = await Promise.all([
     allTopics(),
-    id ? getDb().select().from(faqs).where(eq(faqs.id, id)) : Promise.resolve([]),
+    id ? getDb().select().from(faqs).where(eq(faqs.id, id)) : [],
   ]);
   if (id && !faq) notFound();
   return (

@@ -29,7 +29,7 @@ it("lists the forum and answered public tickets, never a private one", async () 
   const waiting = await make("public");
   for (const id of [open, hidden]) await team.agentReply(db, me, id, "Answer", []);
   const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-  expect(paths).toEqual(expect.arrayContaining(["/", "/docs/a", "/forum", `/forum/${open}`]));
-  expect(paths.filter((path) => path.startsWith("/forum/"))).toEqual([`/forum/${open}`]);
+  expect(paths).toEqual(expect.arrayContaining(["/", "/docs", "/docs/a", "/contact", "/community", `/community/${open}`]));
+  expect(paths.filter((path) => path.startsWith("/community/"))).toEqual([`/community/${open}`]);
   expect(paths.some((path) => path.endsWith(`/${hidden}`) || path.endsWith(`/${waiting}`))).toBe(false);
 });

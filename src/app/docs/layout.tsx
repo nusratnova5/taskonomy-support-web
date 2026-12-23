@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Sidebar } from "@/components/docs/sidebar";
 import { navTopics } from "@/lib/content/cached";
 
-// Sent whole, so a missing guide still answers 404 and pages read without JavaScript.
+// Rendered in full on the server, so pages read without JavaScript.
 export const instant = false;
 
 export default async function DocsLayout({ children }: LayoutProps<"/docs">) {

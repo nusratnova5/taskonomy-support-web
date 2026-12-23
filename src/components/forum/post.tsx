@@ -1,5 +1,6 @@
 import { MessageSquare, Paperclip } from "lucide-react";
 import Link from "next/link";
+import { FileLinks } from "@/components/file-links";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { iconButton } from "@/components/ui/styles";
@@ -25,19 +26,8 @@ export type PostContext = {
 export function PostBody({ body, files, fileCount, context }: Pick<PostData, "body" | "files" | "fileCount"> & { context: PostContext }) {
   return (
     <>
-      <p className="text-base leading-relaxed break-words whitespace-pre-wrap">{body}</p>
-      {files.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-          {files.map((file) => (
-            <li key={file.id} className="min-w-0">
-              <a href={`/api/attachments/${file.id}${context.fileSuffix}`} className="flex items-center gap-1 rounded-full border border-border px-2.5 py-1 break-all hover:bg-tint" download>
-                <Paperclip aria-hidden className="size-3.5 shrink-0" />
-                {file.fileName}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      <p className="max-w-3xl text-base leading-relaxed break-words whitespace-pre-wrap">{body}</p>
+      <FileLinks files={files} suffix={context.fileSuffix} className="mt-3" />
       {fileCount > files.length && context.forum?.signIn && (
         <Link href={context.forum.signIn} className="mt-3 inline-flex items-center gap-1 text-sm text-brand underline">
           <Paperclip aria-hidden className="size-3.5" />

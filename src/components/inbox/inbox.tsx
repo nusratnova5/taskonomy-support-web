@@ -1,22 +1,23 @@
-import { asc } from "drizzle-orm";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { listInbox, viewCounts } from "@/db/inbox";
 import * as team from "@/db/agent-tickets";
-import { topics } from "@/db/schema";
 import { listTags } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
+import { listTopics } from "@/db/topics";
 import { requireAgent } from "@/lib/auth/session";
 import { age } from "@/lib/tickets/display";
+import type { Params } from "@/lib/params";
 import { inboxHref, parseInbox, SORT_LABEL, SORTS, VIEW_LABEL, type InboxQuery } from "@/lib/tickets/inbox";
-import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL } from "@/lib/tickets/rules";
+import type { Option } from "@/components/ui/select";
+import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 import { BulkList } from "./bulk-list";
 import { Filters, type Choice } from "./filters";
 import { Shortcuts } from "./shortcuts";
 import { TicketPane } from "./ticket";
 import { Views } from "./views";
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>>; ticketId?: number };
+type Props = { searchParams: Promise<Params>; ticketId?: number };
 
 /** Views, list and ticket side by side; one at a time on small screens. */
 export async function Inbox({ searchParams, ticketId }: Props) {
@@ -29,31 +30,31 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     viewCounts(db, agent),
     listTags(db),
     team.listAgents(db),
-    db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
+    listTopics(db),
   ]);
   const now = new Date();
   const emails = agents.map((a) => a.email);
 
   // Each filter is a list of links: the address with that one setting changed.
-  const choice = (name: string, label: string, key: keyof InboxQuery, options: [string, string][]): Choice => ({
+  const choice = (name: string, label: string, key: keyof InboxQuery, options: Option[]): Choice => ({
     name,
     label,
     value: String(query[key] ?? ""),
     active: key === "sort" ? query.sort !== "queue" : query[key] !== undefined,
-    items: options.map(([value, title]) => ({
+    items: options.map(({ value, label }) => ({
       value,
-      label: title,
+      label,
       href: inboxHref({ ...query, page: 1, [key]: value === "" ? undefined : key === "topicId" || key === "tagId" ? Number(value) : value }, ticketId),
     })),
   });
   const choices = [
-    choice("status", "Status", "status", [["", "Any status"], ...STATUSES.map((s): [string, string] => [s, TEAM_STATUS_LABEL[s]])]),
-    choice("priority", "Priority", "priority", [["", "Any priority"], ...PRIORITIES.map((p): [string, string] => [p, PRIORITY_LABEL[p]])]),
-    choice("topic", "Topic", "topicId", [["", "Any topic"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]),
-    choice("assignee", "Assignee", "assignee", [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])]),
-    choice("tag", "Tag", "tagId", [["", "Any tag"], ...tags.map((t): [string, string] => [String(t.id), t.name])]),
-    choice("visibility", "Visibility", "visibility", [["", "Public and private"], ["public", "Public"], ["private", "Private"]]),
-    choice("sort", "Sort", "sort", SORTS.map((s): [string, string] => [s, SORT_LABEL[s]])),
+    choice("status", "Status", "status", [{ value: "", label: "Any status" }, ...STATUS_OPTIONS]),
+    choice("priority", "Priority", "priority", [{ value: "", label: "Any priority" }, ...PRIORITY_OPTIONS]),
+    choice("topic", "Topic", "topicId", [{ value: "", label: "Any topic" }, ...topicList.map((t) => ({ value: String(t.id), label: t.title }))]),
+    choice("assignee", "Assignee", "assignee", [{ value: "", label: "Anyone" }, { value: "none", label: "Unassigned" }, ...emails.map((email) => ({ value: email, label: email }))]),
+    choice("tag", "Tag", "tagId", [{ value: "", label: "Any tag" }, ...tags.map((t) => ({ value: String(t.id), label: t.name }))]),
+    choice("visibility", "Visibility", "visibility", [{ value: "", label: "Public and private" }, { value: "public", label: "Public" }, { value: "private", label: "Private" }]),
+    choice("sort", "Sort", "sort", SORTS.map((sort) => ({ value: sort, label: SORT_LABEL[sort] }))),
   ];
   const filtered = Boolean(query.q) || choices.some((c) => c.active);
   const keep = Object.fromEntries(new URL(inboxHref({ ...query, q: "", page: 1 }), "http://x").searchParams);

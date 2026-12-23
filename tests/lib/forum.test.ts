@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { activityLine } from "@/lib/forum/activity";
 import { groupReplies, repliesLabel } from "@/lib/forum/group";
 import { publicName, publicStatus, repliesClosed } from "@/lib/forum/public";
 import { forumHref, parseForum, ticketHref } from "@/lib/forum/query";
@@ -54,7 +55,7 @@ describe("public status", () => {
 describe("forum address", () => {
   it("ignores junk", () => {
     expect(parseForum({ status: "x", page: "-1", topic: "abc", sort: "z", q: ["a"] })).toEqual({ q: "", sort: "activity", page: 1 });
-    expect(forumHref(parseForum({}))).toBe("/forum");
+    expect(forumHref(parseForum({}))).toBe("/community");
   });
   it("keeps what was chosen", () => {
     const query = parseForum({ q: " a_b ", status: "answered", topic: "3", sort: "newest", page: "2" });
@@ -62,8 +63,8 @@ describe("forum address", () => {
     expect(parseForum(Object.fromEntries(new URL(forumHref(query), "http://x").searchParams))).toEqual(query);
   });
   it("links to a ticket and to one reply", () => {
-    expect(ticketHref({ id: 6, visibility: "public" })).toBe("/forum/6");
-    expect(ticketHref({ id: 6, visibility: "public" }, 12)).toBe("/forum/6?reply=12#reply-12");
+    expect(ticketHref({ id: 6, visibility: "public" })).toBe("/community/6");
+    expect(ticketHref({ id: 6, visibility: "public" }, 12)).toBe("/community/6?reply=12#reply-12");
     expect(ticketHref({ id: 6, visibility: "private" }, 12)).toBe("/tickets/6?reply=12#reply-12");
   });
 });
@@ -91,4 +92,15 @@ it("counts only the replies that can still be read", () => {
   expect(repliesLabel([read, removed, read])).toBe("2 replies");
   expect(repliesLabel([removed])).toBe("1 removed reply");
   expect(repliesLabel([removed, removed])).toBe("2 removed replies");
+});
+
+it("says in one line what happened last on a question", () => {
+  const row = { askedBy: "Mavi R.", createdAt: daysAgo(3), topic: null, answered: null, replied: null };
+  const team = { name: "Nusrat N.", at: daysAgo(2) };
+  const other = { name: "Rafi H.", at: daysAgo(1) };
+  expect(activityLine(row, now)).toBe("Asked by Mavi R. 3 days ago");
+  expect(activityLine({ ...row, topic: "Workspace" }, now)).toBe("Asked by Mavi R. 3 days ago in Workspace");
+  expect(activityLine({ ...row, answered: team }, now)).toBe("Nusrat N. answered 2 days ago");
+  expect(activityLine({ ...row, answered: team, replied: other }, now)).toBe("Rafi H. replied 1 day ago");
+  expect(activityLine({ ...row, answered: { ...team, at: now }, replied: other }, now)).toBe("Nusrat N. answered just now");
 });

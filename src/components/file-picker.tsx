@@ -2,13 +2,12 @@
 
 import { Paperclip, X } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { MAX_FILE_BYTES, MAX_FILES } from "@/lib/tickets/rules";
 
 type Uploaded = { id: string; name: string };
-const MAX_FILES = 5;
-const MAX_BYTES = 10 * 1024 * 1024;
+const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,application/pdf";
 
-/** Uploads at once; the form then sends only the ids. */
-/** `compact` is a paperclip button, for the chat composer. */
+/** Uploads at once; the form then sends only the ids. `compact` is a paperclip button, for the reply box. */
 export function FilePicker({ compact = false }: { compact?: boolean }) {
   const [files, setFiles] = useState<Uploaded[]>([]);
   const [message, setMessage] = useState("");
@@ -20,7 +19,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
     input.value = "";
     setMessage("");
     if (files.length + picked.length > MAX_FILES) return setMessage("Attach up to 5 files.");
-    if (picked.some((file) => file.size > MAX_BYTES)) return setMessage("Files can be up to 10 MB.");
+    if (picked.some((file) => file.size > MAX_FILE_BYTES)) return setMessage("Files can be up to 10 MB.");
     setBusy(true);
     try {
       for (const file of picked) {
@@ -38,7 +37,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  const accept = "image/png,image/jpeg,image/gif,image/webp,application/pdf";
+  const remove = (id: string) => setFiles((list) => list.filter((file) => file.id !== id));
 
   if (compact) {
     return (
@@ -49,7 +48,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
               <li key={file.id} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
                 <input type="hidden" name="file" value={file.id} />
                 <span className="truncate">{file.name}</span>
-                <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles((list) => list.filter((f) => f.id !== file.id))} className="rounded-full">
+                <button type="button" aria-label={`Remove ${file.name}`} onClick={() => remove(file.id)} className="rounded-full">
                   <X aria-hidden className="size-3" />
                 </button>
               </li>
@@ -62,7 +61,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
         <label data-tip="Attach images or PDF, up to 10 MB" data-tip-side="top-start" className={`flex size-9 cursor-pointer items-center justify-center rounded-full text-brand hover:bg-tint focus-within:outline-2 focus-within:outline-ring ${busy ? "animate-pulse" : ""}`}>
           <Paperclip aria-hidden className="size-4.5" />
           <span className="sr-only">Attach files</span>
-          <input type="file" multiple accept={accept} disabled={busy} onChange={add} className="sr-only" />
+          <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="sr-only" />
         </label>
       </div>
     );
@@ -72,7 +71,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
     <div>
       <label className="block rounded-field border border-dashed border-input p-4 transition-colors duration-[120ms] hover:bg-tint">
         Files (images or PDF, up to 5, 10 MB each)
-        <input type="file" multiple accept={accept} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
+        <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-1.5 file:font-medium file:text-brand" />
       </label>
       <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}
@@ -83,7 +82,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
           <li key={file.id} className="flex gap-3 break-all">
             <input type="hidden" name="file" value={file.id} />
             {file.name}
-            <button type="button" className="underline" onClick={() => setFiles((list) => list.filter((f) => f.id !== file.id))}>
+            <button type="button" className="underline" onClick={() => remove(file.id)}>
               Remove <span className="sr-only">{file.name}</span>
             </button>
           </li>

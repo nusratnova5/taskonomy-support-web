@@ -1,5 +1,5 @@
-import { formPanel, pageTitle } from "@/components/ui/styles";
 import type { ReactNode } from "react";
+import { formPanel, pageTitle } from "@/components/ui/styles";
 
 /** The centred card the account pages share. */
 export function AuthPanel({ title, children }: { title: string; children: ReactNode }) {

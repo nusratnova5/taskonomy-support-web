@@ -1,6 +1,6 @@
-import { formLead, formPanel, link, pageTitle } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formLead, formPanel, link, pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { submitContact } from "./actions";

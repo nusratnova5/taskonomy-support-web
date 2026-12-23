@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
 import { CONTINUE, requestedNext } from "@/lib/auth/redirect";
 import { getSessionUser } from "@/lib/auth/session";
-import { LoginForm } from "./login-form";
 import { formLead, link } from "@/components/ui/styles";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -16,7 +16,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <p className="mt-1 text-sm text-muted-foreground">
         Cannot sign in? <a href="/contact" className={link}>Contact us</a>.
       </p>
-      <Suspense fallback={<p className="mt-6">Loading…</p>}>
+      <Suspense fallback={<p className="mt-6 late">Loading…</p>}>
         <Login searchParams={searchParams} />
       </Suspense>
     </AuthPanel>

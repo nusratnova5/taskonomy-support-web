@@ -1,12 +1,11 @@
 /** What each email says. Messages are never quoted: the link shows them. */
 import { ticketHref } from "@/lib/forum/query";
+import { siteUrl } from "@/lib/site";
 import type { Visibility } from "@/lib/tickets/rules";
 import type { Mail } from "./send";
 
 type TicketInfo = { id: number; subject: string; requesterEmail: string; requesterId: string | null; assignee: string | null; visibility: Visibility };
 export type Event = "received" | "replied" | "solved";
-
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const LINES: Record<Event, (id: number) => string> = {
   received: (id) => `We received your request #${id}`,
@@ -20,7 +19,7 @@ export function customerMail(event: Event, ticket: TicketInfo, guestToken?: stri
   // Always the /tickets address: it forwards to the forum while the ticket is public, and still works once it is private.
   const own = ticketHref({ id: ticket.id, visibility: "private" }, replyId);
   const at = replyId ? `?reply=${replyId}#reply-${replyId}` : "";
-  const link = site() + (ticket.requesterId ? own : `/request/${guestToken}${at}`);
+  const link = siteUrl() + (ticket.requesterId ? own : `/request/${guestToken}${at}`);
   const about = ticket.requesterId ? `\n\n"${ticket.subject}"` : "";
   return {
     to: ticket.requesterEmail,
@@ -35,7 +34,7 @@ export function commentMail(to: string, ticket: { id: number; subject: string },
   return {
     to,
     subject: line,
-    text: `${line}.\n\n"${ticket.subject}"\n\nOpen it here:\n${site()}${ticketHref({ id: ticket.id, visibility: "public" }, replyId)}\n\nTaskonomy Support`,
+    text: `${line}.\n\n"${ticket.subject}"\n\nOpen it here:\n${siteUrl()}${ticketHref({ id: ticket.id, visibility: "public" }, replyId)}\n\nTaskonomy Support`,
   };
 }
 
@@ -55,6 +54,6 @@ export function teamMails(event: TeamEvent, ticket: TicketInfo, agents: string[]
   return to.map((address) => ({
     to: address,
     subject: `${line}: ${ticket.subject}`,
-    text: `${line}${from}.\n\n${site()}/team/inbox/${ticket.id}`,
+    text: `${line}${from}.\n\n${siteUrl()}/team/inbox/${ticket.id}`,
   }));
 }

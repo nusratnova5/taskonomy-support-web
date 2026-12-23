@@ -1,8 +1,8 @@
 "use client";
 
-import { buttonClass } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
+import { buttonClass } from "@/components/ui/button";
 import type { FormState } from "./actions";
 
 type EditorProps = { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode; saved?: boolean };
@@ -40,16 +40,18 @@ export function DeleteForm({
   id,
   label = "Delete",
   className = "mt-6",
+  linkClass = "text-danger underline",
 }: {
   action: (data: FormData) => Promise<void>;
   id: number;
   label?: ReactNode;
   className?: string;
+  linkClass?: string;
 }) {
   return (
     <form action={action} onSubmit={(event) => { if (!confirm("Delete this? It cannot be undone.")) event.preventDefault(); }} className={className}>
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="text-danger underline">{label}</button>
+      <button type="submit" className={linkClass}>{label}</button>
     </form>
   );
 }

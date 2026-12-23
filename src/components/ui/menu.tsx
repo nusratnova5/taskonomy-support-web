@@ -11,6 +11,7 @@ type Props = {
   label: string;
   value?: string;
   items: Item[];
+  /** Called for a picked item. One that also has an `href` stays a link, for a new tab or without script. */
   onPick?: (value: string) => void;
   disabled?: boolean;
   trigger: ReactNode;
@@ -30,7 +31,7 @@ export function Menu({ label, value, items, onPick, disabled, trigger, className
   const row = (item: Item) => `block w-full truncate rounded-control px-2.5 py-1.5 text-left hover:bg-tint ${item.value === value ? "font-semibold text-brand" : ""}`;
 
   return (
-    <details {...dismiss}>
+    <details className="pop" {...dismiss}>
       <summary aria-label={label} data-tip={tip} data-tip-side={tipSide} className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${disabled ? "pointer-events-none opacity-60" : ""} ${className}`}>
         {trigger}
       </summary>
@@ -38,7 +39,7 @@ export function Menu({ label, value, items, onPick, disabled, trigger, className
       <div tabIndex={-1} className={`absolute ${panel} z-20 mt-1 max-h-64 overflow-y-auto rounded-field border border-border bg-surface p-1 text-sm text-foreground shadow-float`}>
         {items.map((item) =>
           item.href ? (
-            <Link key={item.value} href={item.href} scroll={false} aria-current={item.value === value ? "true" : undefined} onClick={(e) => closeDetails(e.currentTarget)} className={row(item)}>
+            <Link key={item.value} href={item.href} scroll={false} aria-current={item.value === value ? "true" : undefined} onClick={(e) => closeDetails(e.currentTarget)} onNavigate={onPick && ((e) => { e.preventDefault(); onPick(item.value); })} className={row(item)}>
               {item.label}
             </Link>
           ) : (

@@ -12,11 +12,6 @@ function cached() {
   cacheLife("minutes");
 }
 
-export async function topics() {
-  "use cache";
-  cached();
-  return content.listTopics(getDb());
-}
 export async function navTopics() {
   "use cache";
   cached();

@@ -2,7 +2,7 @@
  * How much one customer may post. Admins change these under Limits; the numbers here hold until they do.
  * Sign-in, emails, the contact form, uploads and search have fixed limits of their own, because they protect the site.
  */
-import { HOUR } from "@/lib/form";
+import { DAY, HOUR } from "@/lib/dates";
 
 type Rule = {
   label: string;
@@ -25,7 +25,7 @@ export type LimitKey = (typeof LIMIT_KEYS)[number];
 export const LIMITS: Record<LimitKey, Rule> = {
   publicTickets: {
     label: "Public tickets",
-    hint: "New tickets one customer can put on the forum.",
+    hint: "New tickets one customer can post in the community.",
     amount: 5,
     per: "day",
     counter: "forum-ticket",
@@ -52,7 +52,7 @@ export const LIMITS: Record<LimitKey, Rule> = {
   },
   forumReplies: {
     label: "Replies on other people’s tickets",
-    hint: "On the forum.",
+    hint: "In the community.",
     amount: 20,
     per: "hour",
     counter: "forum-reply",
@@ -71,7 +71,7 @@ export const LIMITS: Record<LimitKey, Rule> = {
 };
 
 export const MAX_LIMIT = 1000;
-export const PERIOD = { day: { ms: 24 * HOUR, label: "a day" }, hour: { ms: HOUR, label: "an hour" } };
+export const PERIOD = { day: { ms: DAY, label: "a day" }, hour: { ms: HOUR, label: "an hour" } };
 
 export type Limit = { on: boolean; amount: number };
 export type Limits = Record<LimitKey, Limit>;

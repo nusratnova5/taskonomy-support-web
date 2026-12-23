@@ -1,17 +1,16 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { AccountDropdown } from "@/components/account-dropdown";
+import { buttonClass } from "@/components/ui/button";
+import { menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
-import { buttonClass } from "@/components/ui/button";
 import { initials } from "@/lib/tickets/thread";
-
-const style = "block w-full whitespace-nowrap rounded-control px-2.5 py-1.5 text-left transition-colors duration-[120ms] hover:bg-tint";
 
 /** `inline` lists the links flat, for the narrow-screen menu that is already a panel. */
 export async function AccountMenu({ inline = false }: { inline?: boolean } = {}) {
   const user = await getSessionUser();
-  if (!user) return <Link href="/login" className={style}>Sign in</Link>;
+  if (!user) return <Link href="/login" className={menuItem}>Sign in</Link>;
   // The page itself still checks; this only decides whether to show the link.
   const role = await getSessionRole();
   // An admin has no menu here: Account and Sign out live in the team area, so this is just the way back.
@@ -26,11 +25,11 @@ export async function AccountMenu({ inline = false }: { inline?: boolean } = {})
   const name = user.name ?? user.email;
   const links = (
     <>
-      <Link href="/tickets" className={style}>My tickets</Link>
-      {role && <Link href="/team/inbox" className={`${style} font-medium text-brand`}>Inbox</Link>}
-      <Link href="/account" className={style}>Account</Link>
+      <Link href="/tickets" className={menuItem}>My tickets</Link>
+      {role && <Link href="/team/inbox" className={`${menuItem} font-medium text-brand`}>Inbox</Link>}
+      <Link href="/account" className={menuItem}>Account</Link>
       <form action={signOut}>
-        <button type="submit" className={`${style} text-muted-foreground`}>Sign out</button>
+        <button type="submit" className={`${menuItem} text-muted-foreground`}>Sign out</button>
       </form>
     </>
   );

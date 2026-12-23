@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { AuthPanel } from "@/components/auth-panel";
 import { field } from "@/components/form-styles";
-import { confirm } from "./actions";
 import { link } from "@/components/ui/styles";
+import { confirm } from "./actions";
 
 export const metadata: Metadata = { title: "Confirm your email", robots: { index: false }, referrer: "no-referrer" };
 
@@ -14,7 +14,7 @@ export default function VerifyEmailPage({ searchParams }: PageProps<"/verify-ema
     <AuthPanel title="Confirm your email">
       <p className="mt-2 text-muted-foreground">Enter the password you chose when you signed up.</p>
       <div className="mt-6">
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<p className="late">Loading…</p>}>
           <Confirm searchParams={searchParams} />
         </Suspense>
       </div>

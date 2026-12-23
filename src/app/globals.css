@@ -109,26 +109,64 @@ body {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* Search results and the search panel open from the box. */
+/*
+ * Opening and closing. Nothing on the site appears or goes in a single frame: a person should see
+ * where it came from and where it went. Four classes, for everything that opens:
+ *   .fold    a <details> that pushes the page down
+ *   .pop     a <details> with a floating list
+ *   .unfold  a block shown and hidden with the `hidden` attribute
+ *   dialog.panel and dialog.drawer
+ * Browsers that cannot animate one of these show it at once, as before.
+ */
 @keyframes open-down { from { opacity: 0; transform: translateY(-6px) scale(0.985); } }
 .search-results { animation: open-down 160ms ease-out; transform-origin: top; }
-dialog[open].panel { animation: open-down 160ms ease-out; }
+
+.fold { interpolate-size: allow-keywords; }
+.fold::details-content { height: 0; overflow: clip; transition: height 200ms ease, content-visibility 200ms allow-discrete; }
+/* Cut off only while it moves, so menus and hover labels inside are whole. */
+.fold[open]::details-content { height: auto; overflow: visible; transition: height 200ms ease, content-visibility 200ms allow-discrete, overflow 0s 200ms allow-discrete; }
+
+.pop::details-content { transition: content-visibility 120ms allow-discrete; }
+.pop > :not(summary) { opacity: 0; pointer-events: none; transform-origin: top; transition: opacity 120ms ease-out; }
+.pop > .bottom-full { transform-origin: bottom; }
+.pop[open] > :not(summary) { opacity: 1; pointer-events: auto; transition: none; animation: pop 140ms ease-out; }
+@keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+
+.unfold { interpolate-size: allow-keywords; transition: height 200ms ease, opacity 200ms ease, display 200ms allow-discrete, overflow 0s 200ms allow-discrete; }
+.unfold[hidden] { height: 0; opacity: 0; overflow: clip; transition: height 200ms ease, opacity 200ms ease, display 200ms allow-discrete; }
+@starting-style { .unfold:not([hidden]) { height: 0; opacity: 0; overflow: clip; } }
+
+dialog:is(.panel, .drawer) { transition: opacity 180ms ease-out, translate 180ms ease-out, display 180ms allow-discrete, overlay 180ms allow-discrete; }
+dialog:is(.panel, .drawer)::backdrop { opacity: 0; transition: opacity 180ms ease-out, display 180ms allow-discrete, overlay 180ms allow-discrete; }
+dialog.panel { opacity: 0; translate: 0 -6px; }
+dialog.drawer { translate: -100% 0; }
+dialog:is(.panel, .drawer)[open] { opacity: 1; translate: none; }
+dialog:is(.panel, .drawer)[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog.panel[open] { opacity: 0; translate: 0 -6px; }
+  dialog.drawer[open] { translate: -100% 0; }
+  dialog:is(.panel, .drawer)[open]::backdrop { opacity: 0; }
+}
+
+/* "Loading…" waits a moment, so a quick page never flashes it. */
+@keyframes appear { from { opacity: 0; } }
+.late { animation: appear 200ms ease-out 300ms backwards; }
+
+/* `*` does not reach these. On their own, because an old browser drops a whole rule it cannot read. */
+@media (prefers-reduced-motion: reduce) {
+  ::details-content { transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+  ::backdrop { transition-duration: 0.01ms !important; }
+}
 
 /* The home page settles in once. Text stays readable while it moves. */
 @keyframes settle { from { opacity: 0.6; transform: translateY(8px); } }
 .settle { animation: settle 300ms ease-out backwards; }
 .settle-late { animation-delay: 100ms; }
-
-@keyframes open-right { from { transform: translateX(-100%); } }
-dialog[open].drawer { animation: open-right 200ms ease-out; }
-
-/* Question rows open smoothly where the browser can animate to the natural height. */
-.fold::details-content { height: 0; overflow: hidden; transition: height 200ms ease, content-visibility 200ms allow-discrete; interpolate-size: allow-keywords; }
-.fold[open]::details-content { height: auto; }
 
 ::view-transition-group(.page),
 ::view-transition-old(.page),

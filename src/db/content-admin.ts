@@ -1,12 +1,12 @@
 /** Team writes. Callers must have checked that the actor is an agent. */
 import { and, eq, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { slugify } from "@/lib/content/slug";
-import type { Database } from "./client";
+import type { Database, Tx } from "./client";
 import { articles, auditLog, faqs, topics } from "./schema";
 
 export type Result = { id: number } | { error: string };
 type Status = "draft" | "published";
-type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export type ArticleInput = { id?: number; version?: string; topicId: number; slug: string; title: string; body: string; status: Status; position: number };
 export type FaqInput = { id?: number; version?: string; topicId: number; question: string; answer: string; status: Status; position: number };
@@ -14,14 +14,16 @@ export type TopicInput = { id?: number; slug: string; title: string; position: n
 
 const UNIQUE = "23505";
 const FOREIGN_KEY = "23503";
+const RESTRICTED = "23001";
 const NO_ADDRESS = "Give it an address using letters or numbers.";
+const IN_USE = "Move or delete its guides and FAQs first.";
 export const GONE = "That item no longer exists.";
 export const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
 
 const address = (text: string) => slugify(text).slice(0, 100).replace(/-+$/, "");
 
 /** `version` is the updatedAt the editor was opened with. JavaScript keeps milliseconds only. */
-const unchanged = (column: typeof articles.updatedAt | typeof faqs.updatedAt, version?: string) =>
+export const unchanged = (column: PgColumn, version?: string) =>
   version ? sql`date_trunc('milliseconds', ${column}) = ${version}::timestamptz` : undefined;
 
 const code = (error: unknown): string | undefined =>
@@ -132,7 +134,7 @@ export const deleteTopic = (db: Database, actor: string, id: number) =>
     db,
     actor,
     "delete topic",
-    { [FOREIGN_KEY]: "Move or delete its guides and FAQs first.", "23001": "Move or delete its guides and FAQs first." },
+    { [FOREIGN_KEY]: IN_USE, [RESTRICTED]: IN_USE },
     async (tx) => {
       const [row] = await tx.delete(topics).where(eq(topics.id, id)).returning({ id: topics.id, target: topics.slug });
       return row;

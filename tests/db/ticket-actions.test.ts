@@ -62,19 +62,19 @@ it("is private when the form says nothing or something odd", async () => {
 });
 
 it("opens a public ticket on the forum", async () => {
-  await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/1");
+  await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/1");
   expect(await db.select().from(tickets)).toMatchObject([{ visibility: "public" }]);
 });
 
 it("allows five public tickets a day, and private ones after that", async () => {
-  for (let i = 0; i < 5; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/");
+  for (let i = 0; i < 5; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/");
   expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 5 public tickets a day. Choose Private, or try again tomorrow." });
   await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
 });
 
 it("follows the limits an admin set for new tickets", async () => {
   await saveLimits(db, "boss@x.com", { publicTickets: { on: true, amount: 7 }, tickets: { on: true, amount: 8 } });
-  for (let i = 0; i < 7; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/");
+  for (let i = 0; i < 7; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/");
   expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 7 public tickets a day. Choose Private, or try again tomorrow." });
   expect(await submitTicket({}, form(ticket))).toEqual({ error: "You can open 8 tickets an hour. Please try again later." });
   await saveLimits(db, "boss@x.com", { tickets: { on: false } });
@@ -102,4 +102,20 @@ it("cannot be fooled by a made-up visitor address", async () => {
   }
   expect(results[5]).toHaveProperty("error");
   forwarded = "1.2.3.4";
+});
+
+it("asks for another topic when the chosen one was deleted meanwhile", async () => {
+  expect((await submitTicket({}, form({ ...ticket, topicId: "999" }))).error).toBe("That topic no longer exists. Choose another one.");
+  expect(await db.select().from(tickets)).toHaveLength(0);
+});
+
+it("never cuts an emoji in half in the subject of a contact request", async () => {
+  await submitContact({}, form({ name: "Eve", email: "eve@x.com", message: `${"a".repeat(79)}😀 more` }));
+  const [saved] = await db.select().from(tickets);
+  expect(saved.subject).toBe(`Contact form: ${"a".repeat(79)}`);
+});
+
+it("saves text without the NUL characters a script can send", async () => {
+  await submitContact({}, form({ name: "E\0ve", email: "eve@x.com", message: "Hel\0lo" }));
+  expect(await db.select().from(tickets)).toMatchObject([{ requesterName: "Eve", subject: "Contact form: Hello" }]);
 });

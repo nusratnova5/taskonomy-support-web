@@ -43,8 +43,10 @@ export function LimitRow({ name, limit }: { name: LimitKey; limit: Limit }) {
           <span role="status">{on ? PERIOD[per].label : "No limit"}</span>
         </div>
       </div>
-      {!on && emails && (
-        <p className="mt-2 ml-13 rounded-field border border-warning bg-warning/10 px-3 py-2 text-sm">Without a limit, one account can post as much as it likes, and every post sends emails.</p>
+      {emails && (
+        <div hidden={on} className="unfold">
+          <p className="mt-2 ml-13 rounded-field border border-warning bg-warning/10 px-3 py-2 text-sm">Without a limit, one account can post as much as it likes, and every post sends emails.</p>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, useState, ViewTransition, type ReactNode } from "react";
 
 /** The team area has its own slim header and uses the whole window. */
 const isTeam = (path: string) => path === "/team" || path.startsWith("/team/");
@@ -21,9 +21,17 @@ export function HideOnTeam({ children }: { children: ReactNode }) {
 const PUBLIC = "mx-auto w-full max-w-6xl flex-1 px-4 py-10";
 
 function Current({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const [settled, setSettled] = useState(path);
+  // Once the new page has been drawn, it counts as the one we are on.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSettled(path));
+    return () => cancelAnimationFrame(frame);
+  }, [path]);
   return (
-    <main id="main" className={isTeam(usePathname()) ? "flex w-full flex-1 flex-col" : PUBLIC}>
-      {children}
+    <main id="main" className={isTeam(path) ? "flex w-full flex-1 flex-col" : PUBLIC}>
+      {/* A short crossfade to another page; header and footer stay still. A change within a page, such as a filter or a like, must not fade all of it. */}
+      <ViewTransition default={path === settled ? "none" : "page"}>{children}</ViewTransition>
     </main>
   );
 }

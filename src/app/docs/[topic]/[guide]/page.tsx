@@ -8,6 +8,7 @@ import { RowLink } from "@/components/ui/row-link";
 import { article as getArticle } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 import { headings } from "@/lib/content/headings";
+import { clip } from "@/lib/text";
 import { Rating } from "./rating";
 
 type Props = PageProps<"/docs/[topic]/[guide]">;
@@ -20,10 +21,10 @@ const load = async (params: Props["params"]) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await load(params);
   if (!article) return { title: "Not found" };
-  return { title: article.title, description: article.body.replace(/[#*_`>\[\]]/g, "").slice(0, 155) };
+  return { title: article.title, description: clip(article.body.replace(/[#*_`>\[\]]/g, ""), 155) };
 }
 
-// Checked before anything is sent, so a missing page answers 404.
+// Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
 export const instant = false;
 
 export default async function GuidePage({ params }: Pick<Props, "params">) {

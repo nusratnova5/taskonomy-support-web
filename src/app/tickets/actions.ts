@@ -4,14 +4,15 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
-import { FilesGone, Refused } from "@/db/conversation";
+import { Refused } from "@/db/conversation";
 import { overLimit } from "@/db/limits";
 import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
-import { fileIds, parentId, required, rowId, type FormState } from "@/lib/form";
+import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
+import { withoutNul } from "@/lib/text";
 import { VISIBILITIES } from "@/lib/tickets/rules";
 
 const ticket = z.object({
@@ -40,7 +41,7 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
       topicId: parsed.data.topicId ?? null,
     });
   } catch (error) {
-    if (error instanceof FilesGone) return { error: error.message };
+    if (error instanceof Refused) return { error: error.message };
     throw error;
   }
   tellCustomer("received", created);
@@ -67,8 +68,7 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
   }
   if (!updated) return { error: "This ticket is closed. Please open a new one." };
   tellReply(updated, "customer");
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
+  return succeed(state);
 }
 
 export async function closeTicket(data: FormData) {
@@ -81,13 +81,12 @@ export async function closeTicket(data: FormData) {
 export async function rateTicket(state: FormState, data: FormData): Promise<FormState> {
   const user = await requireUser("/tickets");
   const parsed = z
-    .object({ id: rowId, rating: z.coerce.number({ error: "Choose a rating." }).int().min(1, "Choose a rating.").max(5), comment: z.string().trim().max(1000).default("") })
+    .object({ id: rowId, rating: z.coerce.number({ error: "Choose a rating." }).int().min(1, "Choose a rating.").max(5), comment: z.string().overwrite(withoutNul).trim().max(1000).default("") })
     .safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const saved = await mine.rateMyTicket(getDb(), user.id, parsed.data.id, parsed.data.rating, parsed.data.comment);
   if (!saved) return { error: "This ticket cannot be rated." };
-  refresh();
-  return { sent: (state.sent ?? 0) + 1 };
+  return succeed(state);
 }
 
 export async function suggest(subject: string) {

@@ -1,10 +1,10 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 import { pageTitle } from "@/components/ui/styles";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { RowLink } from "@/components/ui/row-link";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { LocalTime } from "@/components/local-time";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "My tickets", robots: { index: false 
 
 export default function TicketsPage() {
   return (
-    <Suspense fallback={<p>Loading…</p>}>
+    <Suspense fallback={<p className="late">Loading…</p>}>
       <Tickets />
     </Suspense>
   );

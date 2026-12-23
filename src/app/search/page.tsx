@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import { logSearch, searchContent } from "@/db/search";
+import { readParams } from "@/lib/params";
 import { visitorAddress } from "@/lib/visitor";
 
 export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
@@ -30,8 +31,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
   // Without this the component also runs while the page is pre-built, counting twice.
   await connection();
-  const { q } = await searchParams;
-  const query = (typeof q === "string" ? q : "").trim().slice(0, 200);
+  const query = readParams(await searchParams).text("q").slice(0, 200);
   if (query && !(await hit(getDb(), `search:${await visitorAddress()}`, 60, 60_000))) {
     return (
       <>

@@ -19,3 +19,16 @@ it("uses the three corner sizes, or a full round", () =>
   expect(breaking(/rounded(-[trblse]{1,2})?-(\[|sm\b|md\b|lg\b|xl\b|\dxl\b)/)).toEqual([]));
 it("takes colours from the tokens", () => expect(breaking(/oklch\(|#[0-9a-fA-F]{6}\b/)).toEqual([]));
 it("writes the page title style in one place", () => expect(breaking(/text-title/, ["components/ui/styles.ts"])).toEqual([]));
+
+/** The opening tags of one element, with their file, also when they span lines or hold an arrow function. */
+const tags = (name: string) =>
+  files.flatMap((file) => [...readFileSync(`src/${file}`, "utf8").matchAll(new RegExp(`^\\s*<${name}\\b[\\s\\S]*?className="([^"]*)"`, "gm"))].map((match) => ({ file, className: match[1] })));
+const count = (name: string) => files.reduce((sum, file) => sum + [...readFileSync(`src/${file}`, "utf8").matchAll(new RegExp(`^\\s*<${name}\\b`, "gm"))].length, 0);
+
+it("opens and closes everything smoothly", () => {
+  for (const [name, rule] of [["details", /\b(fold|pop)\b/], ["dialog", /\b(panel|drawer)\b/]] as const) {
+    expect(tags(name)).toHaveLength(count(name));
+    expect(tags(name).filter((tag) => !rule.test(tag.className))).toEqual([]);
+  }
+});
+it("never flashes a loading line", () => expect(breaking(/<p(?![^>]*\blate\b)[^>]*>Loading…/)).toEqual([]));

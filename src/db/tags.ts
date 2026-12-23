@@ -1,5 +1,6 @@
 /** Ticket tags. Callers must have checked that the actor is on the team (an admin to rename or delete). */
 import { asc, count, eq, inArray, and, sql } from "drizzle-orm";
+import { withoutNul } from "@/lib/text";
 import type { Database } from "./client";
 import { auditLog, tags, tickets, ticketTags } from "./schema";
 import { visible, type Reach } from "./scope";
@@ -8,7 +9,7 @@ export type Tag = { id: number; name: string };
 export const MAX_TAG = 30;
 
 export function cleanTag(name: string): string | null {
-  const tidy = name.replaceAll("\0", "").trim().replace(/\s+/g, " ");
+  const tidy = withoutNul(name).trim().replace(/\s+/g, " ");
   return tidy && tidy.length <= MAX_TAG ? tidy : null;
 }
 

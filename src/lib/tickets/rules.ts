@@ -11,6 +11,9 @@ export const STATUS_LABEL: Record<Status, string> = { open: "Open", waiting: "Wa
 export const TEAM_STATUS_LABEL: Record<Status, string> = { ...STATUS_LABEL, waiting: "Waiting for customer" };
 export const PRIORITY_LABEL: Record<Priority, string> = { low: "Low", normal: "Normal", urgent: "Urgent" };
 
+export const STATUS_OPTIONS = STATUSES.map((status) => ({ value: status, label: TEAM_STATUS_LABEL[status] }));
+export const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({ value: priority, label: PRIORITY_LABEL[priority] }));
+
 export const MAX_FILES = 5;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const CLOSE_AFTER_DAYS = 7;

@@ -16,7 +16,7 @@ export function AdminPage({ children, ...header }: Props) {
 
 /** Shown while a team page loads, with the same gutter so nothing jumps. */
 export function AdminLoading() {
-  return <p role="status" className="px-4 py-6 text-muted-foreground sm:px-6 lg:px-8">Loading…</p>;
+  return <p role="status" className="late px-4 py-6 text-muted-foreground sm:px-6 lg:px-8">Loading…</p>;
 }
 
 /** The heading of a card in a team page: a title, an optional count and one action. */

@@ -1,21 +1,20 @@
 import { Tag } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page";
 import { buttonClass } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { getDb } from "@/db/client";
 import { listTags } from "@/db/tags";
 import { listTeam } from "@/db/team";
 import { TEAM_PAGES } from "@/lib/team/pages";
-import { requireAgent } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { addMember, deleteTicketTag, dropMember, mergeTicketTag, renameTicketTag } from "./actions";
 
 export const metadata: Metadata = { title: "Team", robots: { index: false } };
@@ -29,8 +28,7 @@ export default function MembersPage({ searchParams }: PageProps<"/team/members">
 }
 
 async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchParams">) {
-  const me = await requireAgent();
-  if (me.role !== "admin") notFound();
+  const me = await requireAdmin();
   const [team, tags] = await Promise.all([listTeam(getDb()), listTags(getDb())]);
   // "Change" on a row comes back here with that address, which fills the form below.
   const { edit, tag: tagParam } = await searchParams;

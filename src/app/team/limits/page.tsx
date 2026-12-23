@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { LimitRow } from "@/components/limits/limit-row";
@@ -8,7 +7,7 @@ import { AdminLoading, AdminPage, CardHeader } from "@/components/ui/admin-page"
 import { Panel } from "@/components/ui/panel";
 import { getDb } from "@/db/client";
 import { limitChanges, readLimits } from "@/db/limits";
-import { requireAgent } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { LIMIT_KEYS, LIMITS } from "@/lib/limits";
 import { changeLimits } from "./actions";
 
@@ -23,8 +22,7 @@ export default function LimitsPage() {
 }
 
 async function Limits() {
-  const me = await requireAgent();
-  if (me.role !== "admin") notFound();
+  await requireAdmin();
   const [limits, changes] = await Promise.all([readLimits(getDb()), limitChanges(getDb())]);
   return (
     <AdminPage title="Limits" description="How much one customer can post. Changes apply straight away.">

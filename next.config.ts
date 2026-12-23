@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   // A self-contained server for the Docker image.
@@ -17,6 +16,8 @@ const nextConfig: NextConfig = {
     { source: "/admin", destination: "/team/inbox", permanent: true },
     { source: "/admin/:path*", destination: "/team/:path*", permanent: true },
     { source: "/team", destination: "/team/inbox", permanent: true },
+    // The community used to be called the forum. Emails already sent link there.
+    { source: "/forum/:path*", destination: "/community/:path*", permanent: true },
   ],
   headers: async () => [
     {

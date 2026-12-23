@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { chip, sectionTitle } from "@/components/ui/styles";
 import type { Thread, ThreadSort } from "@/db/thread";
+import { repliesLabel } from "@/lib/forum/group";
 import { Post, PostBody, type PostContext } from "./post";
 import { Replies } from "./replies";
 import { Reply } from "./reply";
@@ -61,7 +62,7 @@ export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSu
             return (
               <li key={answer.id} id={`reply-${answer.id}`} className="scroll-mt-6 rounded-panel border border-border bg-surface p-4 target:border-brand sm:p-5">
                 <Post post={answer} context={context} />
-                <Replies key={String(holdsOpen)} count={replies.length} startOpen={holdsOpen}>
+                <Replies key={String(holdsOpen)} count={replies.length} label={repliesLabel(replies)} startOpen={holdsOpen}>
                   <ol className="mt-3 space-y-5 border-l-2 border-border pl-4 sm:ml-4 sm:pl-6">
                     {replies.map((nested) => (
                       <li key={nested.id} id={`reply-${nested.id}`} className="scroll-mt-6 rounded-field target:outline-2 target:outline-offset-8 target:outline-brand">

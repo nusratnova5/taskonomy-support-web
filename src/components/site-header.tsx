@@ -12,6 +12,7 @@ function Links() {
   return (
     <>
       <NavLink href="/faq">FAQ</NavLink>
+      <NavLink href="/forum">Forum</NavLink>
       <NavLink href="/changelog">What&apos;s new</NavLink>
       <NavLink href="/docs">Docs</NavLink>
     </>

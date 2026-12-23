@@ -12,5 +12,9 @@ export const dismiss = {
   },
 };
 
-/** Closes the dropdown that contains the element, once something in it is picked. */
-export const closeDetails = (element: HTMLElement) => element.closest("details")?.removeAttribute("open");
+/** Closes the dropdown that contains the element, once something in it is picked. Its button takes the focus, which would be lost otherwise. */
+export function closeDetails(element: HTMLElement) {
+  const details = element.closest("details");
+  details?.removeAttribute("open");
+  details?.querySelector("summary")?.focus();
+}

@@ -55,8 +55,8 @@ export function Like({ messageId, likes, liked, mine, signIn }: Props) {
           <Heart aria-hidden className="size-4.5" />
         </Link>
       ) : mine ? null : (
-        <button type="button" onClick={press} aria-label={`${shown.liked ? "Unlike" : "Like"}${count}`} data-tip={shown.liked ? "Unlike" : "Like"} data-tip-side="start" className={`${iconButton} ${shown.liked ? "text-brand" : ""}`}>
-          <Heart aria-hidden className={`size-4.5 ${shown.liked ? "fill-current" : ""}`} />
+        <button type="button" onClick={press} aria-label={`${shown.liked ? "Unlike" : "Like"}${count}`} data-tip={shown.liked ? "Unlike" : "Like"} data-tip-side="start" className={iconButton}>
+          <Heart aria-hidden className={`size-4.5 ${shown.liked ? "fill-current text-brand" : ""}`} />
         </button>
       )}
       {shown.likes > 0 && <span className="order-1 ml-auto text-sm text-muted-foreground">{say(shown.likes)}</span>}

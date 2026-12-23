@@ -19,7 +19,7 @@ export function ForumFilters({ query, topics }: { query: ForumQuery; topics: { i
       <form action="/forum" className="grid gap-4 border-t border-border p-4 sm:grid-cols-3 sm:p-5">
         <label className="block sm:col-span-3">
           Search
-          <input type="search" name="q" defaultValue={query.q} maxLength={200} placeholder="Words in a question or an answer" className={field} />
+          <input type="search" name="q" defaultValue={query.q} maxLength={200} autoComplete="off" placeholder="Words in a question or an answer…" className={field} />
         </label>
         <label className="block">
           Topic

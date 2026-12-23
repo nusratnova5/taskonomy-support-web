@@ -63,10 +63,11 @@ export default async function HomePage() {
       <Panel className="mt-14 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-semibold">Still stuck?</h2>
-          <p className="text-muted-foreground">Send the team a ticket and follow the answer here.</p>
+          <p className="text-muted-foreground">See what others have asked, or send the team a ticket and follow the answer here.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/tickets/new" className={buttonClass()}>Open a ticket</Link>
+          <Link href="/forum" className={buttonClass("secondary")}>Browse the forum</Link>
           <Link href="/contact" className={buttonClass("secondary")}>Cannot sign in?</Link>
         </div>
       </Panel>

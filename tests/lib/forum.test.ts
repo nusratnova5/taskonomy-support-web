@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupReplies } from "@/lib/forum/group";
+import { groupReplies, repliesLabel } from "@/lib/forum/group";
 import { publicName, publicStatus, repliesClosed } from "@/lib/forum/public";
 import { forumHref, parseForum, ticketHref } from "@/lib/forum/query";
 import { ago } from "@/lib/tickets/display";
@@ -75,4 +75,13 @@ it("tells the time the way people do", () => {
   ]);
   expect(before(60 * 24 * 40)).toBe("13 Nov");
   expect(before(60 * 24 * 400)).toBe("18 Nov 2025");
+});
+
+it("counts only the replies that can still be read", () => {
+  const read = { body: "Hi" };
+  const removed = { body: null };
+  expect(repliesLabel([read])).toBe("1 reply");
+  expect(repliesLabel([read, removed, read])).toBe("2 replies");
+  expect(repliesLabel([removed])).toBe("1 removed reply");
+  expect(repliesLabel([removed, removed])).toBe("2 removed replies");
 });

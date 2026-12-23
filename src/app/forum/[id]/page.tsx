@@ -73,14 +73,14 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
         <div className="mt-8 border-t border-border pt-6">
           {/* Moved left over the gaps that each form keeps for its messages. */}
           <div className="-ml-4 flex flex-wrap items-start gap-1">
-          {!finished && (
-            <ActionForm inline action={markSolved} submit="Mark as solved">
+            {!finished && (
+              <ActionForm inline action={markSolved} submit="Mark as solved">
+                <input type="hidden" name="id" value={id} />
+              </ActionForm>
+            )}
+            <ActionForm inline action={makeMyTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the forum and cannot be made public again.">
               <input type="hidden" name="id" value={id} />
             </ActionForm>
-          )}
-          <ActionForm inline action={makeMyTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the forum and cannot be made public again.">
-            <input type="hidden" name="id" value={id} />
-          </ActionForm>
           </div>
         </div>
       )}

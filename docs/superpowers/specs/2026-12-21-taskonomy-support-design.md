@@ -25,7 +25,7 @@ Give Taskonomy customers one place, `support.taskonomy.app`, to:
 
 - Live chat or phone support.
 - AI answers (the assistant on taskonomy.app can be connected later).
-- Community forum.
+- Community forum. Added later: see `2026-12-23-forum-design.md`.
 - Languages other than English.
 - Seeing other people's tickets, including for workspace owners.
 

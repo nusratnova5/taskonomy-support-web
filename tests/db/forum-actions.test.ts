@@ -178,3 +178,12 @@ it("lets only the asker solve it or make it private", async () => {
   await expect(forum.makeMyTicketPrivate({}, form({ id }))).rejects.toThrow("redirect:/tickets/1");
   expect(await ticket(id)).toMatchObject({ status: "solved", visibility: "private" });
 });
+
+it("takes the asker to the private page when the ticket turned private while they were writing", async () => {
+  await db.update(tickets).set({ visibility: "private" }).where(eq(tickets.id, id));
+  signedIn = ann;
+  const posting = forum.postReply({}, form({ id, body: "More" }));
+  await expect(posting).rejects.toThrow(/^redirect:\/tickets\/1\?reply=\d+#reply-\d+$/);
+  expect(await last()).toMatchObject({ body: "More", authorKind: "customer" });
+  expect(told).toHaveBeenCalledWith(expect.objectContaining({ id }), "customer");
+});

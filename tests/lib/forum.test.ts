@@ -22,8 +22,15 @@ describe("public names", () => {
       expect(publicName(bad, "agent")).toBe("Taskonomy team");
     }
   });
+  it("never lets a customer look like the team", () => {
+    for (const posing of ["Taskonomy team", "taskonomy  TEAM", "Taskonomy", "TaskonomySupport", "Taskonomy Admin", "\u200bTaskonomy team", "Ｔaskonomy team"]) {
+      expect(publicName(posing, "customer")).toBe("Taskonomy user");
+      expect(publicName(posing, "member")).toBe("Taskonomy user");
+    }
+  });
   it("leaves the stand-in names whole", () => {
     expect(publicName("Taskonomy team", "agent")).toBe("Taskonomy team");
+    expect(publicName("Taskonomy Team", "agent")).toBe("Taskonomy team");
     expect(publicName("Taskonomy user", "member")).toBe("Taskonomy user");
   });
 });

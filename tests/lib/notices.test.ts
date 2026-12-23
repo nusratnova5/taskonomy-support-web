@@ -14,11 +14,11 @@ it("writes to the assigned agent, or to everyone", () => {
   expect(teamMails("reply", { ...ticket, assignee: "b@x.com" }, ["a@x.com"]).map((m) => m.to)).toEqual(["b@x.com"]);
 });
 
-it("sends the customer to the page their ticket is on, at the new reply", () => {
+it("sends the customer to the address that keeps working when their ticket turns private", () => {
   const own = { ...ticket, requesterId: "11111111-1111-4111-8111-111111111111" };
   expect(customerMail("replied", own, undefined, 12).text).toContain("/tickets/7?reply=12#reply-12");
-  expect(customerMail("replied", { ...own, visibility: "public" }, undefined, 12).text).toContain("/forum/7?reply=12#reply-12");
-  expect(customerMail("received", { ...own, visibility: "public" }).text).toMatch(/\/forum\/7\n/);
+  expect(customerMail("replied", { ...own, visibility: "public" }, undefined, 12).text).toContain("/tickets/7?reply=12#reply-12");
+  expect(customerMail("received", { ...own, visibility: "public" }).text).toMatch(/\/tickets\/7\n/);
   expect(customerMail("replied", ticket, "tok", 12).text).toContain("/request/tok?reply=12#reply-12");
 });
 

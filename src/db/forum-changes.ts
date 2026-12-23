@@ -49,6 +49,9 @@ const emailOf = (actor: Actor) => ("agent" in actor ? actor.agent.email : actor.
 /** Takes a customer's reply off the forum. The text is kept for the team. False if this person may not. */
 export async function removeReply(db: Database, actor: Actor, messageId: number): Promise<boolean> {
   return db.transaction(async (tx) => {
+    // The ticket is locked first, as when replying. The other way round, removing a reply while someone answers it would deadlock.
+    const ticketOf = tx.select({ id: ticketMessages.ticketId }).from(ticketMessages).where(eq(ticketMessages.id, messageId));
+    await tx.select({ id: tickets.id }).from(tickets).where(inArray(tickets.id, ticketOf)).for("update");
     const [message] = await tx
       .select({ ticketId: ticketMessages.ticketId })
       .from(ticketMessages)

@@ -17,8 +17,10 @@ const LINES: Record<Event, (id: number) => string> = {
 /** Visitors' emails carry no words the visitor typed, so the form cannot be used to send text. */
 export function customerMail(event: Event, ticket: TicketInfo, guestToken?: string, replyId?: number): Mail {
   const line = LINES[event](ticket.id);
+  // Always the /tickets address: it forwards to the forum while the ticket is public, and still works once it is private.
+  const own = ticketHref({ id: ticket.id, visibility: "private" }, replyId);
   const at = replyId ? `?reply=${replyId}#reply-${replyId}` : "";
-  const link = site() + (ticket.requesterId ? ticketHref(ticket, replyId) : `/request/${guestToken}${at}`);
+  const link = site() + (ticket.requesterId ? own : `/request/${guestToken}${at}`);
   const about = ticket.requesterId ? `\n\n"${ticket.subject}"` : "";
   return {
     to: ticket.requesterEmail,

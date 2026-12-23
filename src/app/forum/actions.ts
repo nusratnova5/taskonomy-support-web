@@ -11,6 +11,7 @@ import { hit } from "@/db/rate-limit";
 import { closeStale, isMyTicket, replyAsCustomer } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, HOUR, parentId, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
+import { ticketHref } from "@/lib/forum/query";
 import { tellReply } from "@/lib/mail/notify";
 
 // Every action checks the person itself; a page check does not protect an action.
@@ -46,6 +47,8 @@ export async function postReply(state: FormState, data: FormData): Promise<FormS
   }
   if (!saved) return { error: "This ticket is no longer open for replies." };
   tellReply(saved, mine ? "customer" : "member");
+  // It turned private while they were writing: this page is gone, and their reply is on the other one.
+  if (saved.visibility === "private") redirect(ticketHref(saved, saved.messageId));
   return next(state);
 }
 

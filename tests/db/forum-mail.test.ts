@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import * as team from "@/db/agent-tickets";
 import type { Saved } from "@/db/conversation";
 import { makePrivate, replyAsMember } from "@/db/forum-changes";
-import { agents, tickets } from "@/db/schema";
+import { agents, tickets, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { ann, ask, block, bob, boss, cat, people, removed } from "./forum-seed";
 import { close, db, empty, setup } from "./helpers";
@@ -81,4 +81,14 @@ it("never quotes a message, and gives a visitor a working private link", async (
   const [mail] = await replyMails(db, saved, "agent");
   const token = /\/request\/([\w-]+)\?/.exec(mail.text)![1];
   expect(await mine.getGuestTicket(db, token)).toMatchObject({ id: guest.id });
+});
+
+it("writes once, and never to the author, when someone on the team is the one who asked", async () => {
+  await db.insert(users).values({ id: boss.id, email: boss.email, name: boss.name });
+  id = await ask("Mine", "public", boss);
+  const own = [boss.email, "New reply on your request"];
+  expect(await sent(await member(bob), "member")).toEqual([own]);
+  expect(await sent(await agent(), "agent")).toEqual([]);
+  const followUp = (await mine.replyAsCustomer(db, boss, id, "BODYTEXT", []))!;
+  expect(await sent(followUp, "customer")).toEqual([]);
 });

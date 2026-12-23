@@ -18,7 +18,11 @@ const STAND_IN: Record<Author, string> = { customer: "Taskonomy user", member: "
 export function publicName(name: string | null, kind: Author): string {
   const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (!words.length || /[@＠﹫]/.test(name!)) return STAND_IN[kind];
-  if (words.length === 1 || Object.values(STAND_IN).includes(words.join(" "))) return words.join(" ");
+  // People choose their own name, so a customer who takes ours is not shown with it.
+  const plain = words.join(" ").normalize("NFKC").replace(/\p{Cf}/gu, "").toLowerCase();
+  if (kind !== "agent" && plain.startsWith("taskonomy")) return STAND_IN[kind];
+  if (plain === STAND_IN[kind].toLowerCase()) return STAND_IN[kind];
+  if (words.length === 1) return words[0];
   // By code point, so a letter outside the basic range is not cut in half.
   return `${words[0]} ${[...words.at(-1)!][0].toUpperCase()}.`;
 }

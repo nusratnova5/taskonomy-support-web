@@ -2,6 +2,7 @@ import { and, eq, like } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import * as team from "@/db/agent-tickets";
 import { fileFor } from "@/db/attachments";
+import { ParentGone } from "@/db/conversation";
 import { forumPaths, getForumTicket, listForum } from "@/db/forum";
 import { makePrivate, removeReply, replyAsMember, setLike, solveMyTicket } from "@/db/forum-changes";
 import { agents, attachments, auditLog, ticketMessages, tickets, users } from "@/db/schema";
@@ -154,4 +155,14 @@ it("shows a rating only to the person who gave it", async () => {
   await mine.rateMyTicket(db, ann.id, id, 4, "");
   expect(await mine.myRating(db, ann.id, id)).toBe(4);
   expect(await mine.myRating(db, bob.id, id)).toBeNull();
+});
+
+it("a reply and the removal of what it answers can happen at the same moment", async () => {
+  for (let i = 0; i < 15; i++) {
+    const target = (await replyAsMember(db, bob, id, "spam", null))!.messageId;
+    const [answered, gone] = await Promise.allSettled([replyAsMember(db, cat, id, "answer", target), removeReply(db, { agent: boss }, target)]);
+    expect(gone).toMatchObject({ status: "fulfilled", value: true });
+    // Either the answer came first, or it is refused with a reason.
+    if (answered.status === "rejected") expect(answered.reason).toBeInstanceOf(ParentGone);
+  }
 });

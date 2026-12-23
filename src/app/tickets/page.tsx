@@ -9,6 +9,7 @@ import { LocalTime } from "@/components/local-time";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
+import { ticketHref } from "@/lib/forum/query";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
 
 export const metadata: Metadata = { title: "My tickets", robots: { index: false } };
@@ -40,11 +41,12 @@ async function Tickets() {
         {list.map((ticket) => (
           <li key={ticket.id}>
             <RowLink
-              href={`/tickets/${ticket.id}`}
+              href={ticketHref(ticket)}
               title={`#${ticket.id} ${ticket.subject}`}
               meta={
                 <>
                   <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>
+                  <Badge>{ticket.visibility === "public" ? "Public" : "Private"}</Badge>
                   <LocalTime iso={ticket.updatedAt.toISOString()} />
                 </>
               }

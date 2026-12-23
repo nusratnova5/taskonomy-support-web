@@ -10,13 +10,19 @@ import { suggestGuides } from "@/db/search";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, HOUR, required, rowId, TOO_MANY, type FormState } from "@/lib/form";
+import { ticketHref } from "@/lib/forum/query";
 import { tellCustomer, tellReply, tellTeam } from "@/lib/mail/notify";
+import { VISIBILITIES } from "@/lib/tickets/rules";
+
+const PUBLIC_A_DAY = 5;
 
 const ticket = z.object({
   topicId: rowId.optional().catch(undefined),
   subject: required(150, "subject"),
   body: required(10_000, "description"),
   attachments: fileIds,
+  // Anything but a clear choice of public is private.
+  visibility: z.enum(VISIBILITIES).catch("private"),
 });
 
 export async function submitTicket(_: FormState, data: FormData): Promise<FormState> {
@@ -25,6 +31,9 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
   if (!(await hit(db, `ticket:${user.id}`, 10, HOUR))) return { error: TOO_MANY };
+  if (parsed.data.visibility === "public" && !(await hit(db, `forum-ticket:${user.id}`, PUBLIC_A_DAY, 24 * HOUR))) {
+    return { error: `You can open ${PUBLIC_A_DAY} public tickets a day. Choose Private, or try again tomorrow.` };
+  }
 
   let created;
   try {
@@ -40,7 +49,7 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   }
   tellCustomer("received", created);
   tellTeam("new", created);
-  redirect(`/tickets/${created.id}`);
+  redirect(ticketHref(created));
 }
 
 export async function submitReply(state: FormState, data: FormData): Promise<FormState> {

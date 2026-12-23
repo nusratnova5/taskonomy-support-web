@@ -53,6 +53,24 @@ it("saves no workspace details, whatever the form sends", async () => {
   expect(told).toHaveBeenCalledTimes(2);
 });
 
+it("is private when the form says nothing or something odd", async () => {
+  for (const visibility of [undefined, "", "x", "PUBLIC"]) {
+    await expect(submitTicket({}, form({ ...ticket, ...(visibility !== undefined && { visibility }) }))).rejects.toThrow("redirect:/tickets/");
+  }
+  expect((await db.select().from(tickets)).map((t) => t.visibility)).toEqual(["private", "private", "private", "private"]);
+});
+
+it("opens a public ticket on the forum", async () => {
+  await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/1");
+  expect(await db.select().from(tickets)).toMatchObject([{ visibility: "public" }]);
+});
+
+it("allows five public tickets a day, and private ones after that", async () => {
+  for (let i = 0; i < 5; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/forum/");
+  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 5 public tickets a day. Choose Private, or try again tomorrow." });
+  await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
+});
+
 const contact = (email: string, extra: Record<string, string> = {}) => submitContact({}, form({ name: "V", email, message: "Locked out", ...extra }));
 
 it("ignores scripts that fill the hidden field", async () => {

@@ -52,6 +52,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     choice("topic", "Topic", "topicId", [["", "Any topic"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]),
     choice("assignee", "Assignee", "assignee", [["", "Anyone"], ["none", "Unassigned"], ...emails.map((e): [string, string] => [e, e])]),
     choice("tag", "Tag", "tagId", [["", "Any tag"], ...tags.map((t): [string, string] => [String(t.id), t.name])]),
+    choice("visibility", "Visibility", "visibility", [["", "Public and private"], ["public", "Public"], ["private", "Private"]]),
     choice("sort", "Sort", "sort", SORTS.map((s): [string, string] => [s, SORT_LABEL[s]])),
   ];
   const filtered = Boolean(query.q) || choices.some((c) => c.active);
@@ -65,6 +66,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     status: row.status,
     priority: row.priority,
     assignee: row.assignee,
+    isPublic: row.visibility === "public",
     tags: row.tags,
     age: age(row.updatedAt, now),
     current: row.id === ticketId,

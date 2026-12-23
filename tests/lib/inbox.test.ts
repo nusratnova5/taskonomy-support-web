@@ -22,3 +22,9 @@ it("writes only what differs from the default", () => {
 it("drops null bytes, which the database cannot take", () => {
   expect(parseInbox({ q: "a\0b", assignee: "x\0" })).toMatchObject({ q: "ab", assignee: "x" });
 });
+
+it("keeps the choice of public or private, and drops anything else", () => {
+  expect(parseInbox({ visibility: "public" })).toEqual({ ...plain, visibility: "public" });
+  expect(parseInbox({ visibility: "x" })).toEqual(plain);
+  expect(inboxHref(parseInbox({ visibility: "private" }))).toBe("/team/inbox?visibility=private");
+});

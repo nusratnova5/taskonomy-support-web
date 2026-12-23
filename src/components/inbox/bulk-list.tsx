@@ -19,6 +19,7 @@ export type ListRow = {
   priority: Priority;
   assignee: string | null;
   age: string;
+  isPublic: boolean;
   tags: { id: number; name: string }[];
   current: boolean;
   preview: string;
@@ -83,6 +84,7 @@ export function BulkList({ rows, agents, tags }: Props) {
         <span className="block truncate text-muted-foreground">{row.preview}</span>
         <span className="mt-1 flex items-center gap-1 overflow-hidden text-2xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
+          {row.isPublic && <span className="rounded-full bg-tint px-1.5 font-semibold text-brand">Public</span>}
           {row.status !== "open" && <span className="rounded-full border border-border px-1.5">{TEAM_STATUS_LABEL[row.status]}</span>}
           {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-1.5">{t.name}</span>)}
           <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee?.split("@")[0] ?? "Unassigned"}</span>

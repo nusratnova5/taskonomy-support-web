@@ -81,19 +81,21 @@ async function Customer({ params }: Pick<PageProps<"/team/customers/[id]">, "par
               <p className="text-sm text-muted-foreground">Only admins can block or unblock a customer.</p>
             ) : customer.blockedAt ? (
               <>
-                <p className="mb-4 text-sm text-muted-foreground">They cannot sign in. Unblocking lets them sign in again with their existing password.</p>
-                <ActionForm action={unblockCustomer} submit="Unblock customer" done="Unblocked.">
+                <p className="mb-4 text-sm text-muted-foreground">They cannot sign in. Unblocking lets them sign in again with their existing password, and brings their public tickets and replies back to the forum.</p>
+                <ActionForm key="unblock" action={unblockCustomer} submit="Unblock customer" done="Unblocked.">
                   <input type="hidden" name="id" value={customer.id} />
                 </ActionForm>
               </>
             ) : (
               <>
-                <p className="mb-4 text-sm text-muted-foreground">Signs them out everywhere and stops them signing in. Their tickets stay, and they can still write to us through the contact form.</p>
+                <p className="mb-4 text-sm text-muted-foreground">Signs them out everywhere and stops them signing in. Their public tickets and replies leave the forum until you unblock them. Their tickets stay here, and they can still write to us through the contact form.</p>
+                {/* Keyed, so "Unblocked." is never shown for a block. */}
                 <ActionForm
+                  key="block"
                   action={blockCustomer}
                   submit="Block customer"
                   danger
-                  confirm={`Block ${customer.email}? They are signed out straight away and cannot sign in until you unblock them.`}
+                  confirm={`Block ${customer.email}? They are signed out straight away and cannot sign in, and their public tickets and replies leave the forum, until you unblock them.`}
                 >
                   <input type="hidden" name="id" value={customer.id} />
                 </ActionForm>

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as team from "@/db/agent-tickets";
-import { agents, auditLog } from "@/db/schema";
+import { replyAsMember } from "@/db/forum-changes";
+import { agents, auditLog, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { close, db, empty, setup } from "./helpers";
 
@@ -104,5 +105,50 @@ describe("an agent limited to their own tickets", () => {
     state.scope = "assigned";
     expect(await actions.sendAgentReply({}, form({ id: String(id), body: "hello" }))).toEqual({ sent: 1 });
     expect(await change("status", "solved", "waiting")).toEqual({ sent: 1 });
+  });
+});
+
+describe("public tickets", () => {
+  const bob = { id: "22222222-2222-4222-8222-222222222222", email: "bob@x.com", name: "Bob" };
+  let open: number;
+  let reply: number;
+  const thread = async () => (await team.getTicket(db, open, full))!;
+  beforeEach(async () => {
+    await db.insert(users).values([ann, bob]);
+    open = (await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [], visibility: "public" })).id;
+    reply = (await replyAsMember(db, bob, open, "Me too", null))!.messageId;
+  });
+
+  it("answers one message", async () => {
+    expect(await actions.sendAgentReply({}, form({ id: String(open), body: "Fixed", parentId: String(reply) }))).toEqual({ sent: 1 });
+    expect((await thread()).messages.at(-1)).toMatchObject({ body: "Fixed", parentId: reply });
+  });
+
+  it("a note never becomes a reply to someone", async () => {
+    await actions.sendAgentReply({}, form({ id: String(open), body: "note", internal: "on", parentId: String(reply) }));
+    expect((await thread()).messages.at(-1)).toMatchObject({ internal: true, parentId: null });
+  });
+
+  it("removes a customer's reply, and then nobody can answer it", async () => {
+    expect(await actions.removeCustomerReply({}, form({ messageId: String(reply) }))).toEqual({ sent: 1 });
+    expect((await thread()).messages.at(-1)!.removedAt).not.toBeNull();
+    expect(await actions.removeCustomerReply({}, form({ messageId: String(reply) }))).toHaveProperty("error");
+    expect(await actions.sendAgentReply({}, form({ id: String(open), body: "x", parentId: String(reply) }))).toEqual({ error: "The reply you are answering is no longer there." });
+  });
+
+  it("makes a ticket private", async () => {
+    expect(await actions.makeTicketPrivate({}, form({ id: String(open) }))).toEqual({ sent: 1 });
+    expect(await thread()).toMatchObject({ visibility: "private" });
+    expect(await actions.makeTicketPrivate({}, form({ id: String(open) }))).toHaveProperty("error");
+  });
+
+  it("is only for the team, and only for tickets they may open", async () => {
+    state.scope = "assigned";
+    expect(await actions.removeCustomerReply({}, form({ messageId: String(reply) }))).toHaveProperty("error");
+    expect(await actions.makeTicketPrivate({}, form({ id: String(open) }))).toHaveProperty("error");
+    state.allowed = false;
+    await expect(actions.removeCustomerReply({}, form({ messageId: String(reply) }))).rejects.toThrow("not-found");
+    await expect(actions.makeTicketPrivate({}, form({ id: String(open) }))).rejects.toThrow("not-found");
+    expect(await thread()).toMatchObject({ visibility: "public" });
   });
 });

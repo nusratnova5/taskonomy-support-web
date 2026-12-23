@@ -48,11 +48,12 @@ export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
       status: tickets.status,
       priority: tickets.priority,
       assignee: tickets.assignee,
+      visibility: tickets.visibility,
       email: tickets.requesterEmail,
       name: tickets.requesterName,
       topic: topics.title,
       // Team only, so the latest note may show too.
-      preview: sql<string>`coalesce((select left(m.body, 160) from ${ticketMessages} m where m.ticket_id = ${tickets}.id order by m.id desc limit 1), '')`,
+      preview: sql<string>`coalesce((select left(m.body, 160) from ${ticketMessages} m where m.ticket_id = ${tickets}.id and m.removed_at is null order by m.id desc limit 1), '')`,
       createdAt: tickets.createdAt,
       updatedAt: tickets.updatedAt,
     })
@@ -65,6 +66,7 @@ export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
         search(db, query.q),
         query.status && eq(tickets.status, query.status),
         query.priority && eq(tickets.priority, query.priority),
+        query.visibility && eq(tickets.visibility, query.visibility),
         query.topicId ? eq(tickets.topicId, query.topicId) : undefined,
         query.assignee === "none" ? isNull(tickets.assignee) : query.assignee ? eq(tickets.assignee, query.assignee) : undefined,
         query.tagId

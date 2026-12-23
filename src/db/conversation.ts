@@ -1,8 +1,8 @@
 /** Shared by the customer and team queries. */
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
 import { statusAfterReply } from "@/lib/tickets/rules";
 import type { Database } from "./client";
-import { attachments, ticketMessages, tickets } from "./schema";
+import { attachments, messageLikes, ticketMessages, tickets, users } from "./schema";
 import { shown } from "./scope";
 
 /** A reply that was not saved, with a reason the writer can be shown. */
@@ -34,13 +34,28 @@ export async function loadMessages(db: Database, ticketId: number) {
     .from(ticketMessages)
     .where(eq(ticketMessages.ticketId, ticketId))
     .orderBy(asc(ticketMessages.id));
-  const files = messages.length
-    ? await db
-        .select({ id: attachments.id, messageId: attachments.messageId, fileName: attachments.fileName, size: attachments.size })
-        .from(attachments)
-        .where(inArray(attachments.messageId, messages.map((m) => m.id)))
-    : [];
-  return messages.map((message) => ({ ...message, files: files.filter((f) => f.messageId === message.id) }));
+  const ids = messages.map((message) => message.id);
+  const [files, likes] = await Promise.all([
+    ids.length
+      ? db
+          .select({ id: attachments.id, messageId: attachments.messageId, fileName: attachments.fileName, size: attachments.size })
+          .from(attachments)
+          .where(inArray(attachments.messageId, ids))
+      : [],
+    ids.length
+      ? db
+          .select({ messageId: messageLikes.messageId, likes: count() })
+          .from(messageLikes)
+          .innerJoin(users, eq(messageLikes.userId, users.id))
+          .where(and(inArray(messageLikes.messageId, ids), isNull(users.blockedAt)))
+          .groupBy(messageLikes.messageId)
+      : [],
+  ]);
+  return messages.map((message) => ({
+    ...message,
+    files: files.filter((file) => file.messageId === message.id),
+    likes: likes.find((row) => row.messageId === message.id)?.likes ?? 0,
+  }));
 }
 
 export async function addMessage(

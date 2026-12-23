@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as team from "@/db/agent-tickets";
 import { customerTickets, listInbox, ticketActivity, viewCounts } from "@/db/inbox";
-import { agents, auditLog, tickets, topics } from "@/db/schema";
+import { agents, auditLog, messageLikes, ticketMessages, tickets, topics, users } from "@/db/schema";
 import { addTag } from "@/db/tags";
 import * as mine from "@/db/tickets";
 import { parseInbox, VIEWS, type InboxQuery } from "@/lib/tickets/inbox";
@@ -116,4 +116,27 @@ it("previews the latest message, a team note included", async () => {
   expect(await preview()).toBe("checked the ledger");
   await mine.replyAsCustomer(db, ann, id, "x".repeat(500), []);
   expect(await preview()).toHaveLength(160);
+});
+
+it("filters public and private, and marks each", async () => {
+  await make("public one", { visibility: "public" });
+  await make("private one");
+  expect(await list({ visibility: "public" })).toEqual(["public one"]);
+  expect(await list({ visibility: "private" })).toEqual(["private one"]);
+  expect((await listInbox(db, parseInbox({}), me)).rows.map((r) => r.visibility).sort()).toEqual(["private", "public"]);
+});
+
+it("leaves a removed reply out of the preview, but not out of the ticket", async () => {
+  const id = await make("Export", { visibility: "public" });
+  await db.insert(ticketMessages).values({ ticketId: id, authorKind: "member", authorName: "Bob", body: "spam", removedAt: new Date() });
+  expect((await listInbox(db, parseInbox({}), me)).rows[0].preview).toBe("Body");
+  expect((await team.getTicket(db, id, me))!.messages.map((m) => [m.body, Boolean(m.removedAt)])).toEqual([["Body", false], ["spam", true]]);
+});
+
+it("counts likes on each message, without blocked people's", async () => {
+  const id = await make("Export", { visibility: "public" });
+  await db.insert(users).values([ann, { ...bob, blockedAt: new Date() }]);
+  const saved = (await team.agentReply(db, { ...me, name: "Me" }, id, "Try this", []))!;
+  await db.insert(messageLikes).values([ann, bob].map((who) => ({ messageId: saved.messageId, userId: who.id })));
+  expect((await team.getTicket(db, id, me))!.messages.map((m) => m.likes)).toEqual([0, 1]);
 });

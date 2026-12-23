@@ -3,10 +3,14 @@ import { asc } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { makeTicketPrivate } from "@/app/team/actions";
+import { ActionForm } from "@/components/action-form";
 import { Conversation, ThreadScroll } from "@/components/conversation";
 import { LocalTime } from "@/components/local-time";
+import { Badge } from "@/components/ui/badge";
 import * as team from "@/db/agent-tickets";
 import { getDb } from "@/db/client";
+import { isPublic as onForum } from "@/db/forum";
 import { customerTickets, ticketActivity } from "@/db/inbox";
 import { topics } from "@/db/schema";
 import type { Reach } from "@/db/scope";
@@ -16,6 +20,7 @@ import { inboxHref, type InboxQuery } from "@/lib/tickets/inbox";
 import { PRIORITIES, PRIORITY_LABEL, STATUSES, TEAM_STATUS_LABEL } from "@/lib/tickets/rules";
 import { FieldSelect, TagEditor, TicketColumns } from "./controls";
 import { ReplyBox } from "./reply-box";
+import { ReplyTargetProvider } from "./reply-target";
 
 const heading = `mb-2 ${overline}`;
 
@@ -25,7 +30,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   const me = who.email;
   const ticket = await team.getTicket(db, id, who);
   if (!ticket) notFound();
-  const [agents, saved, topicList, tagMap, allTags, others, activity] = await Promise.all([
+  const [agents, saved, topicList, tagMap, allTags, others, activity, readable] = await Promise.all([
     team.listAgents(db),
     team.listSavedReplies(db),
     db.select({ id: topics.id, title: topics.title }).from(topics).orderBy(asc(topics.position)),
@@ -33,10 +38,13 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     listTags(db),
     customerTickets(db, ticket.requesterEmail, id, who),
     ticketActivity(db, id),
+    onForum(db, id),
   ]);
   const people = agents.map((a): [string, string] => [a.email, a.email]);
   // Someone who left the team can still be on a ticket.
   if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push([ticket.assignee, ticket.assignee]);
+
+  const isPublic = ticket.visibility === "public";
 
   const details = (
     <div className="space-y-4 p-3 text-sm">
@@ -46,6 +54,19 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
         <FieldSelect ticketId={id} field="topicId" label="Topic" value={String(ticket.topicId ?? "")} options={[["", "Not set"], ...topicList.map((t): [string, string] => [String(t.id), t.title])]} />
         <FieldSelect ticketId={id} field="assignee" label="Assignee" value={ticket.assignee ?? ""} options={[["", "Nobody"], ...people]} me={me} />
       </section>
+      {isPublic && (
+        <section>
+          <h3 className={heading}>Forum</h3>
+          <p>
+            {readable ? <>Everyone can read this ticket. <Link href={`/forum/${id}`} className="underline">See it on the forum</Link></> : "Off the forum while this customer is blocked."}
+          </p>
+          <div className="-ml-4 mt-2">
+            <ActionForm inline action={makeTicketPrivate} submit="Make private" confirm="Make this ticket private? It leaves the forum and cannot be made public again. Only the customer who asked and the team will see it.">
+              <input type="hidden" name="id" value={id} />
+            </ActionForm>
+          </div>
+        </section>
+      )}
       <section>
         <h3 className={heading}>Tags</h3>
         <TagEditor ticketId={id} tags={tagMap.get(id) ?? []} all={allTags.map((t) => t.name)} />
@@ -107,12 +128,19 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   const thread = (
     <ThreadScroll>
       <h1 className="mb-1 text-lg font-bold tracking-tight break-words">{ticket.subject}</h1>
-      <p className="mb-3 text-xs text-muted-foreground">#{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? ticket.requesterEmail}</p>
-      <Conversation messages={ticket.messages} />
+      <p className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        {isPublic && <Badge tone="brand">Public</Badge>}
+        #{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? ticket.requesterEmail}
+      </p>
+      <Conversation messages={ticket.messages} isPublic={isPublic} />
     </ThreadScroll>
   );
-  const composer = <ReplyBox key={ticket.id} ticketId={ticket.id} saved={saved} />;
+  const composer = <ReplyBox key={ticket.id} ticketId={ticket.id} saved={saved} isPublic={isPublic} />;
 
   // Keyed, so nothing typed for one ticket carries to another.
-  return <TicketColumns key={id} back={back} actions={actions} thread={thread} composer={composer} details={details} />;
+  return (
+    <ReplyTargetProvider key={id}>
+      <TicketColumns back={back} actions={actions} thread={thread} composer={composer} details={details} />
+    </ReplyTargetProvider>
+  );
 }

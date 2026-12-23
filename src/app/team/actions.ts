@@ -5,12 +5,13 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as team from "@/db/agent-tickets";
 import { getDb, type Database } from "@/db/client";
-import { FilesGone } from "@/db/conversation";
+import { Refused } from "@/db/conversation";
+import { makePrivate, removeReply } from "@/db/forum-changes";
 import { topics } from "@/db/schema";
 import { addTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { requireAgent, requirePage } from "@/lib/auth/session";
-import { fileIds, required, rowId, type FormState } from "@/lib/form";
+import { fileIds, parentId, required, rowId, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply } from "@/lib/mail/notify";
 import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
 
@@ -25,10 +26,10 @@ const next = (state: FormState) => {
 export async function sendAgentReply(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const parsed = z
-    .object({ id: rowId, body: required(10_000, "message"), attachments: fileIds, internal: z.literal("on").optional() })
+    .object({ id: rowId, body: required(10_000, "message"), attachments: fileIds, internal: z.literal("on").optional(), parentId })
     .safeParse({ ...Object.fromEntries(data), attachments: data.getAll("file") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { id, body, attachments, internal } = parsed.data;
+  const { id, body, attachments, internal, parentId: parent } = parsed.data;
   const db = getDb();
   if (internal) {
     if (attachments.length) return { error: "Notes cannot have files. Remove them or untick the note." };
@@ -37,14 +38,29 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
   await closeStale(db);
   let updated;
   try {
-    updated = await team.agentReply(db, agent, id, body, attachments, agent.id);
+    updated = await team.agentReply(db, agent, id, body, attachments, agent.id, parent);
   } catch (error) {
-    if (error instanceof FilesGone) return { error: error.message };
+    if (error instanceof Refused) return { error: error.message };
     throw error;
   }
   if (!updated) return { error: "This ticket is closed, so no reply can be sent." };
   tellReply(updated, "agent");
   return next(state);
+}
+
+/** Takes a customer's reply off the forum. The team still sees it, marked as removed. */
+export async function removeCustomerReply(state: FormState, data: FormData): Promise<FormState> {
+  const agent = await requireAgent();
+  const id = rowId.safeParse(data.get("messageId"));
+  const done = id.success && (await removeReply(getDb(), { agent }, id.data));
+  return done ? next(state) : { error: "This reply cannot be removed." };
+}
+
+export async function makeTicketPrivate(state: FormState, data: FormData): Promise<FormState> {
+  const agent = await requireAgent();
+  const id = rowId.safeParse(data.get("id"));
+  const done = id.success && (await makePrivate(getDb(), { agent }, id.data));
+  return done ? next(state) : { error: "This ticket cannot be made private." };
 }
 
 const FIELDS = ["status", "priority", "assignee", "topicId"] as const;

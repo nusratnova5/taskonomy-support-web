@@ -1,5 +1,5 @@
 /** What the team inbox is showing, kept in the address so it can be reloaded or shared. */
-import { PRIORITIES, STATUSES, type Priority, type Status } from "./rules";
+import { PRIORITIES, STATUSES, VISIBILITIES, type Priority, type Status, type Visibility } from "./rules";
 
 export const VIEWS = ["open", "mine", "unassigned", "waiting", "solved", "closed", "all"] as const;
 export const SORTS = ["queue", "activity", "newest"] as const;
@@ -26,6 +26,7 @@ export type InboxQuery = {
   topicId?: number;
   assignee?: string;
   tagId?: number;
+  visibility?: Visibility;
   sort: Sort;
   page: number;
 };
@@ -44,6 +45,7 @@ export function parseInbox(params: Params): InboxQuery {
     topicId: number("topic"),
     assignee: text("assignee") || undefined,
     tagId: number("tag"),
+    visibility: oneOf(VISIBILITIES, "visibility"),
     sort: oneOf(SORTS, "sort") ?? "queue",
     page: Math.min(number("page") ?? 1, 100),
   };

@@ -28,6 +28,7 @@ export function signInReason(next: string | null): string | null {
   const path = next?.split("?")[0] ?? "";
   if (path === "/tickets/new") return "Sign in to send a new ticket.";
   if (/^\/tickets(\/\d+)?$/.test(path)) return "Sign in to see your tickets.";
-  if (/^\/community\/\d+$/.test(path)) return "Sign in to reply.";
+  // To reply, to like or to open files: the address is the same.
+  if (/^\/community\/\d+$/.test(path)) return "Sign in to continue with this question.";
   return null;
 }

@@ -84,12 +84,15 @@ function PhoneBar({ groups, path }: Props) {
   const drawer = useRef<HTMLDialogElement>(null);
   const here = groups.flatMap((group) => group.links).find((link) => path.startsWith(link.href))?.label;
   return (
-    <div className="flex h-11 shrink-0 items-center bg-rail px-2 text-rail-foreground md:hidden">
-      <button type="button" aria-haspopup="dialog" className={`${item} h-11 px-2 hover:bg-white/10`} onClick={() => drawer.current?.showModal()}>
-        <Menu aria-hidden className="size-5 shrink-0" />
-        {here && <span className="sr-only">{"Menu, now on "}</span>}
-        <Name>{here ?? "Menu"}</Name>
-      </button>
+    <>
+      <div className="flex h-11 shrink-0 items-center bg-rail px-2 text-rail-foreground md:hidden">
+        <button type="button" aria-haspopup="dialog" className={`${item} h-11 px-2 hover:bg-white/10`} onClick={() => drawer.current?.showModal()}>
+          <Menu aria-hidden className="size-5 shrink-0" />
+          {here && <span className="sr-only">{"Menu, now on "}</span>}
+          <Name>{here ?? "Menu"}</Name>
+        </button>
+      </div>
+      {/* Beside the bar, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}
       <dialog
         ref={drawer}
         aria-label="Team menu"
@@ -118,7 +121,7 @@ function PhoneBar({ groups, path }: Props) {
           ))}
         </nav>
       </dialog>
-    </div>
+    </>
   );
 }
 

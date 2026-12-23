@@ -71,21 +71,22 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
         <button type="button" className={buttonClass("secondary")} onClick={() => drawer.current?.showModal()}>
           <List aria-hidden className="size-4" /> Browse docs
         </button>
-        <dialog
-          ref={drawer}
-          aria-label="Docs"
-          // A chosen guide, or a click outside, closes it.
-          onClick={(event) => (event.target === event.currentTarget || (event.target as HTMLElement).closest("a")) && event.currentTarget.close()}
-          className="drawer overscroll-contain m-0 h-dvh max-h-none w-[min(20rem,85vw)] border-r border-border bg-surface text-foreground backdrop:bg-black/50"
-        >
-          <div className="p-3">
-            <button type="button" aria-label="Close" className="mb-2 ml-auto flex rounded-control p-2 hover:bg-tint" onClick={() => drawer.current?.close()}>
-              <X aria-hidden className="size-5" />
-            </button>
-            <Nav topics={topics} />
-          </div>
-        </dialog>
       </div>
+      {/* Beside the bar, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}
+      <dialog
+        ref={drawer}
+        aria-label="Docs"
+        // A chosen guide, or a click outside, closes it.
+        onClick={(event) => (event.target === event.currentTarget || (event.target as HTMLElement).closest("a")) && event.currentTarget.close()}
+        className="drawer overscroll-contain m-0 h-dvh max-h-none w-[min(20rem,85vw)] border-r border-border bg-surface text-foreground backdrop:bg-black/50"
+      >
+        <div className="p-3">
+          <button type="button" aria-label="Close" className="mb-2 ml-auto flex rounded-control p-2 hover:bg-tint" onClick={() => drawer.current?.close()}>
+            <X aria-hidden className="size-5" />
+          </button>
+          <Nav topics={topics} />
+        </div>
+      </dialog>
     </>
   );
 }

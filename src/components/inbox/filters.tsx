@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { chip, quietField } from "@/components/ui/styles";
 import { Menu, type Item } from "@/components/ui/menu";
+import { MoreFilters } from "./more-filters";
 
 export type Choice = { name: string; label: string; value: string; items: Item[]; active: boolean };
 
@@ -64,16 +65,9 @@ export function Filters({ action, q, keep, main, more, used, clear }: Props) {
           </Link>
         )}
       </Row>
-      {/* Open from the start when one of them is in use, so nothing filters the list unseen. */}
-      <details open={used > 0} className="fold group/more">
-        <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-control px-2 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-          {used > 0 ? `More filters · ${used}` : "More filters"}
-          <ChevronDown aria-hidden className="size-3 transition-transform duration-[120ms] group-open/more:rotate-180" />
-        </summary>
-        <div className="pt-2">
-          <Row choices={more} />
-        </div>
-      </details>
+      <MoreFilters used={used}>
+        <Row choices={more} />
+      </MoreFilters>
     </div>
   );
 }

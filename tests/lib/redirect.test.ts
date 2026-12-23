@@ -26,7 +26,8 @@ describe("why someone is asked to sign in", () => {
     expect(signInReason("/tickets/new?visibility=public")).toBe("Sign in to send a new ticket.");
     expect(signInReason("/tickets")).toBe("Sign in to see your tickets.");
     expect(signInReason("/tickets/16")).toBe("Sign in to see your tickets.");
-    expect(signInReason("/community/20")).toBe("Sign in to reply.");
+    // Replying, liking and opening files all come this way.
+    expect(signInReason("/community/20")).toBe("Sign in to continue with this question.");
   });
   it("says nothing when it cannot tell", () => {
     for (const next of [null, "/account", "/team/inbox", "/tickets/newest", "/login/continue"]) expect(signInReason(next)).toBeNull();

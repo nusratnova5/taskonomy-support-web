@@ -6,15 +6,15 @@ type Topic = { slug: string; title: string; guides: { slug: string; title: strin
 const PREVIEW = 3;
 
 /** Every topic with its first guides. */
-export function TopicGrid({ topics, heading: Heading, className = "" }: { topics: Topic[]; heading: "h2" | "h3"; className?: string }) {
+export function TopicGrid({ topics }: { topics: Topic[] }) {
   return (
-    <ul className={`grid gap-x-8 gap-y-8 sm:grid-cols-2 ${className}`}>
+    <ul className="grid gap-8 sm:grid-cols-2">
       {topics.map((topic) => (
         <li key={topic.slug}>
-          <Heading className="flex items-center gap-3 text-heading font-semibold">
+          <h2 className="flex items-center gap-3 text-heading font-semibold">
             <TopicIcon slug={topic.slug} />
             <Link href={`/docs/${topic.slug}`} className="hover:text-brand">{topic.title}</Link>
-          </Heading>
+          </h2>
           <ul className="mt-3 border-t border-border pt-2">
             {topic.guides.slice(0, PREVIEW).map((guide) => (
               <li key={guide.slug}>

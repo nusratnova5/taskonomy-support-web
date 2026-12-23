@@ -43,7 +43,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
         <PageHeader
           title={article.title}
           crumbs={[
-            { href: "/", label: "Support" },
+            { href: "/docs", label: "Docs" },
             { href: `/docs/${article.topic.slug}`, label: article.topic.title },
           ]}
           description={

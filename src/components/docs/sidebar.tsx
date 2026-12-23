@@ -21,7 +21,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-90" />
                 {topic.title}
               </summary>
-              <ul className="mt-1 mb-2 ml-4 space-y-1 border-l border-border pl-2">
+              <ul className="mt-1 mb-2 ml-4 space-y-1 border-l border-border pl-6">
                 {topic.guides.map((guide) => {
                   const href = `/docs/${topic.slug}/${guide.slug}`;
                   return (

@@ -17,7 +17,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   if (!topic) notFound();
   return (
     <section className="min-w-0">
-      <PageHeader title={topic.title} crumbs={[{ href: "/", label: "Support" }]} />
+      <PageHeader title={topic.title} crumbs={[{ href: "/docs", label: "Docs" }]} />
       <ul className="divide-y divide-border border-y border-border">
         {topic.articles.map((article) => (
           <li key={article.slug}>

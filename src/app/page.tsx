@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { SearchBox } from "@/components/search/search-box";
 import { ForumList } from "@/components/forum/card";
-import { TopicGrid } from "@/components/topic-grid";
+import { TopicLinks } from "@/components/topic-links";
 import { buttonClass } from "@/components/ui/button";
 import { link, sectionGap, sectionTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
@@ -22,6 +22,19 @@ async function latestQuestions() {
     console.error("The latest questions could not be read", error);
     return [];
   }
+}
+
+/** A section's title, and the way to the whole of it. */
+function SectionHead({ id, title, href, more }: { id: string; title: string; href: string; more: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
+      <h2 id={id} className={sectionTitle}>{title}</h2>
+      <Link href={href} className="group inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand">
+        {more}
+        <ArrowRight aria-hidden className="size-4 transition-transform duration-[120ms] group-hover:translate-x-1" />
+      </Link>
+    </div>
+  );
 }
 
 export default async function HomePage() {
@@ -46,19 +59,14 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section aria-label="Topics" className="settle settle-late">
-        <TopicGrid topics={topics} heading="h3" className="lg:grid-cols-3" />
+      <section aria-labelledby="topics" className="settle settle-late">
+        <SectionHead id="topics" title="Browse by topic" href="/docs" more="See all docs" />
+        <TopicLinks topics={topics} />
       </section>
 
       {questions.length > 0 && (
         <section aria-labelledby="community" className={sectionGap}>
-          <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
-            <h2 id="community" className={sectionTitle}>Recent from the community</h2>
-            <Link href="/community" className="group inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand">
-              See all
-              <ArrowRight aria-hidden className="size-4 transition-transform duration-[120ms] group-hover:translate-x-1" />
-            </Link>
-          </div>
+          <SectionHead id="community" title="Recent from the community" href="/community" more="See all" />
           <ForumList rows={questions} now={new Date()} heading="h3" />
         </section>
       )}

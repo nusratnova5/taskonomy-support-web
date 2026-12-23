@@ -15,7 +15,7 @@ export default async function DocsPage() {
   return (
     <div className="min-w-0">
       <PageHeader title="Docs" />
-      <TopicGrid topics={topics} heading="h2" />
+      <TopicGrid topics={topics} />
     </div>
   );
 }

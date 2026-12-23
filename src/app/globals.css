@@ -207,12 +207,12 @@ dialog:is(.panel, .drawer)[open]::backdrop { opacity: 1; }
 
 /* Form labels: small and medium weight, with the control tucked underneath. */
 @layer components {
-  label:has(> :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select)) {
+  label:has(> :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select, [data-select])) {
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--foreground);
   }
-  label > :is(input, textarea, select) { font-weight: 400; font-size: 1rem; }
+  label > :is(input, textarea, select, [data-select]) { font-weight: 400; font-size: 1rem; }
 }
 
 /* The native clear (X) button inside search inputs is clickable. */

@@ -46,9 +46,9 @@ function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved,
 
   return (
     <form onSubmit={send} className={inline ? "flex flex-wrap items-center gap-2" : "space-y-4"}>
-      {/* Outside the redrawn fields, so screen readers hear changes and focus stays. */}
+      {/* Outside the redrawn fields, so screen readers hear changes and focus stays. An empty line takes no room. */}
       {state.error && <p role="alert" className="text-danger">{state.error}</p>}
-      <p role="status">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>
+      <p role="status" className="empty:m-0">{state.error ? "" : state.sent ? (state.message ?? done) : saved ? "Saved." : ""}</p>
       <div key={`${state.sent ?? 0}-${fieldsKey}`} className={inline ? "flex items-center gap-2" : "space-y-4"}>{children}</div>
       {waiting && <p role="alert" className="text-danger">A file is still uploading. Send again when it has finished.</p>}
       {danger ? (

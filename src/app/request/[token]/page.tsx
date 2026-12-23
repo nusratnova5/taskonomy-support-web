@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { AuthPanel } from "@/components/auth-panel";
 import { TicketHeader } from "@/components/forum/header";
 import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Badge } from "@/components/ui/badge";
-import { pageTitle } from "@/components/ui/styles";
+import { buttonClass } from "@/components/ui/button";
+import { formLead } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { loadThread } from "@/db/thread";
 import { closeStale, getGuestTicket } from "@/db/tickets";
@@ -25,10 +27,10 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const ticket = await getGuestTicket(db, token);
   if (!ticket) {
     return (
-      <section className="mx-auto max-w-md">
-        <h1 className={pageTitle}>This link has expired</h1>
-        <p className="mt-2">Please <Link href="/contact" className="underline">send us a new message</Link>.</p>
-      </section>
+      <AuthPanel title="This link has expired">
+        <p className={formLead}>Send us a new message and we will pick it up from there.</p>
+        <Link href="/contact" className={`${buttonClass()} mt-6`}>Contact us</Link>
+      </AuthPanel>
     );
   }
   const { sort, openReply } = threadParams(query);

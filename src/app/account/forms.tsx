@@ -34,7 +34,7 @@ export function PasswordForm() {
   return (
     <form onSubmit={submit} className="mt-3 space-y-4">
       {error && <p role="alert" className="text-danger">{error}</p>}
-      <p role="status">{done && "Password changed. Other devices are signed out."}</p>
+      <p role="status" className="empty:m-0">{done && "Password changed. Other devices are signed out."}</p>
       <Password label="Current password" value={current} onChange={setCurrent} />
       <Password label="New password (at least 6 characters)" value={next} onChange={setNext} fresh />
       <button type="submit" disabled={busy} className={button}>Change password</button>

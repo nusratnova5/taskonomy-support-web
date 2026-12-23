@@ -26,7 +26,7 @@ function Editor({ action, children, saved }: EditorProps) {
   return (
     <form onSubmit={submit} className="space-y-4">
       {state?.error && <p role="alert" className="text-danger">{state.error}</p>}
-      <p role="status">{saved && !state ? "Saved." : ""}</p>
+      <p role="status" className="empty:m-0">{saved && !state ? "Saved." : ""}</p>
       {children}
       <button type="submit" disabled={busy} className={buttonClass()}>
         {busy ? "Saving…" : "Save"}

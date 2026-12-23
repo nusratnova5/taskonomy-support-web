@@ -19,13 +19,14 @@ type Props = {
 /**
  * A list that looks the same in every browser, in place of the native one whose popup cannot be styled.
  * A real `<select>` stays underneath, invisible, so the form sends it and "required" still warns.
+ * `data-select` lets globals.css style its label like that of any other field.
  */
 export function Select({ name, options, defaultValue = "", required, placeholder = "Choose…" }: Props) {
   const [value, setValue] = useState(defaultValue);
   const current = options.find((option) => option.value === value);
 
   return (
-    <div className="relative mt-2">
+    <div data-select className="relative mt-2">
       <select name={name} required={required} value={value} onChange={(event) => setValue(event.target.value)} tabIndex={-1} aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
         {required && <option value="" disabled>{placeholder}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

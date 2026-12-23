@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { FilePicker } from "@/components/file-picker";
 import { field } from "@/components/form-styles";
+import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { getDb } from "@/db/client";
 import { listTopics } from "@/db/topics";
@@ -18,8 +18,8 @@ const choice = "flex cursor-pointer items-start gap-3 rounded-field border borde
 
 export default function NewTicketPage() {
   return (
-    <section>
-      <h1 className={`mb-4 ${pageTitle}`}>New ticket</h1>
+    <section className="mx-auto w-full max-w-160">
+      <PageHeader title="New ticket" />
       <Suspense fallback={<p className="late">Loading…</p>}>
         <NewTicket />
       </Suspense>

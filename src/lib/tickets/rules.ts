@@ -1,5 +1,8 @@
 export const STATUSES = ["open", "waiting", "solved", "closed"] as const;
 export const PRIORITIES = ["low", "normal", "urgent"] as const;
+/** Who can read a ticket: the customer and the team, or everyone. */
+export const VISIBILITIES = ["private", "public"] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
 export type Status = (typeof STATUSES)[number];
 export type Priority = (typeof PRIORITIES)[number];
 

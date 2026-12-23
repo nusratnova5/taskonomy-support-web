@@ -5,12 +5,14 @@ import {
   check,
   customType,
   date,
+  foreignKey,
   index,
   integer,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -235,6 +237,8 @@ export const tickets = pgTable(
     subject: text("subject").notNull(),
     priority: text("priority", { enum: ["low", "normal", "urgent"] }).notNull().default("normal"),
     status: text("status", { enum: ["open", "waiting", "solved", "closed"] }).notNull().default("open"),
+    /** Public tickets are the forum. A private one never becomes public. */
+    visibility: text("visibility", { enum: ["private", "public"] }).notNull().default("private"),
     assignee: text("assignee").references(() => agents.email, { onDelete: "set null" }),
     workspaceName: text("workspace_name"),
     workspacePlan: text("workspace_plan"),
@@ -248,11 +252,15 @@ export const tickets = pgTable(
   (table) => [
     check("tickets_priority_check", sql`${table.priority} in ('low', 'normal', 'urgent')`),
     check("tickets_status_check", sql`${table.status} in ('open', 'waiting', 'solved', 'closed')`),
+    check("tickets_visibility_check", sql`${table.visibility} in ('private', 'public')`),
+    // Requests from the contact form have no account, and are always private.
+    check("tickets_public_owner_check", sql`${table.visibility} = 'private' or ${table.requesterId} is not null`),
     check("tickets_rating_check", sql`${table.rating} between 1 and 5`),
     index("tickets_requester_idx").on(table.requesterId),
     index("tickets_status_idx").on(table.status),
     index("tickets_assignee_idx").on(table.assignee),
     index("tickets_topic_idx").on(table.topicId),
+    index("tickets_public_idx").on(table.createdAt).where(sql`${table.visibility} = 'public'`),
   ],
 ).enableRLS();
 
@@ -261,13 +269,41 @@ export const ticketMessages = pgTable(
   {
     id: id(),
     ticketId: ticketId(),
-    authorKind: text("author_kind", { enum: ["customer", "agent"] }).notNull(),
+    /** "customer" asked the question; "member" is another customer replying on the forum. */
+    authorKind: text("author_kind", { enum: ["customer", "agent", "member"] }).notNull(),
+    /** The account that wrote it. Empty on contact form requests and older messages. */
+    authorId: uuid("author_id"),
     authorName: text("author_name").notNull(),
     body: text("body").notNull(),
     internal: boolean("internal").notNull().default(false),
+    /** The reply this one answers; empty for an answer to the question itself. */
+    parentId: integer("parent_id"),
+    removedAt: stamp("removed_at"),
     createdAt: createdAt(),
   },
-  (table) => [index("ticket_messages_ticket_idx").on(table.ticketId)],
+  (table) => [
+    index("ticket_messages_ticket_idx").on(table.ticketId),
+    unique("ticket_messages_ticket_id_key").on(table.ticketId, table.id),
+    // Both columns, so a reply can only answer a message of the same ticket.
+    foreignKey({
+      name: "ticket_messages_parent_fk",
+      columns: [table.ticketId, table.parentId],
+      foreignColumns: [table.ticketId, table.id],
+    }).onDelete("cascade"),
+  ],
+).enableRLS();
+
+/** Who likes which forum reply. Only the count is ever shown. */
+export const messageLikes = pgTable(
+  "message_likes",
+  {
+    messageId: integer("message_id")
+      .notNull()
+      .references(() => ticketMessages.id, { onDelete: "cascade" }),
+    userId: userId(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.messageId, table.userId] }), index("message_likes_user_idx").on(table.userId)],
 ).enableRLS();
 
 export const attachments = pgTable(

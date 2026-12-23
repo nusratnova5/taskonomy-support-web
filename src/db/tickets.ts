@@ -81,6 +81,12 @@ export async function closeMyTicket(db: Database, userId: string, id: number): P
   return rows.length > 0;
 }
 
+/** The rating this person gave, for them alone. */
+export async function myRating(db: Database, userId: string, id: number): Promise<number | null> {
+  const [row] = await db.select({ rating: tickets.rating }).from(tickets).where(owned(userId, id));
+  return row?.rating ?? null;
+}
+
 export async function rateMyTicket(db: Database, userId: string, id: number, rating: number, comment: string) {
   const rows = await db
     .update(tickets)

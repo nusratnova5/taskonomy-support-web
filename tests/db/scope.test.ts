@@ -102,3 +102,10 @@ it("always gives admins everything and keeps scope when the role is saved again"
   await saveMember(db, "x", "dee@x.com", "agent", "all");
   expect((await getAgent(db, "dee@x.com"))?.scope).toBe("all");
 });
+
+it("says which tickets a team member may open", async () => {
+  expect(await team.canOpen(db, theirs, full)).toBe(true);
+  expect(await team.canOpen(db, theirs, dee)).toBe(false);
+  expect(await team.canOpen(db, mineId, dee)).toBe(true);
+  expect(await team.canOpen(db, 999_999, full)).toBe(false);
+});

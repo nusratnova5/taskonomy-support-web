@@ -5,17 +5,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ActionForm } from "@/components/action-form";
 import { Composer } from "@/components/composer";
 import { Conversation, ThreadScroll } from "@/components/conversation";
 import { Avatar } from "@/components/ui/avatar";
-import { field } from "@/components/form-styles";
+import { Rating } from "@/components/tickets/rating";
 import { getDb } from "@/db/client";
 import { closeStale, getMyTicket } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { rowId } from "@/lib/form";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
-import { closeTicket, rateTicket, submitReply } from "../actions";
+import { closeTicket, submitReply } from "../actions";
 
 export const metadata: Metadata = { title: "Ticket", robots: { index: false } };
 
@@ -67,31 +66,7 @@ async function Ticket({ params }: Pick<PageProps<"/tickets/[id]">, "params">) {
         </div>
       </div>
 
-      {finished && (
-        <div className="mt-8 border-t border-border pt-6">
-          {ticket.rating ? (
-            <p>You rated this {ticket.rating} out of 5. Thank you.</p>
-          ) : (
-            <ActionForm action={rateTicket} submit="Send rating">
-              <input type="hidden" name="id" value={ticket.id} />
-              <fieldset>
-                <legend>How was our help? 1 is poor, 5 is great.</legend>
-                <div className="mt-2 flex gap-4">
-                  {[1, 2, 3, 4, 5].map((score) => (
-                    <label key={score} className="flex items-center gap-1">
-                      <input type="radio" name="rating" value={score} required /> {score}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <label className="block">
-                Comment (optional)
-                <textarea name="comment" rows={2} maxLength={1000} className={field} />
-              </label>
-            </ActionForm>
-          )}
-        </div>
-      )}
+      {finished && <Rating id={ticket.id} rating={ticket.rating} />}
     </section>
   );
 }

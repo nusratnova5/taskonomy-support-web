@@ -17,6 +17,11 @@ export async function getTicket(db: Database, id: number, who: Reach) {
   return ticket ? { ...ticket, messages: await loadMessages(db, ticket.id, true) } : null;
 }
 
+/** Whether the inbox would open this ticket for them. */
+export async function canOpen(db: Database, id: number, who: Reach): Promise<boolean> {
+  return (await db.$count(tickets, and(eq(tickets.id, id), visible(who)))) > 0;
+}
+
 export async function agentReply(db: Database, agent: Agent, id: number, body: string, files: string[], author: string | null = null, parentId: number | null = null): Promise<Saved | null> {
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(and(eq(tickets.id, id), visible(agent))).for("update");

@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
+import { chip, sectionTitle } from "@/components/ui/styles";
+import type { Thread, ThreadSort } from "@/db/thread";
+import { Post, PostBody, type PostContext } from "./post";
+import { Replies } from "./replies";
+import { Reply } from "./reply";
+
+const SORTS: { sort: ThreadSort; label: string }[] = [
+  { sort: "latest", label: "Latest" },
+  { sort: "earliest", label: "Earliest" },
+];
+
+type Props = Pick<PostContext, "forum" | "reply"> & {
+  thread: Thread;
+  sort: ThreadSort;
+  /** This page's own address, without anything after "?". */
+  path: string;
+  /** The reply the reader came for: its group starts open. */
+  openReply: number | null;
+  fileSuffix?: string;
+  /** Said in place of the reply button, such as why there is none. */
+  notice?: React.ReactNode;
+};
+
+/** What the address asks for. Anything else shows the page as usual. */
+export function threadParams(params: Record<string, string | string[] | undefined>): { sort: ThreadSort; openReply: number | null } {
+  const reply = typeof params.reply === "string" && /^[1-9]\d{0,9}$/.test(params.reply) ? Number(params.reply) : null;
+  return { sort: params.sort === "earliest" ? "earliest" : "latest", openReply: reply };
+}
+
+/** The question and the answers below it, for the forum, a private ticket and a private link. */
+export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSuffix = "", notice }: Props) {
+  const linkTo = (id: number) => `${path}?reply=${id}#reply-${id}`;
+  const context: PostContext = { now: new Date(), forum, reply, fileSuffix, linkTo };
+  const { question, answers, count } = thread;
+  return (
+    <>
+      <div className="mt-6">
+        <PostBody body={question.body} files={question.files} fileCount={question.fileCount} context={context} />
+      </div>
+      <section aria-labelledby="replies" className="mt-10">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <h2 id="replies" className={sectionTitle}>{count === 0 ? "No replies yet" : `${count} ${count === 1 ? "reply" : "replies"}`}</h2>
+          {answers.length > 1 && (
+            <nav aria-label="Sort replies" className="flex gap-1">
+              {SORTS.map((option) => (
+                <Link key={option.sort} href={option.sort === "latest" ? path : `${path}?sort=${option.sort}`} scroll={false} aria-current={option.sort === sort ? "true" : undefined} className={chip(option.sort === sort)}>
+                  {option.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {reply && <Reply {...reply} />}
+          {!reply && forum?.signIn && !forum.closed && <Link href={forum.signIn} className={`ml-auto ${buttonClass()}`}>Sign in to reply</Link>}
+        </div>
+        {notice && <div className="mt-4 text-sm text-muted-foreground">{notice}</div>}
+        <ol className="mt-4 space-y-4 empty:hidden">
+          {answers.map(({ answer, replies }) => {
+            const holdsOpen = openReply !== null && replies.some((nested) => nested.id === openReply);
+            return (
+              <li key={answer.id} id={`reply-${answer.id}`} className="scroll-mt-6 rounded-panel border border-border bg-surface p-4 target:border-brand sm:p-5">
+                <Post post={answer} context={context} />
+                <Replies key={String(holdsOpen)} count={replies.length} startOpen={holdsOpen}>
+                  <ol className="mt-3 space-y-5 border-l-2 border-border pl-4 sm:ml-4 sm:pl-6">
+                    {replies.map((nested) => (
+                      <li key={nested.id} id={`reply-${nested.id}`} className="scroll-mt-6 rounded-field target:outline-2 target:outline-offset-8 target:outline-brand">
+                        <Post post={nested} context={context} />
+                      </li>
+                    ))}
+                  </ol>
+                </Replies>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </>
+  );
+}

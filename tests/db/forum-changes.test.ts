@@ -147,3 +147,11 @@ it("solving starts the seven days, for the asker of a public ticket only", async
   expect(await ticket(id)).toMatchObject({ status: "solved", solvedAt: expect.any(Date) });
   expect(await solveMyTicket(db, ann.id, id)).toBe(false);
 });
+
+it("shows a rating only to the person who gave it", async () => {
+  await solveMyTicket(db, ann.id, id);
+  expect(await mine.myRating(db, ann.id, id)).toBeNull();
+  await mine.rateMyTicket(db, ann.id, id, 4, "");
+  expect(await mine.myRating(db, ann.id, id)).toBe(4);
+  expect(await mine.myRating(db, bob.id, id)).toBeNull();
+});

@@ -15,7 +15,7 @@ import { Subject } from "./subject";
 
 export const metadata: Metadata = { title: "New ticket", robots: { index: false } };
 
-const choice = "flex cursor-pointer gap-3 rounded-field border border-border bg-surface p-4 transition-colors duration-[120ms] hover:border-input has-checked:border-brand has-checked:bg-tint";
+const choice = "flex cursor-pointer items-start gap-3 rounded-field border border-border bg-surface p-4 transition-colors duration-[120ms] hover:border-input has-checked:border-brand has-checked:bg-tint";
 
 export default function NewTicketPage() {
   return (
@@ -58,8 +58,9 @@ async function NewTicket() {
             <span>
               <span className="font-medium">Public</span>
               <span className="mt-0.5 block text-sm text-muted-foreground">
-                Anyone on the internet, including search engines. Posted as &ldquo;{publicName(user.name, "customer")}&rdquo;. Do not include passwords, payment details or private information.
+                Anyone on the internet, including search engines. Posted as &ldquo;{publicName(user.name, "customer")}&rdquo;
               </span>
+              <span className="mt-1 block text-sm text-muted-foreground">Do not include passwords, payment details or private information.</span>
             </span>
           </label>
         </div>

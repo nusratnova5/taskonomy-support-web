@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AccountDropdown } from "@/components/account-dropdown";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { menuItem } from "@/components/ui/styles";
+import { iconButton, menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { initials } from "@/lib/tickets/thread";
@@ -33,14 +33,19 @@ async function Role() {
   return <span className="rounded-control bg-tint px-2 py-1 text-xs font-semibold text-brand">{role === "admin" ? "Admin" : "Agent"}</span>;
 }
 
-/** The way back to the public support site, for admins only: agents stay in the team area. */
-async function HelpCentre() {
-  if ((await getSessionRole()) !== "admin") return null;
+/** The way to the public support site, for everyone on the team. On a phone only the icon fits. */
+async function SupportSite() {
+  if (!(await getSessionRole())) return null;
   return (
-    <Link href="/" className="hidden items-center gap-2 rounded-control px-3 py-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground sm:flex">
-      <CircleHelp aria-hidden className="size-4" />
-      Support site
-    </Link>
+    <>
+      <Link href="/" aria-label="Support site" data-tip="Support site" className={`${iconButton} sm:hidden`}>
+        <CircleHelp aria-hidden className="size-4" />
+      </Link>
+      <Link href="/" className="hidden items-center gap-2 rounded-control px-3 py-2 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground sm:flex">
+        <CircleHelp aria-hidden className="size-4" />
+        Support site
+      </Link>
+    </>
   );
 }
 
@@ -60,7 +65,7 @@ export function Topbar() {
       </Link>
       <div className="ml-auto flex items-center gap-2">
         <Suspense fallback={null}>
-          <HelpCentre />
+          <SupportSite />
         </Suspense>
         <ThemeToggle />
         <Suspense fallback={<span className="size-10" />}>

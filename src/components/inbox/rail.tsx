@@ -1,21 +1,24 @@
 "use client";
 
-import { Activity, BarChart3, BookOpen, Gauge, Inbox, Megaphone, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users } from "lucide-react";
+import { Activity, BarChart3, BookOpen, Gauge, Inbox, Megaphone, Menu, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense, useRef, useSyncExternalStore } from "react";
+import type { MenuGroup } from "@/lib/team/pages";
 
-const LINKS: { href: string; label: string; Icon: typeof Inbox; page?: string }[] = [
-  { href: "/team/inbox", label: "Inbox", Icon: Inbox },
-  { href: "/team/content", label: "Content", Icon: BookOpen, page: "content" },
-  { href: "/team/changelog", label: "What's new", Icon: Megaphone, page: "changelog" },
-  { href: "/team/status", label: "Status", Icon: Activity, page: "status" },
-  { href: "/team/customers", label: "Customers", Icon: UserRound, page: "customers" },
-  { href: "/team/saved-replies", label: "Saved replies", Icon: MessageSquareText, page: "replies" },
-  { href: "/team/reports", label: "Reports", Icon: BarChart3, page: "reports" },
-];
+const ICONS: Record<string, typeof Inbox> = {
+  "/team/inbox": Inbox,
+  "/team/customers": UserRound,
+  "/team/saved-replies": MessageSquareText,
+  "/team/content": BookOpen,
+  "/team/changelog": Megaphone,
+  "/team/reports": BarChart3,
+  "/team/status": Activity,
+  "/team/members": Users,
+  "/team/limits": Gauge,
+};
 
-/** Whether the bar shows names, remembered on this computer. */
+/** Whether the bar shows names, remembered on this computer. Names are shown until someone hides them. */
 const KEY = "team-rail-open-v2";
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -24,9 +27,9 @@ const subscribe = (listener: () => void) => {
 };
 function read() {
   try {
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 function save(open: boolean) {
@@ -38,54 +41,114 @@ function save(open: boolean) {
   listeners.forEach((listener) => listener());
 }
 
-const item = "flex h-10 shrink-0 items-center gap-3 rounded-field transition-colors hover:bg-white/10";
+const item = "flex shrink-0 items-center gap-3 rounded-field transition-colors";
 
-/** Collapsed, the name is a hover label; expanded, it is written out from the medium width up. */
+/** Collapsed, the name is a hover label; expanded, it is written out. */
 function shape(open: boolean, label: string) {
   return {
-    className: `${item} ${open ? "w-10 justify-center md:w-full md:justify-start md:px-3" : "w-10 justify-center"}`,
+    className: `${item} h-10 hover:bg-white/10 ${open ? "px-3" : "justify-center"}`,
     "aria-label": label,
     "data-tip": open ? undefined : label,
     "data-tip-side": "right",
   };
 }
-const Name = ({ open, children }: { open: boolean; children: string }) =>
-  open ? <span className="hidden truncate text-sm font-medium md:inline">{children}</span> : null;
+const Name = ({ children }: { children: string }) => <span className="truncate text-sm font-medium">{children}</span>;
+const groupTitle = "px-3 pb-1 text-xs font-semibold tracking-wide uppercase";
 
-function Links({ admin, pages, path, open }: { admin: boolean; pages: string[]; path: string; open: boolean }) {
-  // The inbox is everyone's; the rest only where an admin opened that page.
-  const shown = LINKS.filter((link) => !link.page || pages.includes(link.page));
-  const links = admin ? [...shown, { href: "/team/members", label: "Team", Icon: Users }, { href: "/team/limits", label: "Limits", Icon: Gauge }] : shown;
-  return links.map(({ href, label, Icon }) => {
-    const current = path.startsWith(href);
-    const { className, ...rest } = shape(open, label);
-    return (
-      <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
-        <Icon aria-hidden className="size-5 shrink-0" />
-        <Name open={open}>{label}</Name>
-      </Link>
-    );
-  });
+type Props = { groups: MenuGroup[]; path: string };
+
+/** The column down the side of a wide screen. */
+function Column({ groups, path, open }: Props & { open: boolean }) {
+  return groups.map(({ title, links }, index) => (
+    <div key={title} role="group" aria-label={title} className={open ? "mt-4" : index === 0 ? "mt-1" : "mt-2 border-t border-white/15 pt-2"}>
+      {open && groups.length > 1 && <p className={groupTitle}>{title}</p>}
+      <div className="flex flex-col gap-1">
+        {links.map(({ href, label }) => {
+          const Icon = ICONS[href];
+          const current = path.startsWith(href);
+          const { className, ...rest } = shape(open, label);
+          return (
+            <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
+              <Icon aria-hidden className="size-5 shrink-0" />
+              {open && <Name>{label}</Name>}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  ));
 }
 
-function Current(props: { admin: boolean; pages: string[]; open: boolean }) {
-  return <Links {...props} path={usePathname()} />;
-}
-
-/** The dark bar: down the side, or across the top of a phone. An agent sees the inbox and the pages an admin opened to them. */
-export function Rail({ admin, pages = [] }: { admin: boolean; pages?: string[] }) {
-  const open = useSyncExternalStore(subscribe, read, () => false);
-  const Toggle = open ? PanelLeftClose : PanelLeftOpen;
-  const toggle = open ? "Collapse sidebar" : "Expand sidebar";
+/** The bar across the top of a phone: where you are, and a button for the rest. */
+function PhoneBar({ groups, path }: Props) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const here = groups.flatMap((group) => group.links).find((link) => path.startsWith(link.href))?.label;
   return (
-    <nav aria-label="Team area" className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto bg-rail px-2 text-rail-foreground md:sticky md:z-30 md:top-12 md:h-[calc(100dvh-3rem)] md:self-start md:flex-col md:items-stretch md:overflow-visible md:py-3 ${open ? "md:w-48" : "md:w-14"}`}>
-      <button type="button" aria-expanded={open} onClick={() => save(!open)} {...shape(open, toggle)} className={`${shape(open, toggle).className} max-md:hidden`}>
-        <Toggle aria-hidden className="size-5 shrink-0" />
-        <Name open={open}>Collapse</Name>
+    <div className="flex h-11 shrink-0 items-center bg-rail px-2 text-rail-foreground md:hidden">
+      <button type="button" aria-haspopup="dialog" className={`${item} h-11 px-2 hover:bg-white/10`} onClick={() => drawer.current?.showModal()}>
+        <Menu aria-hidden className="size-5 shrink-0" />
+        {here && <span className="sr-only">{"Menu, now on "}</span>}
+        <Name>{here ?? "Menu"}</Name>
       </button>
-      <Suspense fallback={<Links admin={admin} pages={pages} path="" open={open} />}>
-        <Current admin={admin} pages={pages} open={open} />
-      </Suspense>
-    </nav>
+      <dialog
+        ref={drawer}
+        aria-label="Team menu"
+        // A chosen page, or a click outside, closes it.
+        onClick={(event) => (event.target === event.currentTarget || (event.target as HTMLElement).closest("a")) && event.currentTarget.close()}
+        className="drawer overscroll-contain m-0 h-dvh max-h-none w-[min(20rem,85vw)] border-r border-border bg-surface text-foreground backdrop:bg-black/50"
+      >
+        <nav aria-label="Team area" className="p-3">
+          <button type="button" aria-label="Close" className="ml-auto flex size-11 items-center justify-center rounded-control hover:bg-tint" onClick={() => drawer.current?.close()}>
+            <X aria-hidden className="size-5" />
+          </button>
+          {groups.map(({ title, links }) => (
+            <div key={title} role="group" aria-label={title} className="mb-4">
+              {groups.length > 1 && <p className={`${groupTitle} text-muted-foreground`}>{title}</p>}
+              {links.map(({ href, label }) => {
+                const Icon = ICONS[href];
+                const current = path.startsWith(href);
+                return (
+                  <Link key={href} href={href} aria-current={current ? "page" : undefined} className={`${item} h-11 px-3 hover:bg-tint ${current ? "bg-tint text-brand" : ""}`}>
+                    <Icon aria-hidden className="size-5 shrink-0" />
+                    <Name>{label}</Name>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </dialog>
+    </div>
+  );
+}
+
+function Bars({ groups, path }: Props) {
+  const open = useSyncExternalStore(subscribe, read, () => true);
+  const Toggle = open ? PanelLeftClose : PanelLeftOpen;
+  return (
+    <>
+      <PhoneBar groups={groups} path={path} />
+      {/* Collapsed, nothing may be cut off: the hover labels stand outside the bar. */}
+      <nav aria-label="Team area" className={`sticky top-12 z-30 hidden h-[calc(100dvh-3rem)] shrink-0 flex-col self-start bg-rail px-2 py-3 text-rail-foreground md:flex ${open ? "w-48 overflow-y-auto" : "w-14"}`}>
+        <button type="button" aria-expanded={open} onClick={() => save(!open)} {...shape(open, open ? "Collapse sidebar" : "Expand sidebar")}>
+          <Toggle aria-hidden className="size-5 shrink-0" />
+          {open && <Name>Collapse</Name>}
+        </button>
+        <Column groups={groups} path={path} open={open} />
+      </nav>
+    </>
+  );
+}
+
+function Current({ groups }: { groups: MenuGroup[] }) {
+  return <Bars groups={groups} path={usePathname()} />;
+}
+
+/** The team menu: a dark column down the side, or a bar with a menu button on a phone. */
+export function Rail({ groups }: { groups: MenuGroup[] }) {
+  return (
+    <Suspense fallback={<Bars groups={groups} path="" />}>
+      <Current groups={groups} />
+    </Suspense>
   );
 }

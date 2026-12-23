@@ -1,7 +1,7 @@
 import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { attachments, ticketMessages, tickets } from "./schema";
-import { visible, type Reach } from "./scope";
+import { onForum, shown, visible, type Reach } from "./scope";
 
 export const addUpload = (db: Database, file: typeof attachments.$inferInsert) => db.insert(attachments).values(file);
 
@@ -33,7 +33,8 @@ export async function fileFor(db: Database, fileId: string, viewer: Viewer) {
       id: attachments.id,
       fileName: attachments.fileName,
       contentType: attachments.contentType,
-      internal: ticketMessages.internal,
+      shown: sql<boolean>`${shown()}`,
+      public: sql<boolean>`${onForum()}`,
       requesterId: tickets.requesterId,
       ticketId: tickets.id,
     })
@@ -42,11 +43,13 @@ export async function fileFor(db: Database, fileId: string, viewer: Viewer) {
     .innerJoin(tickets, eq(ticketMessages.ticketId, tickets.id))
     .where(eq(attachments.id, fileId));
   if (!row) return null;
+  // On the forum, any signed-in person may open what they can read.
+  if (row.shown && row.public && !("guestTicketId" in viewer)) return row;
   if ("agent" in viewer) {
     const [open] = await db.select({ id: tickets.id }).from(tickets).where(and(eq(tickets.id, row.ticketId), visible(viewer.agent)));
     return open ? row : null;
   }
-  if (row.internal) return null;
+  if (!row.shown) return null;
   const allowed = "userId" in viewer ? row.requesterId === viewer.userId : row.ticketId === viewer.guestTicketId;
   return allowed ? row : null;
 }

@@ -24,12 +24,12 @@ export type Author = { kind: "customer" | "agent" | "member"; id: string | null;
 /** The ticket after a reply, and the reply itself. */
 export type Saved = Ticket & { messageId: number };
 
-/** `withNotes` is for the team only. */
+/** `withNotes` is for the team only: it also brings removed replies. */
 export async function loadMessages(db: Database, ticketId: number, withNotes: boolean) {
   const messages = await db
     .select()
     .from(ticketMessages)
-    .where(and(eq(ticketMessages.ticketId, ticketId), withNotes ? undefined : eq(ticketMessages.internal, false)))
+    .where(and(eq(ticketMessages.ticketId, ticketId), withNotes ? undefined : shown()))
     .orderBy(asc(ticketMessages.id));
   const files = messages.length
     ? await db

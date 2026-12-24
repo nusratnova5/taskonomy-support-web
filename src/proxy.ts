@@ -42,5 +42,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Uploads check the session themselves; see api/attachments/route.ts and api/pictures/route.ts.
-  matcher: ["/((?!_next/static|_next/image|brand/|guides/|favicon.ico|api/attachments|api/pictures|api/auth|api/health).*)"],
+  // api/team is asked by open pages on their own, which must not keep a session alive.
+  matcher: ["/((?!_next/static|_next/image|brand/|guides/|favicon.ico|api/attachments|api/pictures|api/team|api/auth|api/health).*)"],
 };

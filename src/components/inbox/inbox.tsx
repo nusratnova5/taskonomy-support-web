@@ -26,7 +26,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const db = getDb();
   await closeStale(db);
   const [list, counts, tags, agents, topicList] = await Promise.all([
-    listInbox(db, query, agent),
+    listInbox(db, query, agent, ticketId),
     viewCounts(db, agent),
     listTags(db),
     team.listAgents(db),
@@ -73,6 +73,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     age: age(row.updatedAt, now),
     current: row.id === ticketId,
     preview: row.preview,
+    unread: row.unread,
   }));
   // Below the three-column width, an open ticket takes the screen.
   const behind = ticketId ? "max-lg:hidden" : "";
@@ -96,7 +97,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
         <BulkList rows={rows} people={people} tags={tags} me={agent.email} ownOnly={agent.scope === "assigned"} />
         {rows.length === 0 && (
           <p className="p-6 text-center text-sm text-muted-foreground">
-            {emptyInbox(filtered, agent.scope)}
+            {emptyInbox(filtered, agent.scope, query.view)}
           </p>
         )}
         {list.more && (

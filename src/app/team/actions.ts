@@ -12,6 +12,7 @@ import { topics } from "@/db/schema";
 import type { Reach } from "@/db/scope";
 import { addTag, cleanTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
+import { markRead } from "@/db/unread";
 import { requireAgent, requirePage } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply } from "@/lib/mail/notify";
@@ -39,6 +40,13 @@ export async function sendAgentReply(state: FormState, data: FormData): Promise<
   if (!result.saved) return { error: "This ticket is closed, so no reply can be sent." };
   tellReply(result.saved, "agent");
   return succeed(state);
+}
+
+/** Called by the open ticket once it is on screen. `upTo` is the newest message shown there. */
+export async function markTicketRead(ticketId: number, upTo: number): Promise<void> {
+  const agent = await requireAgent();
+  const parsed = z.object({ id: rowId, upTo: rowId }).safeParse({ id: ticketId, upTo });
+  if (parsed.success && (await markRead(getDb(), agent, parsed.data.id, parsed.data.upTo))) refresh();
 }
 
 /** Takes a customer's reply off the forum. The team still sees it, marked as removed. */

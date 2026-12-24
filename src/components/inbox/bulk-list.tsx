@@ -25,6 +25,8 @@ type ListRow = {
   tags: { id: number; name: string }[];
   current: boolean;
   preview: string;
+  /** A customer wrote something this reader has not seen. */
+  unread: boolean;
 };
 
 type Props = {
@@ -77,7 +79,8 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
   const urgent = rows.filter((row) => row.priority === "urgent");
   const item = (row: ListRow) => (
     // On the tinted open row, green labels sit on a plain surface: on a second tint they are too faint in the dark theme.
-    <li key={row.id} className={`group flex items-start gap-3 rounded-field px-2 py-2 ${row.current ? "bg-tint [&_.bg-tint]:bg-surface" : "hover:bg-muted"}`}>
+    <li key={row.id} className={`group relative flex items-start gap-3 rounded-field px-2 py-2 ${row.current ? "bg-tint [&_.bg-tint]:bg-surface" : "hover:bg-muted"}`}>
+      {row.unread && <span aria-hidden className="absolute top-5 -left-1 size-2 rounded-full bg-brand" />}
       {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun, and always on touch screens, which cannot hover. */}
       <label className="relative mt-1 flex size-9 shrink-0 cursor-pointer items-center justify-center">
         <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible pointer-coarse:invisible"}`} />
@@ -91,10 +94,11 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
       </label>
       <Link href={row.href} data-row aria-current={row.current ? "page" : undefined} scroll={false} className="block min-w-0 flex-1 rounded-control text-sm leading-snug">
         <span className="flex items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{row.customer}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{row.age}</span>
+          {row.unread && <span className="sr-only">Unread.</span>}
+          <span className={`min-w-0 flex-1 truncate text-sm ${row.unread ? "font-bold" : ""}`}>{row.customer}</span>
+          <span className={`shrink-0 text-xs ${row.unread ? "font-semibold text-brand" : "text-muted-foreground"}`}>{row.age}</span>
         </span>
-        <span className="block truncate font-medium">{row.subject}</span>
+        <span className={`block truncate ${row.unread ? "font-bold" : ""}`}>{row.subject}</span>
         <span className="block truncate text-muted-foreground">{row.preview}</span>
         <span className="mt-1 flex items-center gap-1 overflow-hidden text-xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>

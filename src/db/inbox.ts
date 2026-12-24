@@ -6,11 +6,14 @@ import { auditLog, ticketMessages, tickets, ticketTags, topics } from "./schema"
 import { visible, type Reach } from "./scope";
 import { contains } from "./like";
 import { tagsFor } from "./tags";
+import { isUnread } from "./unread";
 
 const active = () => inArray(tickets.status, ["open", "waiting"]);
 
-function inView(view: View, me: string): SQL | undefined {
+function inView(view: View, who: Reach): SQL | undefined {
+  const me = who.email;
   if (view === "all") return undefined;
+  if (view === "unread") return isUnread(who);
   if (view === "mine") return and(eq(tickets.assignee, me), active());
   if (view === "unassigned") return and(isNull(tickets.assignee), active());
   return eq(tickets.status, view);
@@ -38,8 +41,8 @@ const ORDER = {
   newest: [desc(tickets.createdAt), desc(tickets.id)],
 };
 
-export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
-  const me = who.email;
+/** `openId` is the ticket on screen: reading it must not take it out of the unread list under the reader. */
+export async function listInbox(db: Database, query: InboxQuery, who: Reach, openId?: number) {
   const limit = query.page * PAGE_SIZE;
   const found = await db
     .select({
@@ -54,6 +57,7 @@ export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
       topic: topics.title,
       // Team only, so the latest note may show too.
       preview: sql<string>`coalesce((select left(m.body, 160) from ${ticketMessages} m where m.ticket_id = ${tickets}.id and m.removed_at is null order by m.id desc limit 1), '')`,
+      unread: isUnread(who),
       createdAt: tickets.createdAt,
       updatedAt: tickets.updatedAt,
     })
@@ -62,7 +66,7 @@ export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
     .where(
       and(
         visible(who),
-        inView(query.view, me),
+        query.view === "unread" && openId ? or(isUnread(who), eq(tickets.id, openId)) : inView(query.view, who),
         search(db, query.q),
         query.status && eq(tickets.status, query.status),
         query.priority && eq(tickets.priority, query.priority),
@@ -83,7 +87,7 @@ export async function listInbox(db: Database, query: InboxQuery, who: Reach) {
 
 export async function viewCounts(db: Database, who: Reach): Promise<Record<View, number>> {
   const columns = Object.fromEntries(
-    VIEWS.map((view) => [view, sql<number>`count(*) filter (where ${inView(view, who.email) ?? sql`true`})`.mapWith(Number)]),
+    VIEWS.map((view) => [view, sql<number>`count(*) filter (where ${inView(view, who) ?? sql`true`})`.mapWith(Number)]),
   ) as Record<View, SQL<number>>;
   const [row] = await db.select(columns).from(tickets).where(visible(who));
   return row;

@@ -3,7 +3,7 @@ import type { Scope } from "@/db/scope";
 import { readParams, type Params } from "@/lib/params";
 import { PRIORITIES, STATUSES, VISIBILITIES, type Priority, type Status, type Visibility } from "./rules";
 
-export const VIEWS = ["open", "mine", "unassigned", "waiting", "solved", "closed", "all"] as const;
+export const VIEWS = ["open", "unread", "mine", "unassigned", "waiting", "solved", "closed", "all"] as const;
 export const SORTS = ["queue", "activity", "newest"] as const;
 export type View = (typeof VIEWS)[number];
 export type Sort = (typeof SORTS)[number];
@@ -11,6 +11,7 @@ export const PAGE_SIZE = 50;
 
 export const VIEW_LABEL: Record<View, string> = {
   open: "Open",
+  unread: "Unread",
   mine: "Mine",
   unassigned: "Unassigned",
   waiting: "Waiting for customer",
@@ -80,7 +81,8 @@ export function filterGroups(query: InboxQuery): { main: FilterName[]; more: Fil
 }
 
 /** Said in place of an empty list. */
-export function emptyInbox(filtered: boolean, scope: Scope): string {
+export function emptyInbox(filtered: boolean, scope: Scope, view: View = "open"): string {
   if (filtered) return "Nothing matches. Clear the filters to see more.";
+  if (view === "unread") return "You have read everything.";
   return scope === "assigned" ? "No tickets here. You only see tickets assigned to you, so new ones appear once someone assigns them to you." : "No tickets here.";
 }

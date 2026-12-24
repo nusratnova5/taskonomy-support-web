@@ -4,7 +4,7 @@ import type { TeamPage } from "@/lib/team/pages";
 import type { AgentRole } from "./agents";
 import type { Database, Tx } from "./client";
 import { normalizeEmail } from "./email";
-import { agents, auditLog, users } from "./schema";
+import { agents, auditLog, ticketMessages, users } from "./schema";
 import type { Scope } from "./scope";
 
 export type TeamResult = { ok: true } | { error: string };
@@ -29,7 +29,8 @@ export async function saveMember(db: Database, actor: string, address: string, r
     if (role !== "admin" && (await isLastAdmin(tx, email))) return { error: LAST_ADMIN };
     await tx
       .insert(agents)
-      .values({ email, role, scope, pages })
+      // Someone new starts with nothing unread.
+      .values({ email, role, scope, pages, unreadAfter: sql`(select coalesce(max(m.id), 0) from ${ticketMessages} m)` })
       .onConflictDoUpdate({ target: agents.email, set: { role, ...(scope && { scope }), ...(pages && { pages }) } });
     await tx.insert(auditLog).values({ actor, action: `set team role ${role}${scope ? `, tickets: ${scope}` : ""}${pages ? `, pages: ${pages.join(" ") || "none"}` : ""}`, target: email });
     return { ok: true as const };

@@ -4,7 +4,10 @@ import { Activity, BarChart3, BookOpen, Gauge, Inbox, Megaphone, Menu, MessageSq
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useRef, useSyncExternalStore } from "react";
+import type { Pulse } from "@/db/unread";
 import type { MenuGroup } from "@/lib/team/pages";
+import { badge } from "@/lib/team/unread";
+import { useUnread } from "./use-unread";
 
 const ICONS: Record<string, typeof Inbox> = {
   "/team/inbox": Inbox,
@@ -55,10 +58,19 @@ function shape(open: boolean, label: string) {
 const Name = ({ children }: { children: string }) => <span className="truncate text-sm font-medium">{children}</span>;
 const groupTitle = "px-3 pb-1 text-xs font-semibold tracking-wide uppercase";
 
-type Props = { groups: MenuGroup[]; path: string };
+type Props = { groups: MenuGroup[]; path: string; unread: number };
+
+const INBOX = "/team/inbox";
+/** What a screen reader hears, and the hover label. */
+const named = (href: string, label: string, unread: number) => (href === INBOX && unread > 0 ? `${label}, ${unread} unread` : label);
+
+/** How many tickets are unread. The name of the link says it too, so this is only for the eye. */
+const Count = ({ unread, className = "" }: { unread: number; className?: string }) => (
+  <span aria-hidden className={`min-w-5 rounded-full px-1 text-center text-xs leading-5 font-bold tabular-nums ${className}`}>{badge(unread)}</span>
+);
 
 /** The column down the side of a wide screen. */
-function Column({ groups, path, open }: Props & { open: boolean }) {
+function Column({ groups, path, unread, open }: Props & { open: boolean }) {
   return groups.map(({ title, links }, index) => (
     <div key={title} role="group" aria-label={title} className={open ? "mt-4" : index === 0 ? "mt-1" : "mt-2 border-t border-white/15 pt-2"}>
       {open && groups.length > 1 && <p className={groupTitle}>{title}</p>}
@@ -66,11 +78,13 @@ function Column({ groups, path, open }: Props & { open: boolean }) {
         {links.map(({ href, label }) => {
           const Icon = ICONS[href];
           const current = path.startsWith(href);
-          const { className, ...rest } = shape(open, label);
+          const { className, ...rest } = shape(open, named(href, label, unread));
+          const counted = href === INBOX && unread > 0;
           return (
-            <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
+            <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`relative ${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
               <Icon aria-hidden className="size-5 shrink-0" />
               {open && <Name>{label}</Name>}
+              {counted && <Count unread={unread} className={`bg-white text-black ${open ? "ml-auto" : "absolute -top-1 -right-1"}`} />}
             </Link>
           );
         })}
@@ -80,7 +94,7 @@ function Column({ groups, path, open }: Props & { open: boolean }) {
 }
 
 /** The bar across the top of a phone: where you are, and a button for the rest. */
-function PhoneBar({ groups, path }: Props) {
+function PhoneBar({ groups, path, unread }: Props) {
   const drawer = useRef<HTMLDialogElement>(null);
   const here = groups.flatMap((group) => group.links).find((link) => path.startsWith(link.href))?.label;
   return (
@@ -90,6 +104,7 @@ function PhoneBar({ groups, path }: Props) {
           <Menu aria-hidden className="size-5 shrink-0" />
           {here && <span className="sr-only">{"Menu, now on "}</span>}
           <Name>{here ?? "Menu"}</Name>
+          {unread > 0 && <><Count unread={unread} className="bg-white text-black" /><span className="sr-only">{`, ${unread} unread`}</span></>}
         </button>
       </div>
       {/* Beside the bar, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}
@@ -111,9 +126,10 @@ function PhoneBar({ groups, path }: Props) {
                 const Icon = ICONS[href];
                 const current = path.startsWith(href);
                 return (
-                  <Link key={href} href={href} aria-current={current ? "page" : undefined} className={`${item} h-11 px-3 hover:bg-tint ${current ? "bg-tint text-brand" : ""}`}>
+                  <Link key={href} href={href} aria-label={named(href, label, unread)} aria-current={current ? "page" : undefined} className={`${item} h-11 px-3 hover:bg-tint ${current ? "bg-tint text-brand" : ""}`}>
                     <Icon aria-hidden className="size-5 shrink-0" />
                     <Name>{label}</Name>
+                    {href === INBOX && unread > 0 && <Count unread={unread} className="ml-auto bg-brand text-brand-foreground" />}
                   </Link>
                 );
               })}
@@ -125,33 +141,35 @@ function PhoneBar({ groups, path }: Props) {
   );
 }
 
-function Bars({ groups, path }: Props) {
+function Bars({ groups, path, unread }: Props) {
   const open = useSyncExternalStore(subscribe, read, () => true);
   const Toggle = open ? PanelLeftClose : PanelLeftOpen;
   return (
     <>
-      <PhoneBar groups={groups} path={path} />
+      <PhoneBar groups={groups} path={path} unread={unread} />
       {/* Collapsed, nothing may be cut off: the hover labels stand outside the bar. */}
       <nav aria-label="Team area" className={`sticky top-12 z-30 hidden h-[calc(100dvh-3rem)] shrink-0 flex-col self-start bg-rail px-2 py-3 text-rail-foreground md:flex ${open ? "w-48 overflow-y-auto" : "w-14"}`}>
         <button type="button" aria-expanded={open} onClick={() => save(!open)} {...shape(open, open ? "Collapse sidebar" : "Expand sidebar")}>
           <Toggle aria-hidden className="size-5 shrink-0" />
           {open && <Name>Collapse</Name>}
         </button>
-        <Column groups={groups} path={path} open={open} />
+        <Column groups={groups} path={path} unread={unread} open={open} />
       </nav>
     </>
   );
 }
 
-function Current({ groups }: { groups: MenuGroup[] }) {
-  return <Bars groups={groups} path={usePathname()} />;
+type RailProps = { groups: MenuGroup[]; unread?: Pulse | null };
+
+function Current({ groups, unread = null }: RailProps) {
+  return <Bars groups={groups} path={usePathname()} unread={useUnread(unread)} />;
 }
 
 /** The team menu: a dark column down the side, or a bar with a menu button on a phone. */
-export function Rail({ groups }: { groups: MenuGroup[] }) {
+export function Rail({ groups, unread }: RailProps) {
   return (
-    <Suspense fallback={<Bars groups={groups} path="" />}>
-      <Current groups={groups} />
+    <Suspense fallback={<Bars groups={groups} path="" unread={unread?.unread ?? 0} />}>
+      <Current groups={groups} unread={unread} />
     </Suspense>
   );
 }

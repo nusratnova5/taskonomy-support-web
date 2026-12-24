@@ -14,10 +14,12 @@ import { customerTickets, ticketActivity } from "@/db/inbox";
 import type { Reach } from "@/db/scope";
 import { listTags, tagsFor } from "@/db/tags";
 import { listTopics } from "@/db/topics";
+import { ticketUnread } from "@/db/unread";
 import { describeActivity } from "@/lib/tickets/display";
 import { inboxHref, type InboxQuery } from "@/lib/tickets/inbox";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL } from "@/lib/tickets/rules";
 import { FieldSelect, TagEditor, TicketColumns } from "./controls";
+import { MarkRead } from "./mark-read";
 import { ReplyBox } from "./reply-box";
 import { ReplyTargetProvider } from "./reply-target";
 
@@ -30,7 +32,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   const ownOnly = who.scope === "assigned";
   const ticket = await team.getTicket(db, id, who);
   if (!ticket) notFound();
-  const [agents, saved, topicList, tagMap, allTags, others, activity, readable] = await Promise.all([
+  const [agents, saved, topicList, tagMap, allTags, others, activity, readable, unread] = await Promise.all([
     team.listAgents(db),
     team.listSavedReplies(db),
     listTopics(db),
@@ -39,6 +41,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     customerTickets(db, ticket.requesterEmail, id, who),
     ticketActivity(db, id),
     onForum(db, id),
+    ticketUnread(db, id, who),
   ]);
   const people = [{ value: "", label: "Nobody" }, ...agents.map(({ email, name }) => ({ value: email, label: name }))];
   // Someone who left the team can still be on a ticket.
@@ -140,6 +143,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   // Keyed, so nothing typed for one ticket carries to another.
   return (
     <ReplyTargetProvider key={id}>
+      {unread && <MarkRead id={id} upTo={ticket.messages.at(-1)!.id} />}
       <TicketColumns back={back} actions={actions} thread={thread} composer={composer} details={details} />
     </ReplyTargetProvider>
   );

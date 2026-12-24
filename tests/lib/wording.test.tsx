@@ -25,6 +25,7 @@ it("does not call a finished question unanswered", () => {
 it("tells an agent who sees only their own tickets why the inbox is empty", () => {
   expect(emptyInbox(false, "all")).toBe("No tickets here.");
   expect(emptyInbox(false, "assigned")).toMatch(/only see tickets assigned to you/);
+  expect(emptyInbox(false, "assigned", "unread")).toBe("You have read everything.");
   for (const scope of ["all", "assigned"] as const) expect(emptyInbox(true, scope)).toMatch(/Clear the filters/);
 });
 

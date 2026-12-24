@@ -122,6 +122,8 @@ export const agents = pgTable(
     scope: text("scope", { enum: ["all", "assigned"] }).notNull().default("all"),
     /** The team pages an agent may open besides the inbox, set per person. Admins can open them all. */
     pages: text("pages").array().notNull().default(sql`'{}'::text[]`),
+    /** Messages up to this one were there before the person joined, so they never count as unread. */
+    unreadAfter: integer("unread_after").notNull().default(0),
     createdAt: createdAt(),
   },
   (table) => [
@@ -300,6 +302,19 @@ export const ticketMessages = pgTable(
       foreignColumns: [table.ticketId, table.id],
     }).onDelete("cascade"),
   ],
+).enableRLS();
+
+/** The newest message each person on the team has seen, per ticket. No row: they have not opened it. */
+export const ticketReads = pgTable(
+  "ticket_reads",
+  {
+    agentEmail: text("agent_email")
+      .notNull()
+      .references(() => agents.email, { onDelete: "cascade" }),
+    ticketId: ticketId(),
+    messageId: integer("message_id").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.agentEmail, table.ticketId] }), index("ticket_reads_ticket_idx").on(table.ticketId)],
 ).enableRLS();
 
 /** Who likes which forum reply. Only the count is ever shown. */

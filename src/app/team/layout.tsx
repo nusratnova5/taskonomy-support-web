@@ -4,6 +4,7 @@ import { Rail } from "@/components/inbox/rail";
 import { Topbar } from "@/components/inbox/topbar";
 import { getAgent } from "@/db/agents";
 import { getDb } from "@/db/client";
+import { inboxPulse } from "@/db/unread";
 import { getSessionUser } from "@/lib/auth/session";
 import { menuGroups } from "@/lib/team/pages";
 
@@ -13,7 +14,7 @@ async function AdminRail() {
   const agent = user && (await getAgent(getDb(), user.email));
   // From here it reaches the public "Page not found", so a customer never sees the team area's own.
   if (user && !agent) notFound();
-  return <Rail groups={agent ? menuGroups(agent.role === "admin", agent.pages) : []} />;
+  return agent ? <Rail groups={menuGroups(agent.role === "admin", agent.pages)} unread={await inboxPulse(getDb(), agent)} /> : <Rail groups={[]} />;
 }
 
 export default function TeamLayout({ children }: { children: ReactNode }) {

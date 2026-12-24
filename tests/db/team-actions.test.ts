@@ -3,6 +3,7 @@ import * as team from "@/db/agent-tickets";
 import { replyAsMember } from "@/db/forum-changes";
 import { agents, auditLog, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
+import { ticketUnread } from "@/db/unread";
 import { close, db, empty, setup } from "./helpers";
 
 const state = { allowed: true, scope: "all" as "all" | "assigned" };
@@ -178,4 +179,17 @@ describe("public tickets", () => {
     await expect(actions.makeTicketPrivate({}, form({ id: String(open) }))).rejects.toThrow("not-found");
     expect(await thread()).toMatchObject({ visibility: "public" });
   });
+});
+
+it("marks a ticket read only for the team, and only one they may open", async () => {
+  state.allowed = false;
+  await expect(actions.markTicketRead(id, 1)).rejects.toThrow("not-found");
+  state.allowed = true;
+  state.scope = "assigned";
+  await actions.markTicketRead(id, 1);
+  await actions.markTicketRead(-1, Number.NaN);
+  expect(await ticketUnread(db, id, full)).toBe(true);
+  state.scope = "all";
+  await actions.markTicketRead(id, 1);
+  expect(await ticketUnread(db, id, full)).toBe(false);
 });

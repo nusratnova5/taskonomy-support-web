@@ -5,6 +5,7 @@ import { customerTickets, listInbox, ticketActivity, viewCounts } from "@/db/inb
 import { agents, auditLog, messageLikes, ticketMessages, tickets, topics, users } from "@/db/schema";
 import { addTag } from "@/db/tags";
 import * as mine from "@/db/tickets";
+import { markRead } from "@/db/unread";
 import { parseInbox, VIEWS, type InboxQuery } from "@/lib/tickets/inbox";
 import { close, db, empty, setup } from "./helpers";
 
@@ -139,4 +140,15 @@ it("counts likes on each message, without blocked people's", async () => {
   const saved = (await team.agentReply(db, { ...me, name: "Me" }, id, "Try this", []))!;
   await db.insert(messageLikes).values([ann, bob].map((who) => ({ messageId: saved.messageId, userId: who.id })));
   expect((await team.getTicket(db, id, me))!.messages.map((m) => m.likes)).toEqual([0, 1]);
+});
+
+it("marks what this person has not read, and keeps the open ticket in the unread list", async () => {
+  const read = await make("read");
+  const fresh = await make("fresh");
+  await markRead(db, me, read, 2_000_000_000);
+  const rows = async (openId?: number) => (await listInbox(db, parseInbox({ view: "unread" }), me, openId)).rows.map((r) => [r.subject, r.unread]);
+  expect(await rows()).toEqual([["fresh", true]]);
+  expect(await rows(read)).toEqual([["read", false], ["fresh", true]]);
+  expect((await viewCounts(db, me)).unread).toBe(1);
+  expect((await listInbox(db, parseInbox({}), me)).rows.map((r) => [r.id, r.unread])).toEqual([[read, false], [fresh, true]]);
 });

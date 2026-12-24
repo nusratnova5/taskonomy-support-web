@@ -28,6 +28,12 @@ git pull
 docker compose up -d --build
 ```
 
+## On Vercel
+
+`vercel.json` runs the site in London (`lhr1`), next to the Supabase database (`eu-west-2`).
+Every page reads the database, so if the database moves, change the region with it.
+Run `npm run db:migrate` against the live database before pushing a change that adds a migration.
+
 ## Backups
 
 The `backup` service writes to `./backups` once a day and keeps 14 days. Only root can read

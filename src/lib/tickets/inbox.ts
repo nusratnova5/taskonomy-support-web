@@ -1,4 +1,5 @@
 /** What the team inbox is showing, kept in the address so it can be reloaded or shared. */
+import type { Scope } from "@/db/scope";
 import { readParams, type Params } from "@/lib/params";
 import { PRIORITIES, STATUSES, VISIBILITIES, type Priority, type Status, type Visibility } from "./rules";
 
@@ -76,4 +77,10 @@ export function filterGroups(query: InboxQuery): { main: FilterName[]; more: Fil
     more: Object.keys(MORE) as FilterName[],
     used: Object.values(MORE).filter((key) => query[key] !== undefined).length,
   };
+}
+
+/** Said in place of an empty list. */
+export function emptyInbox(filtered: boolean, scope: Scope): string {
+  if (filtered) return "Nothing matches. Clear the filters to see more.";
+  return scope === "assigned" ? "No tickets here. You only see tickets assigned to you, so new ones appear once someone assigns them to you." : "No tickets here.";
 }

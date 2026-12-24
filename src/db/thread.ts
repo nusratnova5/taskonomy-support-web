@@ -24,8 +24,8 @@ export type Post = {
   replyingTo: string | null;
 };
 type Group = { answer: Post; replies: Post[] };
-/** `count` leaves out what the asker added: that is not an answer. */
-export type Thread = { question: Post; answers: Group[]; count: number };
+/** `count` leaves out what the asker added: that is not an answer. `teamReplied` is whether there is help to rate. */
+export type Thread = { question: Post; answers: Group[]; count: number; teamReplied: boolean };
 export type ThreadSort = "latest" | "earliest";
 
 const BY: Record<Author, Post["by"]> = { customer: "asker", member: "member", agent: "team" };
@@ -121,5 +121,6 @@ export async function loadThread(
     question: post(question),
     answers: groupReplies(replies, sort).map((group) => ({ answer: post(group.answer), replies: group.replies.map(post) })),
     count: replies.filter((row) => row.shown && row.kind !== "customer").length,
+    teamReplied: replies.some((row) => row.shown && row.kind === "agent"),
   };
 }

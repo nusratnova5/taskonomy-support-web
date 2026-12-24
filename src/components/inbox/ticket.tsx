@@ -27,6 +27,7 @@ const heading = `mb-2 ${overline}`;
 export async function TicketPane({ id, query, who }: { id: number; query: InboxQuery; who: Reach }) {
   const db = getDb();
   const me = who.email;
+  const ownOnly = who.scope === "assigned";
   const ticket = await team.getTicket(db, id, who);
   if (!ticket) notFound();
   const [agents, saved, topicList, tagMap, allTags, others, activity, readable] = await Promise.all([
@@ -52,7 +53,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
         <FieldSelect ticketId={id} field="status" label="Status" value={ticket.status} options={STATUS_OPTIONS} />
         <FieldSelect ticketId={id} field="priority" label="Priority" value={ticket.priority} options={PRIORITY_OPTIONS} />
         <FieldSelect ticketId={id} field="topicId" label="Topic" value={String(ticket.topicId ?? "")} options={[{ value: "", label: "Not set" }, ...topicList.map((topic) => ({ value: String(topic.id), label: topic.title }))]} />
-        <FieldSelect ticketId={id} field="assignee" label="Assignee" value={ticket.assignee ?? ""} options={people} me={me} />
+        <FieldSelect ticketId={id} field="assignee" label="Assignee" value={ticket.assignee ?? ""} options={people} me={me} ownOnly={ownOnly} />
       </section>
       {isPublic && (
         <section>
@@ -121,6 +122,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     priority: ticket.priority,
     assignee: ticket.assignee ?? "",
     me,
+    ownOnly,
     people,
   };
   const thread = (

@@ -47,6 +47,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
         path={`/tickets/${ticket.id}`}
         openReply={openReply}
         forum={null}
+        finished={finished}
         reply={closed ? null : { action: submitReply, hidden: { id: String(ticket.id) }, files: true, note: null }}
         notice={
           closed ? <p>This ticket is closed. <Link href="/tickets/new" className="underline">Send a new question</Link> if you need more help.</p>
@@ -55,7 +56,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
         }
         actions={finished ? null : <MarkSolved id={ticket.id} />}
       />
-      {finished && <Rating id={ticket.id} rating={ticket.rating} />}
+      {finished && (thread.teamReplied || ticket.rating !== null) && <Rating id={ticket.id} rating={ticket.rating} />}
     </section>
   );
 }

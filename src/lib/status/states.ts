@@ -8,7 +8,7 @@ export const worst = (states: ComponentState[]): ComponentState =>
 const HEADLINE: Record<ComponentState, string> = {
   operational: "Everything is working",
   degraded: "Some parts are slower or partly affected",
-  down: "Part of Taskonomy is down",
+  down: "Part of this support site is not working",
 };
 
 export const headline = (overall: ComponentState) => HEADLINE[overall];

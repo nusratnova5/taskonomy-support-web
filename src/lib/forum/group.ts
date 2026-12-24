@@ -26,3 +26,9 @@ export function repliesLabel(replies: { body: string | null }[]): string {
   const readable = replies.filter((reply) => reply.body !== null).length;
   return readable ? say(readable, "more ") : say(replies.length, "removed ");
 }
+
+/** The heading over the replies. A finished question is no longer waiting for an answer. */
+export function threadTitle(count: number, finished: boolean): string {
+  if (count === 0) return finished ? "No replies" : "No answer yet";
+  return `${count} ${count === 1 ? "reply" : "replies"}`;
+}

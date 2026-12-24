@@ -45,6 +45,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         path={`/request/${encodeURIComponent(token)}`}
         openReply={openReply}
         forum={null}
+        finished={closed || ticket.status === "solved"}
         reply={closed ? null : { action: replyToRequest, hidden: { token }, files: false, note: null }}
         fileSuffix={`?token=${encodeURIComponent(token)}`}
         notice={closed ? <p>This request is closed. Please <Link href="/contact" className="underline">send us a new message</Link> if you need more help.</p> : ticket.status === "solved" ? <p>{SOLVED_NOTE}</p> : null}

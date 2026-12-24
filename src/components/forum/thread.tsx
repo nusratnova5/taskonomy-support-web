@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { chip, sectionGap, sectionTitle } from "@/components/ui/styles";
 import type { Thread, ThreadSort } from "@/db/thread";
-import { repliesLabel } from "@/lib/forum/group";
+import { repliesLabel, threadTitle } from "@/lib/forum/group";
 import type { Params } from "@/lib/params";
 import { Post, PostBody, type PostContext } from "./post";
 import { Replies } from "./replies";
@@ -22,6 +22,8 @@ type Props = Pick<PostContext, "forum" | "reply"> & {
   path: string;
   /** The reply the reader came for: its group starts open. */
   openReply: number | null;
+  /** Solved or closed, so nobody is waiting for an answer. */
+  finished: boolean;
   fileSuffix?: string;
   /** Said above the reply button, such as why there is none. */
   notice?: ReactNode;
@@ -36,7 +38,7 @@ export function threadParams(params: Params): { sort: ThreadSort; openReply: num
 }
 
 /** The question and the answers below it, for the forum, a private ticket and a private link. */
-export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSuffix = "", notice, actions }: Props) {
+export function ThreadView({ thread, sort, path, openReply, forum, reply, finished, fileSuffix = "", notice, actions }: Props) {
   const linkTo = (id: number) => `${path}?reply=${id}#reply-${id}`;
   const context: PostContext = { now: new Date(), forum, reply, fileSuffix, linkTo };
   const { question, answers, count } = thread;
@@ -50,7 +52,7 @@ export function ThreadView({ thread, sort, path, openReply, forum, reply, fileSu
       </div>
       <section aria-labelledby="replies" className={sectionGap}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <h2 id="replies" className={sectionTitle}>{count === 0 ? "No answer yet" : `${count} ${count === 1 ? "reply" : "replies"}`}</h2>
+          <h2 id="replies" className={sectionTitle}>{threadTitle(count, finished)}</h2>
           {answers.length > 1 && (
             <nav aria-label="Sort replies" className="flex gap-2">
               {SORTS.map((option) => (

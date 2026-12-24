@@ -11,6 +11,7 @@ import { LocalTime } from "@/components/local-time";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
+import { askerLabel, publicStatus } from "@/lib/forum/public";
 import { ticketHref } from "@/lib/forum/query";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
 
@@ -52,7 +53,7 @@ async function Tickets() {
               title={`#${ticket.id} ${ticket.subject}`}
               meta={
                 <>
-                  <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{STATUS_LABEL[ticket.status]}</Badge>
+                  <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{ticket.visibility === "public" ? askerLabel(publicStatus(ticket)) : STATUS_LABEL[ticket.status]}</Badge>
                   <Badge>{ticket.visibility === "public" ? "Public" : "Private"}</Badge>
                   <LocalTime iso={ticket.updatedAt.toISOString()} />
                 </>

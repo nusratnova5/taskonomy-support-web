@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
+import { canEmail } from "@/lib/mail/send";
 import { worst, type ComponentState } from "./states";
 
 export type Check = { name: string; state: ComponentState; detail: string };
@@ -21,8 +22,7 @@ async function database(db: Database): Promise<Check> {
 }
 
 function email(env: Record<string, string | undefined>): Check {
-  const set = Boolean(env.SMTP_URL && env.MAIL_FROM);
-  return set
+  return canEmail(env)
     ? { name: "Email", state: "operational", detail: "Set up to send. This does not check that each email arrives." }
     : { name: "Email", state: "down", detail: "Not set up, so nobody gets any email. Ask whoever runs the website to add the email settings (SMTP_URL and MAIL_FROM)." };
 }

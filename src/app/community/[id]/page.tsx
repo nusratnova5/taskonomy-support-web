@@ -62,12 +62,13 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
   return (
     <section>
       {query.sent === "1" && user && mine && ticket.thread.count === 0 && !finished && <SentNotice email={user.email} isPublic />}
-      <TicketHeader back={mine ? { href: "/tickets", label: "My tickets" } : { href: "/community", label: "Community" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} />} createdAt={ticket.createdAt} topic={ticket.topic} />
+      <TicketHeader back={mine ? { href: "/tickets", label: "My tickets" } : { href: "/community", label: "Community" }} by={ticket.thread.question.name ?? ""} title={ticket.subject} status={<PublicStatusBadge status={ticket.status} mine={mine} />} createdAt={ticket.createdAt} topic={ticket.topic} />
       <ThreadView
         thread={ticket.thread}
         sort={sort}
         path={path}
         openReply={openReply}
+        finished={finished}
         forum={{ signIn: user ? null : `/login?next=${encodeURIComponent(path)}`, closed }}
         reply={user && !agent && !closed ? { action: postReply, hidden: { id: String(id) }, files: mine, note: "Everyone can see your reply." } : null}
         notice={
@@ -87,7 +88,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
           )
         }
       />
-      {mine && finished && <Rating id={id} rating={rating} />}
+      {mine && finished && (ticket.thread.teamReplied || rating !== null) && <Rating id={id} rating={rating} />}
     </section>
   );
 }

@@ -8,7 +8,7 @@ import { listTopics } from "@/db/topics";
 import { requireAgent } from "@/lib/auth/session";
 import { age } from "@/lib/tickets/display";
 import type { Params } from "@/lib/params";
-import { filterGroups, inboxHref, parseInbox, type FilterName, SORT_LABEL, SORTS, VIEW_LABEL, type InboxQuery } from "@/lib/tickets/inbox";
+import { emptyInbox, filterGroups, inboxHref, parseInbox, type FilterName, SORT_LABEL, SORTS, VIEW_LABEL, type InboxQuery } from "@/lib/tickets/inbox";
 import type { Option } from "@/components/ui/select";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 import { BulkList } from "./bulk-list";
@@ -93,10 +93,10 @@ export async function Inbox({ searchParams, ticketId }: Props) {
           used={used}
           clear={filtered ? inboxHref({ view: query.view }, ticketId) : null}
         />
-        <BulkList rows={rows} people={people} tags={tags} />
+        <BulkList rows={rows} people={people} tags={tags} me={agent.email} ownOnly={agent.scope === "assigned"} />
         {rows.length === 0 && (
           <p className="p-6 text-center text-sm text-muted-foreground">
-            {filtered ? "Nothing matches. Clear the filters to see more." : "No tickets here."}
+            {emptyInbox(filtered, agent.scope)}
           </p>
         )}
         {list.more && (
@@ -109,7 +109,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
         <TicketPane id={ticketId} query={query} who={agent} />
       ) : (
         <div className="hidden place-items-center p-6 text-center text-muted-foreground lg:grid">
-          <p>Choose a ticket to read it here.</p>
+          {rows.length > 0 && <p>Choose a ticket to read it here.</p>}
         </div>
       )}
     </div>

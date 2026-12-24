@@ -57,7 +57,7 @@ export async function createTicket(
 
 export async function listMyTickets(db: Database, userId: string) {
   return db
-    .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, visibility: tickets.visibility, updatedAt: tickets.updatedAt })
+    .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility, updatedAt: tickets.updatedAt })
     .from(tickets)
     .where(eq(tickets.requesterId, userId))
     .orderBy(desc(tickets.updatedAt));

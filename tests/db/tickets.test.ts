@@ -38,6 +38,16 @@ it("never shows an internal note to the customer", async () => {
   expect((await team.getTicket(db, id, agent))?.status).toBe("open");
 });
 
+it("knows whether the team replied, so only then is help rated", async () => {
+  const id = await open();
+  const replied = async () => (await loadThread(db, id, { userId: ann.id, files: true }, { shortNames: false, sort: "earliest" })).teamReplied;
+  await mine.replyAsCustomer(db, ann, id, "More details", []);
+  await team.addNote(db, agent, id, "secret note");
+  expect(await replied()).toBe(false);
+  await team.agentReply(db, agent, id, "Try this", []);
+  expect(await replied()).toBe(true);
+});
+
 it("moves through a whole conversation", async () => {
   const id = await open();
   await team.agentReply(db, agent, id, "Try this", []);

@@ -3,7 +3,7 @@ import { headline, today, worst } from "@/lib/status/states";
 
 it("says the worst thing found", () => {
   expect(headline(worst(["operational", "degraded"]))).toBe("Some parts are slower or partly affected");
-  expect(headline(worst(["down", "degraded"]))).toBe("Part of Taskonomy is down");
+  expect(headline(worst(["down", "degraded"]))).toBe("Part of this support site is not working");
   expect(headline(worst([]))).toBe("Everything is working");
 });
 

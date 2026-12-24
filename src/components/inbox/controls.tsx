@@ -8,13 +8,17 @@ import { bulkChange, changeTicket } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 import type { Option } from "@/components/ui/select";
-import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
+import { handOverQuestion, PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 
 const formOf = (values: Record<string, string>) => {
   const data = new FormData();
   for (const [name, value] of Object.entries(values)) data.set(name, value);
   return data;
 };
+
+/** True when nothing is lost, or they agree to lose it: for `ownOnly` people, one given away is gone. */
+const mayAssign = (ownOnly: boolean, me: string, value: string, people: Option[]) =>
+  !ownOnly || value === me || window.confirm(handOverQuestion(1, value ? (people.find((person) => person.value === value)?.label ?? value) : null));
 
 type FieldProps = {
   ticketId: number;
@@ -24,10 +28,11 @@ type FieldProps = {
   options: Option[];
   /** Offered as "Assign to me" when someone else, or nobody, has it. */
   me?: string;
+  ownOnly?: boolean;
 };
 
 /** Saves as soon as something is picked. */
-export function FieldSelect({ ticketId, field, label, value, options, me }: FieldProps) {
+export function FieldSelect({ ticketId, field, label, value, options, me, ownOnly = false }: FieldProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (next: string) => startTransition(() => run(formOf({ id: String(ticketId), field, value: next, seen: value })));
   const shown = options.find((option) => option.value === value)?.label ?? value;
@@ -37,7 +42,7 @@ export function FieldSelect({ ticketId, field, label, value, options, me }: Fiel
         label={`${label}: ${shown}`}
         value={value}
         items={options}
-        onPick={(next) => next !== value && save(next)}
+        onPick={(next) => next !== value && (!me || mayAssign(ownOnly, me, next, options)) && save(next)}
         disabled={busy}
         className="flex items-center gap-2 rounded-control py-1 hover:bg-muted"
         trigger={
@@ -92,6 +97,7 @@ type ToolbarProps = {
   priority: string;
   assignee: string;
   me: string;
+  ownOnly: boolean;
   people: Option[];
 };
 
@@ -99,7 +105,7 @@ type ToolbarProps = {
 const toolIcon = "size-4.5 max-sm:hidden";
 
 /** The actions above the conversation. */
-function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarProps) {
+function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people }: ToolbarProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (field: string, value: string, seen: string) => value !== seen && startTransition(() => run(formOf({ id: String(ticketId), field, value, seen })));
   const name = people.find((person) => person.value === assignee)?.label ?? assignee;
@@ -124,7 +130,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarPr
         label={`Assignee: ${name}`}
         value={assignee}
         items={people}
-        onPick={(value) => save("assignee", value, assignee)}
+        onPick={(value) => value !== assignee && mayAssign(ownOnly, me, value, people) && save("assignee", value, assignee)}
         disabled={busy}
         panel="right-3 w-64"
         tip={assignee ? `Assigned to ${name}` : "Assign ticket"}

@@ -2,6 +2,9 @@ import nodemailer from "nodemailer";
 
 export type Mail = { to: string; subject: string; text: string };
 
+/** Without both settings no email goes out, so pages must not promise one. */
+export const canEmail = (env: Record<string, string | undefined> = process.env) => Boolean(env.SMTP_URL && env.MAIL_FROM);
+
 /** Never throws: a mail problem must not lose a ticket. */
 export async function sendMail(mail: Mail): Promise<void> {
   const { SMTP_URL, MAIL_FROM, NODE_ENV } = process.env;

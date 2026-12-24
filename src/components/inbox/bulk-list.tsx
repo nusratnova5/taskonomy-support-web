@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 import type { FormState } from "@/lib/form";
 import type { Option } from "@/components/ui/select";
-import { PRIORITY_LABEL, PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
+import { handOverQuestion, PRIORITY_LABEL, PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
 
 type ListRow = {
   id: number;
@@ -27,11 +27,18 @@ type ListRow = {
   preview: string;
 };
 
-type Props = { rows: ListRow[]; people: Option[]; tags: { id: number; name: string }[] };
+type Props = {
+  rows: ListRow[];
+  people: Option[];
+  tags: { id: number; name: string }[];
+  me: string;
+  /** They see only their own tickets, so one given away is gone for them. */
+  ownOnly: boolean;
+};
 
 const control = chip();
 
-export function BulkList({ rows, people, tags }: Props) {
+export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
   const [picked, setPicked] = useState<number[]>([]);
   const [tag, setTag] = useState("");
   const tagList = useId();
@@ -50,6 +57,8 @@ export function BulkList({ rows, people, tags }: Props) {
     // Solving emails each customer, so a slip across many tickets cannot be taken back.
     const last = field === "status" && (value === "solved" || value === "closed");
     if (last && !window.confirm(`Set ${chosen.length} ${chosen.length === 1 ? "ticket" : "tickets"} to ${TEAM_STATUS_LABEL[value as Status]}?`)) return;
+    const to = people.find((person) => person.value === value)?.label ?? null;
+    if (ownOnly && field === "assignee" && value !== me && !window.confirm(handOverQuestion(chosen.length, to))) return;
     const data = new FormData();
     chosen.forEach((id) => data.append("id", String(id)));
     data.set("field", field);

@@ -11,7 +11,7 @@ type Saved = { id: number; title: string; body: string };
 type Kind = "reply" | "note";
 
 /** Both stay mounted, so switching tabs loses nothing. */
-export function ReplyBox({ ticketId, saved, isPublic }: { ticketId: number; saved: Saved[]; isPublic: boolean }) {
+export function ReplyBox({ ticketId, saved, isPublic, email }: { ticketId: number; saved: Saved[]; isPublic: boolean; email: string }) {
   const [kind, setKind] = useState<Kind>("reply");
   const { target, clear } = useReplyTarget();
   const tabs: [Kind, string][] = [["reply", isPublic ? "Public reply" : "Reply"], ["note", "Team note"]];
@@ -50,6 +50,9 @@ export function ReplyBox({ ticketId, saved, isPublic }: { ticketId: number; save
       </div>
       {tabs.map(([name]) => (
         <div key={name} role="tabpanel" id={`box-${name}-${ticketId}`} aria-labelledby={`tab-${name}-${ticketId}`} data-box={name} hidden={kind !== name}>
+          {name === "reply" && !target && (
+            <p className="truncate px-2 pb-1 text-xs text-muted-foreground">Your reply is also emailed to {email}.</p>
+          )}
           {name === "reply" && target && (
             <p className="flex items-center gap-1 px-2 pb-1 text-xs text-muted-foreground">
               <span className="min-w-0 truncate">Replying to {target.name}</span>

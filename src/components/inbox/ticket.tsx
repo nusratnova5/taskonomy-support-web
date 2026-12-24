@@ -141,12 +141,12 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
       <h1 className="mb-1 text-lg font-bold tracking-tight break-words">{ticket.subject}</h1>
       <p className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {isPublic && <Badge tone="brand">Public</Badge>}
-        #{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? ticket.requesterEmail}
+        #{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? "No name"} · <a href={`mailto:${ticket.requesterEmail}`} className="underline">{ticket.requesterEmail}</a>
       </p>
       <Conversation messages={ticket.messages} isPublic={isPublic} />
     </ThreadScroll>
   );
-  const composer = <ReplyBox key={ticket.id} ticketId={ticket.id} saved={saved} isPublic={isPublic} />;
+  const composer = <ReplyBox key={ticket.id} ticketId={ticket.id} saved={saved} isPublic={isPublic} email={ticket.requesterEmail} />;
 
   // Keyed, so nothing typed for one ticket carries to another.
   return (

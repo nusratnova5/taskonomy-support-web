@@ -80,7 +80,6 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
   const item = (row: ListRow) => (
     // On the tinted open row, green labels sit on a plain surface: on a second tint they are too faint in the dark theme.
     <li key={row.id} className={`group relative flex items-start gap-3 rounded-field px-3 py-3 transition-colors duration-[120ms] ${row.current ? "bg-tint before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-full before:bg-brand [&_.bg-tint]:bg-surface" : "hover:bg-muted"}`}>
-      {row.unread && <span aria-hidden className="absolute top-4 left-1 size-2 rounded-full bg-brand" />}
       {/* The avatar is the tick box: it shows one on hover, focus, or once picking has begun, and always on touch screens, which cannot hover. */}
       <label className="relative mt-1 flex size-9 shrink-0 cursor-pointer items-center justify-center">
         <Avatar name={row.customer} className={`size-9 text-xs ${chosen.length ? "invisible" : "group-focus-within:invisible group-hover:invisible pointer-coarse:invisible"}`} />

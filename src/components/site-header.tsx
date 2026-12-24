@@ -4,11 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountMenu, SignIn } from "@/components/account-menu";
 import { Topics } from "@/components/docs/topics-menu";
+import { GetHelp } from "@/components/get-help";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
 import { SearchPanel } from "@/components/search/search-panel";
 import { ThemeButton, ThemeToggle } from "@/components/theme-toggle";
-import { TicketsLink } from "@/components/tickets-link";
+import { HelpLink, TicketsLink } from "@/components/tickets-link";
 
 /** Set apart from the links to read: who is here, and how to reach us. */
 async function Known({ inline }: { inline: boolean }) {
@@ -18,6 +19,7 @@ async function Known({ inline }: { inline: boolean }) {
     <>
       <TicketsLink />
       <AccountMenu inline={inline} />
+      <HelpLink inline={inline} />
     </>
   );
 }
@@ -25,7 +27,7 @@ async function Known({ inline }: { inline: boolean }) {
 /** A visitor's links until we know who it is, so most people see nothing change. */
 function Person({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<><NavLink href="/contact">Contact us</NavLink><SignIn inline={inline} /></>}>
+    <Suspense fallback={<><SignIn /><GetHelp full={inline} /></>}>
       <Known inline={inline} />
     </Suspense>
   );
@@ -51,7 +53,7 @@ export function SiteHeader() {
         {/* Away from the logo, so "Support" does not read as the first link. */}
         <nav aria-label="Main" className="relative hidden items-center gap-1 lg:flex">
           {/* Looks the same until the topics are here, so nothing moves. */}
-          <Suspense fallback={<NavLink href="/docs">Docs</NavLink>}>
+          <Suspense fallback={<NavLink href="/docs">Guides</NavLink>}>
             <Topics />
           </Suspense>
           <NavLink href="/faq">FAQ</NavLink>
@@ -66,7 +68,7 @@ export function SiteHeader() {
           <div className="lg:hidden">
             <MobileMenu>
               <nav aria-label="Main" className="flex flex-col gap-1">
-                <NavLink href="/docs">Docs</NavLink>
+                <NavLink href="/docs">Guides</NavLink>
                 <NavLink href="/faq">FAQ</NavLink>
                 <NavLink href="/community">Community</NavLink>
               </nav>

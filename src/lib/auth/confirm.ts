@@ -4,7 +4,7 @@ import { hit } from "@/db/rate-limit";
 import { HOUR } from "@/lib/dates";
 import type { Auth } from "./server";
 
-export type Confirmation = "ok" | "bad-link" | "bad-password";
+type Confirmation = "ok" | "bad-link" | "bad-password";
 
 /**
  * A link alone does not confirm an address: someone else may have signed up with it,

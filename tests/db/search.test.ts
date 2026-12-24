@@ -1,9 +1,10 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { logSearch, searchContent, type Hit } from "@/db/search";
-import { searchLog } from "@/db/schema";
+import { logSearch, searchContent, suggestGuides, type Hit } from "@/db/search";
+import { articles, searchLog, topics } from "@/db/schema";
 import { record } from "@/lib/search/record";
 import { suggest } from "@/lib/search/suggest";
+import { wordsIn } from "@/lib/search/words";
 import { close, db, empty, setup } from "./helpers";
 import { seed } from "./seed";
 
@@ -96,4 +97,62 @@ it("marks other forms of a word, and a half-typed one", async () => {
 it("leaves pictures and link addresses out of the line of text", async () => {
   await db.execute(sql`update articles set body = '![The sign-in page](/guides/a.webp)' || chr(10) || chr(10) || 'Open [the ZKTeco page](https://x.com/zkteco).'`);
   expect(lineOf((await searchContent(db, "zkteco"))[0])).toBe("Open the ZKTeco page.");
+});
+
+describe("the way people type", () => {
+  beforeEach(async () => {
+    const [topic] = await db.select().from(topics);
+    await db.insert(articles).values([
+      { topicId: topic.id, slug: "sign-in", title: "Sign in and create an account", body: "Enter your email and password.", status: "published" },
+      { topicId: topic.id, slug: "about", title: "What is Taskonomy?", body: "An app for teams. Sign in to start. Sign in with a password. Sign in, sign in.", status: "published" },
+      { topicId: topic.id, slug: "tasks", title: "Tasks and comments", body: "Add a task.", status: "published" },
+    ]);
+  });
+  const titles = async (query: string) => (await searchContent(db, query)).map((hit) => hit.title);
+
+  it.each(["login", "log in", "Sign-in", "login problem", "I can't log in"])("puts signing in first for %j", async (query) => {
+    expect((await titles(query))[0]).toBe("Sign in and create an account");
+  });
+  it.each(["pasword", "passwrod", "my pasword"])("puts %j right", async (query) => {
+    expect(await titles(query)).toContain("Sign in and create an account");
+  });
+  it("finds tasks for a to-do list, and not every page with the name of the app", async () => {
+    expect(await titles("to-do list")).toEqual(["Tasks and comments"]);
+  });
+  it.each(["asdkjh", "zz", "qwertyuiop"])("still finds nothing for %j", async (query) => {
+    expect(await titles(query)).toEqual([]);
+  });
+  it.each([["talk to a human", "/contact"], ["phone number", "/contact"], ["where is my ticket", "/tickets"]])("sends %j to a page", async (query, href) => {
+    expect((await searchContent(db, query))[0]).toMatchObject({ kind: "page", href });
+  });
+  it("puts a whole word before the start of a longer one", async () => {
+    const [topic] = await db.select().from(topics);
+    await db.insert(articles).values([
+      { topicId: topic.id, slug: "contacts", title: "Contact details", body: "Your address, their address, every address.", status: "published" },
+      { topicId: topic.id, slug: "people", title: "Members and teams", body: "Select Add members to invite someone.", status: "published" },
+      { topicId: topic.id, slug: "leave", title: "Leave requests", body: "Ask for leave.", status: "published" },
+      { topicId: topic.id, slug: "bell", title: "Notifications", body: "Choose which emails you get.", status: "published" },
+    ]);
+    const order = await titles("add");
+    expect(order).toContain("Contact details");
+    expect(order.indexOf("Members and teams")).toBeLessThan(order.indexOf("Contact details"));
+    expect(found((await searchContent(db, "add")).find((hit) => hit.title === "Members and teams")!)).toEqual(["Add"]);
+    expect((await titles("how do i add my coworker"))[0]).toBe("Members and teams");
+    expect((await titles("take a day off"))[0]).toBe("Leave requests");
+    expect((await titles("too many emails"))[0]).toBe("Notifications");
+    expect((await titles("turn off notifications"))[0]).toBe("Notifications");
+    expect((await titles("add a task"))[0]).toBe("Tasks and comments");
+    expect((await titles("my work"))[0]).toBe("Tasks and comments");
+    expect(wordsIn("add a person")).toContain("invite");
+    expect(wordsIn("add a person to a task")).toEqual(["a", "person", "to", "a", "task"]);
+    expect((await searchContent(db, "price per person")).map((hit) => hit.kind)).not.toContain("page");
+    expect((await suggestGuides(db, "I want a day off"))[0].title).toBe("Leave requests");
+  });
+  it.each([["it is not working", "/contact"], ["help", "/contact"], ["talk to a real person", "/contact"], ["how to use taskonomy", "/docs"], ["getting started", "/docs"]])("sends %j to %s", async (query, href) => {
+    expect((await searchContent(db, query))[0]).toMatchObject({ kind: "page", href });
+  });
+  it("suggests nothing for a question that says nothing", async () => {
+    expect(await suggestGuides(db, "help please")).toEqual([]);
+    expect((await suggestGuides(db, "I forgot my password"))[0].title).toBe("Sign in and create an account");
+  });
 });

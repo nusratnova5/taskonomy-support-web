@@ -88,10 +88,10 @@ it("tells the time the way people do", () => {
 it("counts only the replies that can still be read", () => {
   const read = { body: "Hi" };
   const removed = { body: null };
-  expect(repliesLabel([read])).toBe("1 reply");
-  expect(repliesLabel([read, removed, read])).toBe("2 replies");
-  expect(repliesLabel([removed])).toBe("1 removed reply");
-  expect(repliesLabel([removed, removed])).toBe("2 removed replies");
+  expect(repliesLabel([read])).toBe("1 more message");
+  expect(repliesLabel([read, removed, read])).toBe("2 more messages");
+  expect(repliesLabel([removed])).toBe("1 removed message");
+  expect(repliesLabel([removed, removed])).toBe("2 removed messages");
 });
 
 it("says in one line what happened last on a question", () => {

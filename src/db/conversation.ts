@@ -6,9 +6,9 @@ import { attachments, messageLikes, ticketMessages, tickets, users } from "./sch
 import { shown } from "./scope";
 
 /** A reply that was not saved, with a reason the writer can be shown. */
-export class Refused extends Error {}
+class Refused extends Error {}
 
-export class FilesGone extends Refused {
+class FilesGone extends Refused {
   constructor() {
     super("Some files are no longer there. Attach the files again.");
   }
@@ -66,11 +66,9 @@ export async function loadMessages(db: Database, ticketId: number) {
           .groupBy(messageLikes.messageId)
       : [],
   ]);
-  return messages.map((message) => ({
-    ...message,
-    files: files.filter((file) => file.messageId === message.id),
-    likes: likes.find((row) => row.messageId === message.id)?.likes ?? 0,
-  }));
+  const filesOf = Map.groupBy(files, (file) => file.messageId);
+  const likesOf = new Map(likes.map((row) => [row.messageId, row.likes]));
+  return messages.map((message) => ({ ...message, files: filesOf.get(message.id) ?? [], likes: likesOf.get(message.id) ?? 0 }));
 }
 
 export async function addMessage(

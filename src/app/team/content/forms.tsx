@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ConfirmForm } from "@/components/confirm-form";
 import { buttonClass } from "@/components/ui/button";
 import { useFormAction } from "@/components/use-form-action";
-import type { FormState } from "@/lib/form";
+import type { FormAction } from "@/lib/form";
 
-type EditorProps = { action: (state: FormState, data: FormData) => Promise<FormState>; children: ReactNode; saved?: boolean };
+type EditorProps = { action: FormAction; children: ReactNode; saved?: boolean };
 
 /** Next keeps pages alive between visits; a new visit by link must start with a fresh form. */
 export function EditorForm(props: EditorProps) {
@@ -17,9 +17,15 @@ export function EditorForm(props: EditorProps) {
 
 function Editor({ action, children, saved }: EditorProps) {
   const { state, busy, form } = useFormAction(action);
+  const top = useRef<HTMLFormElement>(null);
+
+  // Save is at the bottom of a long page, and the message at the top: without this it is never seen.
+  useEffect(() => {
+    if (state.error || saved) top.current?.scrollIntoView();
+  }, [state, saved]);
 
   return (
-    <form {...form} className="space-y-4">
+    <form {...form} ref={top} className="scroll-mt-16 space-y-4">
       {state.error && <p role="alert" className="text-danger">{state.error}</p>}
       <p role="status" className="empty:m-0">{saved && !state.error ? "Saved." : ""}</p>
       {children}

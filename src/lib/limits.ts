@@ -29,7 +29,7 @@ export const LIMITS: Record<LimitKey, Rule> = {
     amount: 5,
     per: "day",
     counter: "forum-ticket",
-    reached: (amount) => `You can open ${many(amount, "public ticket")} a day. Choose Private, or try again tomorrow.`,
+    reached: (amount) => `You can open ${many(amount, "public ticket")} a day. Send it privately to our team instead, or try again tomorrow.`,
     emails: true,
   },
   tickets: {

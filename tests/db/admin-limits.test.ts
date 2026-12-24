@@ -61,7 +61,7 @@ it("switches a limit off, and remembers its number for when it is switched on ag
   for (let i = 0; i < 8; i++) expect(await overLimit(db, "publicTickets", "ann")).toBeNull();
   await changeLimits({}, form({ publicTickets: "1" }));
   expect(await overLimit(db, "publicTickets", "ann")).toBeNull();
-  expect(await overLimit(db, "publicTickets", "ann")).toBe("You can open 1 public ticket a day. Choose Private, or try again tomorrow.");
+  expect(await overLimit(db, "publicTickets", "ann")).toBe("You can open 1 public ticket a day. Send it privately to our team instead, or try again tomorrow.");
 });
 
 it("refuses anything but a whole number from 1 to 1,000, and then saves nothing", async () => {

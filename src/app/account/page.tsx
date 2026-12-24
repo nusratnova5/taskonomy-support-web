@@ -27,6 +27,7 @@ async function Account() {
   return (
     <>
       <p className="mt-2 break-words text-muted-foreground">{user.email}</p>
+      <p className="mt-2 max-w-prose text-muted-foreground">This is your support account. A new password here does not change the one you use for Taskonomy itself.</p>
       <AccountPanels user={user} />
     </>
   );

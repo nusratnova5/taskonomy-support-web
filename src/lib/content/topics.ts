@@ -14,5 +14,20 @@ export const TOPICS = [
   { heading: "PWA & notifications", slug: "apps-and-notifications", title: "Apps and notifications" },
 ];
 
-/** These contradict the current pricing page, so the team checks them first. */
-export const NEEDS_REVIEW = new Set(["modules-unavailable", "payslips", "loans", "plans-billing"]);
+const ABOUT: Record<string, string> = {
+  "getting-started": "Create an account, sign in and join your team.",
+  "account-and-security": "Change your password, email or profile, and keep your account safe.",
+  workspace: "Find your way around, and move between teams.",
+  "projects-and-tasks": "Plan work, give people tasks and time them.",
+  "time-and-attendance": "Record your hours and check in for the day.",
+  people: "Invite people, set up teams and ask for leave.",
+  "crm-and-meetings": "Keep track of customers and sales, and hold calls.",
+  "messages-and-docs": "Chat with your team and write pages together.",
+  finance: "Send invoices, and see money coming in and going out.",
+  "reports-and-notices": "See how work is going, and share news with everyone.",
+  "settings-and-plans": "Set up your workspace, and choose or cancel your plan.",
+  "apps-and-notifications": "Use Taskonomy on your phone, and choose your alerts.",
+};
+
+/** What a topic is about, in plain words. Nothing for a topic the team added later. */
+export const aboutTopic = (slug: string): string | undefined => ABOUT[slug];

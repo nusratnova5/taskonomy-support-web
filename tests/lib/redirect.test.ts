@@ -23,7 +23,8 @@ describe("requestedNext", () => {
 
 describe("why someone is asked to sign in", () => {
   it("says what they were about to do", () => {
-    expect(signInReason("/tickets/new?visibility=public")).toBe("Sign in to send a new ticket.");
+    expect(signInReason("/tickets/new?visibility=public")).toBe("Sign in to ask the community.");
+    expect(signInReason("/tickets/new")).toBe("Sign in to send us your question.");
     expect(signInReason("/tickets")).toBe("Sign in to see your tickets.");
     expect(signInReason("/tickets/16")).toBe("Sign in to see your tickets.");
     // Replying, liking and opening files all come this way.

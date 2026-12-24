@@ -30,13 +30,13 @@ async function Checks() {
   const fine = overall === "operational";
   const Icon = fine ? CircleCheck : TriangleAlert;
   return (
-    <AdminPage title="Status" description="Live checks of the services the support site depends on.">
+    <AdminPage title="Status" description="Whether the support site is working right now. If something is wrong, it says what to do.">
       <AutoRefresh seconds={EVERY} />
       <Panel className="flex items-center gap-4">
         <Icon aria-hidden className={`size-9 shrink-0 ${fine ? "text-brand" : overall === "down" ? "text-danger" : "text-warning"}`} />
         <p className="text-xl font-semibold text-balance">{headline(overall)}</p>
       </Panel>
-      <ul className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4">
+      <ul className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-4">
         {checks.map((check) => (
           <li key={check.name} className="flex items-center justify-between gap-3 rounded-panel border border-border bg-surface p-6">
             <span className="min-w-0">

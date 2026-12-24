@@ -6,7 +6,7 @@ const schema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
 });
 
-export type Env = {
+type Env = {
   databaseUrl: string;
   authSecret: string;
   siteUrl: string;

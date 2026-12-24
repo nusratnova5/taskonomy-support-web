@@ -3,9 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { SearchBox } from "@/components/search/search-box";
 import { ForumList } from "@/components/forum/card";
+import { StillStuck } from "@/components/still-stuck";
 import { TopicLinks } from "@/components/topic-links";
-import { buttonClass } from "@/components/ui/button";
-import { chip, link, sectionGap, sectionTitle } from "@/components/ui/styles";
+import { chip, sectionGap, sectionTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { listForum } from "@/db/forum";
 import { navTopics, popular } from "@/lib/content/cached";
@@ -44,13 +44,15 @@ export default async function HomePage() {
   return (
     <div>
       <section className="settle mx-auto max-w-2xl py-8 text-center sm:py-16">
-        <h1 className="mb-8 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
+        <h1 className="mb-3 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-display">How can we help?</h1>
+        <p className="mb-8 text-balance text-muted-foreground">Taskonomy helps teams manage projects, time and people in one place. Find a guide here, or ask our team.</p>
         <div data-home-search>
-          <SearchBox hint />
+          <SearchBox />
         </div>
         {guides.length > 0 && (
-          <p className="mt-4 flex flex-wrap justify-center gap-2">
-            {guides.slice(0, 3).map((guide) => (
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-sm text-muted-foreground">Popular guides:</span>
+            {guides.map((guide) => (
               <Link key={guide.slug} href={`/docs/${guide.topic}/${guide.slug}`} className={`${chip()} transition-colors duration-[120ms] hover:bg-tint hover:text-brand`}>
                 {guide.title}
               </Link>
@@ -60,7 +62,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="topics" className="settle settle-late">
-        <SectionHead id="topics" title="Browse by topic" href="/docs" more="See all docs" />
+        <SectionHead id="topics" title="Browse by topic" href="/docs" more="See all guides" />
         <TopicLinks topics={topics} />
       </section>
 
@@ -71,15 +73,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section aria-labelledby="stuck" className={`${sectionGap} flex flex-col gap-6 rounded-panel bg-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8`}>
-        <div>
-          <h2 id="stuck" className={sectionTitle}>Still stuck?</h2>
-          <p className="mt-1 text-muted-foreground">
-            Send the team a ticket and follow the answer here. Cannot sign in? <Link href="/contact" className={link}>Contact us</Link>.
-          </p>
-        </div>
-        <Link href="/tickets/new" className={`${buttonClass()} shrink-0`}>New ticket</Link>
-      </section>
+      <StillStuck />
     </div>
   );
 }

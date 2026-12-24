@@ -46,16 +46,17 @@ export function Conversation({ messages, isPublic }: { messages: Message[]; isPu
           {message.parentId !== null && <p className="mt-2 text-sm break-words text-muted-foreground">Replying to {names.get(message.parentId) ?? "an earlier reply"}</p>}
           <p className={`mt-3 text-base leading-relaxed break-words whitespace-pre-wrap ${message.removedAt ? "text-muted-foreground" : ""}`}>{message.body}</p>
           <FileLinks files={message.files} className="mt-3" />
-          {!message.internal && !message.removedAt && (
-            <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
-              <ReplyToButton id={message.id} name={message.authorName} />
+          {isPublic && !message.internal && !message.removedAt && (
+            <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1 empty:hidden">
+              {/* In the community each reply can have its own answers. Elsewhere there is one box, at the end. */}
+              {index > 0 && <ReplyToButton id={message.id} name={message.authorName} />}
               {/* The question itself stays: the ticket is made private instead. */}
-              {isPublic && index > 0 && message.authorKind !== "agent" && (
+              {index > 0 && message.authorKind !== "agent" && (
                 <ActionForm inline danger action={removeCustomerReply} submit={`Remove the reply by ${message.authorName}`} confirm="Remove this reply from the community page? Its place will say “Reply removed”. This cannot be undone.">
                   <input type="hidden" name="messageId" value={message.id} />
                 </ActionForm>
               )}
-              {isPublic && message.likes > 0 && <span className="ml-auto text-xs text-muted-foreground">{message.likes} {message.likes === 1 ? "like" : "likes"}</span>}
+              {message.likes > 0 && <span className="ml-auto text-xs text-muted-foreground">{message.likes} {message.likes === 1 ? "like" : "likes"}</span>}
             </div>
           )}
         </li>

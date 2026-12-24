@@ -15,27 +15,24 @@ export function cleanTag(name: string): string | null {
 
 const named = (name: string) => sql`lower(${tags.name}) = lower(${name})`;
 
-/** `added` is how many tickets did not have the tag before. */
+/** `added` is how many tickets did not have the tag before. Null, and nothing saved, if the name is not usable or `who` can open none of the tickets. */
 export async function addTag(db: Database, who: Reach, ticketIds: number[], name: string): Promise<(Tag & { added: number }) | null> {
   const tidy = cleanTag(name);
   if (!tidy || !ticketIds.length) return null;
   return db.transaction(async (tx) => {
+    const found = await tx.select({ id: tickets.id }).from(tickets).where(and(inArray(tickets.id, ticketIds), visible(who)));
+    if (!found.length) return null;
     await tx.insert(tags).values({ name: tidy }).onConflictDoNothing();
     const [tag] = await tx.select({ id: tags.id, name: tags.name }).from(tags).where(named(tidy));
-    const found = await tx.select({ id: tickets.id }).from(tickets).where(and(inArray(tickets.id, ticketIds), visible(who)));
-    let count = 0;
-    if (found.length) {
-      const added = await tx
-        .insert(ticketTags)
-        .values(found.map(({ id }) => ({ ticketId: id, tagId: tag.id })))
-        .onConflictDoNothing()
-        .returning({ ticketId: ticketTags.ticketId });
-      count = added.length;
-      if (added.length) {
-        await tx.insert(auditLog).values(added.map((row) => ({ actor: who.email, action: `ticket: tag ${tag.name}`, target: String(row.ticketId) })));
-      }
+    const added = await tx
+      .insert(ticketTags)
+      .values(found.map(({ id }) => ({ ticketId: id, tagId: tag.id })))
+      .onConflictDoNothing()
+      .returning({ ticketId: ticketTags.ticketId });
+    if (added.length) {
+      await tx.insert(auditLog).values(added.map((row) => ({ actor: who.email, action: `ticket: tag ${tag.name}`, target: String(row.ticketId) })));
     }
-    return { ...tag, added: count };
+    return { ...tag, added: added.length };
   });
 }
 

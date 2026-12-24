@@ -3,6 +3,7 @@ import Link from "next/link";
 import { after, connection } from "next/server";
 import { ResultRow } from "@/components/search/result-row";
 import { SearchBox } from "@/components/search/search-box";
+import { StillStuck } from "@/components/still-stuck";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDb } from "@/db/client";
 import { hit } from "@/db/rate-limit";
@@ -24,6 +25,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     <section className="max-w-3xl">
       <PageHeader title="Search" />
       <Results searchParams={searchParams} />
+      <StillStuck />
     </section>
   );
 }
@@ -48,7 +50,7 @@ async function Results({ searchParams }: Pick<PageProps<"/search">, "searchParam
     <>
       <SearchBox key={query} query={query} />
       <p role="status" className="mt-4 text-muted-foreground">
-        {query && (hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"}` : "Nothing found. Try fewer or different words.")}
+        {query && (hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"}` : "We found nothing for that. Try other words, or ask our team below.")}
       </p>
       <ul className="mt-2 divide-y divide-border">
         {hits.map((hit) => (

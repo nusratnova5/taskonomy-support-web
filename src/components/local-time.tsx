@@ -1,12 +1,13 @@
 "use client";
 
 import { useBrowserValue } from "@/components/use-browser-value";
+import { ago } from "@/lib/tickets/display";
 
-const format = (iso: string, timeZone?: string) =>
-  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone, timeZoneName: "short" });
+const exact = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** Drawn in UTC by the server, then in the reader's own time zone once the page is in the browser. */
+/** "2 hours ago". Resting the mouse on it shows the exact time, in the reader's own time zone. */
 export function LocalTime({ iso }: { iso: string }) {
-  const text = useBrowserValue(() => format(iso), () => format(iso, "UTC"));
-  return <time dateTime={iso} suppressHydrationWarning>{text}</time>;
+  const title = useBrowserValue<string | undefined>(() => exact(iso), () => undefined);
+  return <time dateTime={iso} title={title} suppressHydrationWarning>{ago(new Date(iso), new Date())}</time>;
 }

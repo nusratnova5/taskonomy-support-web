@@ -64,7 +64,7 @@ export async function getArticle(db: Database, topicSlug: string, slug: string) 
   };
 }
 
-/** Most "helpful" votes first, then the order the team gave them. */
+/** Signing in first, as nothing works before it. Then most "helpful" votes, then the order the team gave them. */
 export async function popularArticles(db: Database, limit: number) {
   const votes = sql<number>`count(${articleRatings.id}) filter (where ${articleRatings.helpful})`;
   return db
@@ -74,7 +74,7 @@ export async function popularArticles(db: Database, limit: number) {
     .leftJoin(articleRatings, eq(articleRatings.articleId, articles.id))
     .where(published)
     .groupBy(articles.id, topics.id)
-    .orderBy(desc(votes), asc(topics.position), asc(articles.position))
+    .orderBy(desc(eq(articles.slug, "sign-in")), desc(votes), asc(topics.position), asc(articles.position))
     .limit(limit);
 }
 

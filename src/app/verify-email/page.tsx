@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Confirm your email", robots: { index
 export default function VerifyEmailPage({ searchParams }: PageProps<"/verify-email">) {
   return (
     <AuthPanel title="Confirm your email">
-      <p className="mt-2 text-muted-foreground">Enter the password you chose when you signed up.</p>
+      <p className="mt-2 text-muted-foreground">Last step. Enter the password you chose when you signed up. We ask for it to make sure that you, and nobody else, set up this account.</p>
       <div className="mt-6">
         <Suspense fallback={<p className="late">Loading…</p>}>
           <Confirm searchParams={searchParams} />

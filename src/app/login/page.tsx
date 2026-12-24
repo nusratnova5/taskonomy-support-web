@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthPanel } from "@/components/auth-panel";
 import { CONTINUE, requestedNext, signInReason } from "@/lib/auth/redirect";
 import { getSessionUser } from "@/lib/auth/session";
-import { formLead, link } from "@/components/ui/styles";
+import { WhichAccount } from "@/components/which-account";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in to support", robots: { index: false } };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <AuthPanel title="Sign in">
-      <p className={formLead}>
-        <Suspense>
-          <Reason searchParams={searchParams} />
-        </Suspense>
-        Use your Taskonomy Support account.
-      </p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Cannot sign in? <Link href="/contact" className={link}>Contact us</Link>.
-      </p>
+    <AuthPanel title="Sign in to support">
+      <Suspense>
+        <Reason searchParams={searchParams} />
+      </Suspense>
+      <WhichAccount />
       <Suspense fallback={<p className="mt-6 late">Loading…</p>}>
         <Login searchParams={searchParams} />
       </Suspense>
@@ -40,7 +34,7 @@ const asked = (next: string | string[] | undefined) => requestedNext(typeof next
 
 async function Reason({ searchParams }: Props) {
   const reason = signInReason(asked((await searchParams).next));
-  return reason && `${reason} `;
+  return reason && <p className="mt-2 font-medium">{reason}</p>;
 }
 
 async function Login({ searchParams }: Props) {

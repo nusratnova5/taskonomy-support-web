@@ -1,9 +1,15 @@
+import { GetHelp } from "@/components/get-help";
 import { NavLink } from "@/components/nav-link";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 
-/** The link beside the account: a person's own tickets, or for a visitor the way to reach us. An admin works in the team area. */
+/** A person's own tickets, beside the account. An admin works in the team area. */
 export async function TicketsLink() {
-  if (!(await getSessionUser())) return <NavLink href="/contact">Contact us</NavLink>;
+  if (!(await getSessionUser())) return null;
   if ((await getSessionRole()) === "admin") return null;
   return <NavLink href="/tickets">My tickets</NavLink>;
+}
+
+/** "Get help" in the header, for everyone but the team, who give the help. */
+export async function HelpLink({ inline = false }: { inline?: boolean }) {
+  return (await getSessionRole()) ? null : <GetHelp full={inline} />;
 }

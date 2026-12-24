@@ -51,8 +51,9 @@ async function Replies() {
           <CardHeader title="Add a reply" />
           <ActionForm action={addSavedReply} submit="Save" done="Saved.">
             <label className="block">
-              Title (an existing title replaces that reply)
+              Title
               <input name="title" required maxLength={100} className={field} />
+              <span className="mt-2 block text-sm text-muted-foreground">To change a saved reply, use its title again. The new text replaces the old.</span>
             </label>
             <label className="block">
               Text

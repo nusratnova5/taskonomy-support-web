@@ -4,7 +4,7 @@ import { CLOSE_AFTER_DAYS, type Status } from "@/lib/tickets/rules";
 
 export const PUBLIC_STATUSES = ["open", "answered", "solved", "closed"] as const;
 export type PublicStatus = (typeof PUBLIC_STATUSES)[number];
-export const PUBLIC_STATUS_LABEL: Record<PublicStatus, string> = { open: "Open", answered: "Answered", solved: "Solved", closed: "Closed" };
+export const PUBLIC_STATUS_LABEL: Record<PublicStatus, string> = { open: "No answer yet", answered: "Answered", solved: "Solved", closed: "Closed" };
 
 type Progress = { status: Status; solvedAt: Date | null };
 export type Author = "customer" | "member" | "agent";

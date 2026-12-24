@@ -1,16 +1,18 @@
 /** Who is on the support team. Callers must have checked that the actor is an admin. */
-import { eq, sql } from "drizzle-orm";
+import { eq, getTableColumns, sql } from "drizzle-orm";
 import type { TeamPage } from "@/lib/team/pages";
 import type { AgentRole } from "./agents";
 import type { Database, Tx } from "./client";
 import { normalizeEmail } from "./email";
-import { agents, auditLog } from "./schema";
+import { agents, auditLog, users } from "./schema";
 import type { Scope } from "./scope";
 
 export type TeamResult = { ok: true } | { error: string };
 const LAST_ADMIN = "There must be at least one admin.";
 
-export const listTeam = (db: Database) => db.select().from(agents).orderBy(agents.email);
+/** With the name on their account, which is null until they have signed up. */
+export const listTeam = (db: Database) =>
+  db.select({ ...getTableColumns(agents), name: users.name }).from(agents).leftJoin(users, eq(users.email, agents.email)).orderBy(agents.email);
 
 /** True if taking admin rights from `email` would leave nobody with them. */
 async function isLastAdmin(tx: Tx, email: string) {

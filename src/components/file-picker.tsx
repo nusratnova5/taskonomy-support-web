@@ -1,7 +1,8 @@
 "use client";
 
-import { Paperclip, X } from "lucide-react";
+import { Check, Paperclip, X } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { FILE_TOO_BIG, MAX_FILE_BYTES, MAX_FILES, TOO_MANY_FILES } from "@/lib/tickets/rules";
 
 type Uploaded = { id: string; name: string };
@@ -68,26 +69,36 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div>
-      <label className="block rounded-field border border-dashed border-input p-4 transition-colors duration-[120ms] hover:bg-tint">
-        Files (images or PDF, up to 5, 10 MB each)
-        <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="mt-2 block w-full text-sm file:mr-3 file:rounded-control file:border-0 file:bg-tint file:px-3 file:py-2 file:font-medium file:text-brand" />
-      </label>
-      <p role="status" className="text-sm text-muted-foreground">{busy ? "Uploading…" : ""}</p>
+    <div className="flex flex-col items-start gap-3 rounded-field border border-dashed border-input p-4">
+      <p className="text-sm font-medium">
+        Pictures or PDFs (optional)
+        <span className="mt-1 block text-sm font-normal text-muted-foreground">A picture of the problem helps. Up to {MAX_FILES} files, 10 MB each.</span>
+      </p>
+      {/* The browser's own control says "No file chosen" after each upload, as if it had failed. This lists what was added. */}
+      {files.length > 0 && (
+        <ul className="space-y-2 text-sm">
+          {files.map((file) => (
+            <li key={file.id} className="flex items-center gap-3">
+              <input type="hidden" name="file" value={file.id} />
+              <Check aria-hidden className="size-4 shrink-0 text-brand" />
+              <span className="min-w-0 break-all">{file.name}</span>
+              <button type="button" className="shrink-0 py-1 underline" onClick={() => remove(file.id)}>
+                Remove <span className="sr-only">{file.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {files.length < MAX_FILES && (
+        <label className={`${buttonClass("secondary", false, "sm")} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}>
+          <Paperclip aria-hidden className="size-4" /> {files.length ? "Add another file" : "Choose files"}
+          <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="sr-only" />
+        </label>
+      )}
+      <p role="status" className="text-sm text-muted-foreground empty:hidden">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}
       {busy && <span data-uploading hidden />}
       {message && <p role="alert" className="text-sm text-danger">{message}</p>}
-      <ul className="text-sm">
-        {files.map((file) => (
-          <li key={file.id} className="flex gap-3 break-all">
-            <input type="hidden" name="file" value={file.id} />
-            {file.name}
-            <button type="button" className="underline" onClick={() => remove(file.id)}>
-              Remove <span className="sr-only">{file.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

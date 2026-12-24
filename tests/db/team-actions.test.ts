@@ -9,6 +9,11 @@ const state = { allowed: true, scope: "all" as "all" | "assigned" };
 const told = vi.fn();
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`redirect:${url}`);
+  },
+}));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
 vi.mock("@/lib/auth/session", () => ({
@@ -105,6 +110,28 @@ describe("an agent limited to their own tickets", () => {
     state.scope = "assigned";
     expect(await actions.sendAgentReply({}, form({ id: String(id), body: "hello" }))).toEqual({ sent: 1 });
     expect(await change("status", "solved", "waiting")).toEqual({ sent: 1 });
+  });
+
+  it("goes back to the list after giving away the open ticket, which they can no longer open", async () => {
+    const assignee = async () => (await team.getTicket(db, id, full))?.assignee;
+    await db.insert(agents).values({ email: "boss@x.com", role: "admin" });
+    await team.updateTicket(db, full, id, { assignee: "agent@x.com" });
+    state.scope = "assigned";
+    expect(await change("assignee", "agent@x.com", "agent@x.com")).toEqual({ sent: 1 });
+    await expect(change("assignee", "boss@x.com", "agent@x.com")).rejects.toThrow(/^redirect:\/team\/inbox$/);
+    expect(await assignee()).toBe("boss@x.com");
+
+    const bulk = (extra = {}) => actions.bulkChange({}, form({ id: String(id), field: "assignee", value: "", ...extra }));
+    await team.updateTicket(db, full, id, { assignee: "agent@x.com" });
+    expect(await bulk()).toMatchObject({ message: "Changed 1 ticket." });
+    await team.updateTicket(db, full, id, { assignee: "agent@x.com" });
+    await expect(bulk({ open: String(id) })).rejects.toThrow(/^redirect:\/team\/inbox$/);
+    expect(await assignee()).toBeNull();
+  });
+
+  it("stays on the ticket when they may open every ticket", async () => {
+    await team.updateTicket(db, full, id, { assignee: "agent@x.com" });
+    expect(await change("assignee", "", "agent@x.com")).toEqual({ sent: 1 });
   });
 });
 

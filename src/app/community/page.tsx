@@ -12,7 +12,7 @@ import { listTopics } from "@/db/topics";
 import { forumHref, parseForum } from "@/lib/forum/query";
 import { visitorAddress } from "@/lib/visitor";
 
-const LEAD = "Questions from Taskonomy customers, answered by the team and each other.";
+const LEAD = "Questions from Taskonomy customers, answered by our team and each other. Everyone can read them.";
 
 export async function generateMetadata({ searchParams }: PageProps<"/community">): Promise<Metadata> {
   // One address for search engines: the filtered lists repeat the same tickets.
@@ -26,7 +26,7 @@ export const instant = false;
 export default function CommunityPage({ searchParams }: PageProps<"/community">) {
   return (
     <section>
-      <PageHeader title="Community" description={LEAD} actions={<Link href="/tickets/new?visibility=public" className={buttonClass()}>New ticket</Link>} />
+      <PageHeader title="Community" description={LEAD} actions={<Link href="/tickets/new?visibility=public" className={buttonClass()}>Ask the community</Link>} />
       <List searchParams={searchParams} />
     </section>
   );

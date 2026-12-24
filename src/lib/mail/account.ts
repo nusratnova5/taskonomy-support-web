@@ -4,7 +4,7 @@ import type { Mail } from "./send";
 export const confirmMail = (to: string, url: string): Mail => ({
   to,
   subject: "Confirm your email",
-  text: `Confirm your address for Taskonomy Support:\n\n${url}\n\nYou will be asked for your password. If you did not sign up, ignore this email and the account stays unusable.`,
+  text: `Confirm your address for Taskonomy Support:\n\n${url}\n\nYou will be asked for the password you chose, to make sure it was you who signed up. If you did not sign up, ignore this email and the account stays unusable.`,
 });
 
 export const resetMail = (to: string, url: string): Mail => ({

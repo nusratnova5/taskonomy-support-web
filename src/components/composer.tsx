@@ -6,10 +6,10 @@ import { useRef, type KeyboardEvent } from "react";
 import { FilePicker } from "@/components/file-picker";
 import { Menu } from "@/components/ui/menu";
 import { useFormAction } from "@/components/use-form-action";
-import type { FormState } from "@/lib/form";
+import type { FormAction } from "@/lib/form";
 
 type Props = {
-  action: (state: FormState, data: FormData) => Promise<FormState>;
+  action: FormAction;
   /** Sent with the message. */
   hidden: Record<string, string>;
   /** Names the box for screen readers. */
@@ -31,8 +31,8 @@ function Form({ action, hidden, label, placeholder, send: sendLabel, files, save
   const text = useRef<HTMLTextAreaElement>(null);
 
   function keys(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter sends with a keyboard; on touch screens it makes a new line.
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || matchMedia("(pointer: coarse)").matches) return;
+    // Enter only makes a new line: a reply is emailed at once and cannot be taken back. Ctrl or Cmd with it sends.
+    if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.nativeEvent.isComposing) return;
     event.preventDefault();
     event.currentTarget.form?.requestSubmit();
   }
@@ -76,7 +76,7 @@ function Form({ action, hidden, label, placeholder, send: sendLabel, files, save
             />
           )}
         </div>
-        <button type="submit" disabled={busy} aria-label={sendLabel} data-tip={sendLabel} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+        <button type="submit" disabled={busy} aria-label={sendLabel} data-tip={`${sendLabel} (Ctrl or ⌘ + Enter)`} data-tip-side="top-end" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition hover:brightness-110 active:scale-95 disabled:opacity-60">
           <SendHorizontal aria-hidden className="size-4" />
         </button>
       </div>

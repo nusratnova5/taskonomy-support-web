@@ -11,13 +11,14 @@ import type { FormState } from "@/lib/form";
 import type { Option } from "@/components/ui/select";
 import { PRIORITY_LABEL, PRIORITY_OPTIONS, STATUS_OPTIONS, TEAM_STATUS_LABEL, type Priority, type Status } from "@/lib/tickets/rules";
 
-export type ListRow = {
+type ListRow = {
   id: number;
   href: string;
   subject: string;
   customer: string;
   status: Status;
   priority: Priority;
+  /** A name, not an address. */
   assignee: string | null;
   age: string;
   isPublic: boolean;
@@ -26,11 +27,11 @@ export type ListRow = {
   preview: string;
 };
 
-type Props = { rows: ListRow[]; agents: string[]; tags: { id: number; name: string }[] };
+type Props = { rows: ListRow[]; people: Option[]; tags: { id: number; name: string }[] };
 
 const control = chip();
 
-export function BulkList({ rows, agents, tags }: Props) {
+export function BulkList({ rows, people, tags }: Props) {
   const [picked, setPicked] = useState<number[]>([]);
   const [tag, setTag] = useState("");
   const tagList = useId();
@@ -53,6 +54,8 @@ export function BulkList({ rows, agents, tags }: Props) {
     chosen.forEach((id) => data.append("id", String(id)));
     data.set("field", field);
     data.set("value", value);
+    const open = rows.find((row) => row.current);
+    if (open) data.set("open", String(open.id));
     startTransition(() => run(data));
   }
 
@@ -89,7 +92,7 @@ export function BulkList({ rows, agents, tags }: Props) {
           {row.isPublic && <span className="rounded-full bg-tint px-2 font-semibold text-brand">Public</span>}
           {row.status !== "open" && <span className="rounded-full border border-border px-2">{TEAM_STATUS_LABEL[row.status]}</span>}
           {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-2">{t.name}</span>)}
-          <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee?.split("@")[0] ?? "Unassigned"}</span>
+          <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee ?? "Unassigned"}</span>
         </span>
       </Link>
     </li>
@@ -107,7 +110,7 @@ export function BulkList({ rows, agents, tags }: Props) {
           </label>
           {chosen.length > 0 && (
             <>
-              {action("assignee", "Assign", [{ value: "", label: "Nobody" }, ...agents.map((email) => ({ value: email, label: email }))])}
+              {action("assignee", "Assign", [{ value: "", label: "Nobody" }, ...people])}
               {action("status", "Status", STATUS_OPTIONS)}
               {action("priority", "Priority", PRIORITY_OPTIONS)}
               <form onSubmit={(e) => { e.preventDefault(); if (tag.trim()) apply("addTag", tag); }} className="flex gap-1">

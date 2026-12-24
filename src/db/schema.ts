@@ -17,9 +17,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
-
 const stamp = (name: string) => timestamp(name, { withTimezone: true });
+const createdAt = () => stamp("created_at").notNull().defaultNow();
 
 /** Accounts. Password hashes are in `accounts`, written only by the sign-in library. */
 export const users = pgTable(
@@ -135,7 +134,7 @@ const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const id = () => integer("id").primaryKey().generatedAlwaysAsIdentity();
 const status = () => text("status", { enum: ["draft", "published"] }).notNull().default("draft");
 const position = () => integer("position").notNull().default(0);
-const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () => stamp("updated_at").notNull().defaultNow();
 const topicId = () =>
   integer("topic_id")
     .notNull()
@@ -200,10 +199,20 @@ export const articleRatings = pgTable(
       .references(() => articles.id, { onDelete: "cascade" }),
     visitor: uuid("visitor").notNull(),
     helpful: boolean("helpful").notNull(),
+    /** What was missing, in the reader's words. Asked for after "No". */
+    comment: text("comment"),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("article_ratings_one_vote_idx").on(table.articleId, table.visitor)],
 ).enableRLS();
+
+/** Pictures the team uploads for guides. Unlike ticket files, anyone may open them. */
+export const pictures = pgTable("pictures", {
+  id: uuid("id").primaryKey(),
+  contentType: text("content_type").notNull(),
+  uploader: text("uploader").notNull(),
+  createdAt: createdAt(),
+}).enableRLS();
 
 export const searchLog = pgTable("search_log", {
   id: id(),
@@ -245,7 +254,7 @@ export const tickets = pgTable(
     workspaceRole: text("workspace_role"),
     rating: integer("rating"),
     ratingComment: text("rating_comment"),
-    solvedAt: timestamp("solved_at", { withTimezone: true }),
+    solvedAt: stamp("solved_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -326,7 +335,7 @@ export const guestLinks = pgTable(
   {
     tokenHash: text("token_hash").primaryKey(),
     ticketId: ticketId(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    expiresAt: stamp("expires_at").notNull(),
   },
   (table) => [index("guest_links_ticket_idx").on(table.ticketId)],
 ).enableRLS();
@@ -387,7 +396,7 @@ export const incidents = pgTable("incidents", {
   id: id(),
   title: text("title").notNull(),
   createdAt: createdAt(),
-  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  resolvedAt: stamp("resolved_at"),
 }).enableRLS();
 
 export const incidentUpdates = pgTable(

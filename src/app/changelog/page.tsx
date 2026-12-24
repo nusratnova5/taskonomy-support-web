@@ -16,7 +16,7 @@ export default async function ChangelogPage() {
   const entries = await changelog();
   return (
     <section className="max-w-3xl">
-      <PageHeader title="What's new" />
+      <PageHeader title="What's new" description="What changed in Taskonomy, newest first." />
       {entries.length === 0 && <p className="text-muted-foreground">No updates yet.</p>}
       {entries.map((entry) => (
         // The date sits beside its entry on wider screens, along one line.

@@ -16,7 +16,7 @@ export async function Topics() {
     console.error("The topics for the header could not be read", error);
     return [];
   });
-  if (!topics.length) return <NavLink href="/docs">Docs</NavLink>;
+  if (!topics.length) return <NavLink href="/docs">Guides</NavLink>;
   return (
     <TopicsDropdown>
       <ul className="grid grid-cols-2 gap-1">
@@ -31,7 +31,7 @@ export async function Topics() {
       </ul>
       <div className="mt-2 border-t border-border pt-2">
         <Link href="/docs" className={`${row} gap-1 px-3 py-2 font-medium text-brand`}>
-          See all docs
+          See all guides
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>

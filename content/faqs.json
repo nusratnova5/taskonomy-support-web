@@ -1,22 +1,72 @@
 [
   {
     "topic": "getting-started",
-    "question": "What is Taskonomy?",
-    "answer": "Taskonomy is workspace software for agencies and small companies, made by Brain Gig LLC. It covers projects and tasks, time tracking, attendance and leave, a sales CRM, client invoices, agency finance, messaging and docs. You pay one price for the team."
+    "question": "I forgot my password. What do I do?",
+    "answer": "For the Taskonomy app, open [dash.taskonomy.app](https://dash.taskonomy.app/) and select **Forgot password?**. Enter your email, then open the link we send you and choose a new password. Check your spam folder if it does not arrive.\n\nFor this support site, [reset your support password here](/forgot-password)."
   },
   {
     "topic": "getting-started",
-    "question": "Is Taskonomy the Stanford computer vision research project?",
-    "answer": "No. The Stanford University research project has the same name and nothing else in common. This Taskonomy is business software from Brain Gig LLC."
+    "question": "Why does my Taskonomy login not work on this site?",
+    "answer": "This support site has its own accounts, only for getting help. [Create a support account](/signup), or [write to us without one](/contact)."
+  },
+  {
+    "topic": "getting-started",
+    "question": "How do I join my team?",
+    "answer": "Ask an owner or admin of your team's workspace to invite you. Open the link in the invitation, sign in or create an account with the email address that was invited, then select **Accept invite**."
+  },
+  {
+    "topic": "getting-started",
+    "question": "What is a workspace?",
+    "answer": "It is the shared space where your team keeps its projects, tasks and people. You can belong to more than one. To move between them, select the workspace name at the bottom of the menu and choose another."
+  },
+  {
+    "topic": "getting-started",
+    "question": "What is Taskonomy?",
+    "answer": "Taskonomy is an app that helps a team run its work in one place. You can plan projects and tasks, track time and leave, talk to your team, look after customers and send invoices. It is made by Brain Gig LLC, for agencies and other small companies. You pay one price for the whole team."
   },
   {
     "topic": "getting-started",
     "question": "Does it replace ClickUp, Asana or monday.com?",
-    "answer": "For many agencies, yes. Those are strong general project tools. Taskonomy fits better when you also want attendance, leave, invoices and finance in the same login, at a price that does not depend on headcount."
+    "answer": "For many teams, yes. Those are strong general project tools. Taskonomy fits better when you also want attendance, leave, invoices and finance in the same login, at a price that does not depend on headcount."
+  },
+  {
+    "topic": "account-and-security",
+    "question": "How do I change my email or password?",
+    "answer": "Open **Settings > Security**. Under **Sign-in email**, select **Change email**. To change your password, enter the current one and then the new one twice."
+  },
+  {
+    "topic": "people",
+    "question": "How do I invite someone?",
+    "answer": "Open **Members** and select **Add members**. Enter their email, choose a role and select **Send invite**. Only owners and admins can do this."
+  },
+  {
+    "topic": "people",
+    "question": "Is Taskonomy HR software?",
+    "answer": "It covers the parts a small company uses: a notice board on every plan, attendance and leave from Starter, and payroll with payslips plus loans and advances on Enterprise. It does not do recruitment, performance reviews or tax filing."
+  },
+  {
+    "topic": "people",
+    "question": "Do you include payroll?",
+    "answer": "Yes, on Enterprise. Set monthly salaries, run payroll for the month with loan installments deducted, and give each person a payslip. It records what you pay. It does not file taxes or move money for you."
+  },
+  {
+    "topic": "time-and-attendance",
+    "question": "Does attendance work with biometric devices?",
+    "answer": "Yes. ZKTeco time clocks that use ADMS connect directly: register the device by serial number and match its PINs to your people. Staff can also check in from the browser, inside a geofence if you set one."
+  },
+  {
+    "topic": "crm-and-meetings",
+    "question": "Can I keep track of customers and sales?",
+    "answer": "Yes, from the Growth plan. The CRM has a pipeline with your own stages, companies, contacts, lead forms for your website, and quotes that convert to invoices."
   },
   {
     "topic": "settings-and-plans",
-    "question": "Is Taskonomy priced per seat?",
+    "question": "How do I change or cancel my plan?",
+    "answer": "An owner of the workspace can do this in **Settings > Plan and billing**. If you cancel, you keep the plan until the end of the period you paid for."
+  },
+  {
+    "topic": "settings-and-plans",
+    "question": "Is the price per person?",
     "answer": "No. Each plan covers a team size: Free up to 5 people, Starter up to 10, Growth up to 50 and Enterprise up to 100. Guests such as clients and freelancers are free on every plan."
   },
   {
@@ -45,28 +95,18 @@
     "answer": "A trial costs nothing, so there is nothing to refund if you cancel before it ends. Paid subscriptions can be cancelled at the end of the period. The [Refund Policy](https://taskonomy.app/refund) has the full rules."
   },
   {
-    "topic": "crm-and-meetings",
-    "question": "Is Taskonomy CRM software?",
-    "answer": "Yes, from the Growth plan. The CRM has a pipeline with your own stages, companies, contacts, lead forms for your website, and quotes that convert to invoices."
-  },
-  {
-    "topic": "people",
-    "question": "Is Taskonomy HR software?",
-    "answer": "It covers the parts a small company uses: a notice board on every plan, attendance and leave from Starter, and payroll with payslips plus loans and advances on Enterprise. It does not do recruitment, performance reviews or tax filing."
-  },
-  {
-    "topic": "people",
-    "question": "Do you include payroll?",
-    "answer": "Yes, on Enterprise. Set monthly salaries, run payroll for the month with loan installments deducted, and give each person a payslip. It records what you pay. It does not file taxes or move money for you."
-  },
-  {
-    "topic": "time-and-attendance",
-    "question": "Does attendance work with biometric devices?",
-    "answer": "Yes. ZKTeco time clocks that use ADMS connect directly: register the device by serial number and match its PINs to your people. Staff can also check in from the browser, inside a geofence if you set one."
-  },
-  {
     "topic": "apps-and-notifications",
     "question": "Do messages reach my phone?",
     "answer": "Yes. Install Taskonomy from your phone's browser, allow notifications, and messages, mentions and incoming calls arrive as push notifications."
+  },
+  {
+    "topic": "apps-and-notifications",
+    "question": "How do I get fewer notifications?",
+    "answer": "Open **Settings > Notifications** and untick **Email** or **Push** for anything you do not need. **One email a day** puts everything unread into a single email."
+  },
+  {
+    "topic": "getting-started",
+    "question": "Is Taskonomy the Stanford computer vision research project?",
+    "answer": "No. The Stanford University research project has the same name and nothing else in common. This Taskonomy is business software from Brain Gig LLC."
   }
 ]

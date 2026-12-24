@@ -1,10 +1,10 @@
 /** Team writes for the changelog. Callers must have checked the agent. */
 import { and, desc, eq } from "drizzle-orm";
 import type { Database } from "./client";
-import { change, STALE, unchanged, type Result } from "./content-admin";
+import { change, unchanged, whyUnsaved, type Result } from "./content-admin";
 import { changelogEntries } from "./schema";
 
-export type EntryInput = { id?: number; version?: string; releasedOn: string; title: string; body: string; status: "draft" | "published" };
+type EntryInput = { id?: number; version?: string; releasedOn: string; title: string; body: string; status: "draft" | "published" };
 
 export const allEntries = (db: Database) =>
   db.select().from(changelogEntries).orderBy(desc(changelogEntries.releasedOn), desc(changelogEntries.id));
@@ -15,8 +15,7 @@ export async function saveEntry(db: Database, actor: string, { id, version, ...i
     const returning = { id: changelogEntries.id, target: changelogEntries.title };
     if (!id) return (await tx.insert(changelogEntries).values(values).returning(returning))[0];
     const [row] = await tx.update(changelogEntries).set(values).where(and(eq(changelogEntries.id, id), unchanged(changelogEntries.updatedAt, version))).returning(returning);
-    if (row) return row;
-    return (await tx.$count(changelogEntries, eq(changelogEntries.id, id))) ? { error: STALE } : undefined;
+    return row ?? whyUnsaved(tx, changelogEntries, id);
   });
 }
 

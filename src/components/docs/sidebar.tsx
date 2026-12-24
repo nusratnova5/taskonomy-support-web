@@ -51,7 +51,7 @@ function Current({ topics }: { topics: Topic[] }) {
 
 function Nav({ topics }: { topics: Topic[] }) {
   return (
-    <nav aria-label="Docs" className="text-sm">
+    <nav aria-label="Guides" className="text-sm">
       <Suspense fallback={<Tree topics={topics} path="" />}>
         <Current topics={topics} />
       </Suspense>
@@ -66,7 +66,7 @@ export function BrowseDocs() {
   return (
     <div className="mb-6 lg:hidden">
       <button type="button" className={buttonClass("secondary")} onClick={() => (document.getElementById(DRAWER) as HTMLDialogElement | null)?.showModal()}>
-        <List aria-hidden className="size-4" /> Browse docs
+        <List aria-hidden className="size-4" /> Browse guides
       </button>
     </div>
   );
@@ -85,7 +85,7 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
       <dialog
         ref={drawer}
         id={DRAWER}
-        aria-label="Docs"
+        aria-label="Guides"
         // A chosen guide, or a click outside, closes it.
         onClick={(event) => (event.target === event.currentTarget || (event.target as HTMLElement).closest("a")) && event.currentTarget.close()}
         className="drawer overscroll-contain m-0 h-dvh max-h-none w-[min(20rem,85vw)] border-r border-border bg-surface text-foreground backdrop:bg-black/50"

@@ -5,19 +5,19 @@ import { NavLink } from "@/components/nav-link";
 
 type Point = { clientX: number; clientY: number };
 
-/** Docs in the header: a link to all docs, which shows the topics while the mouse is on it. By touch or keyboard it is only the link: that page lists the same topics. */
+/** Guides in the header: a link to all of them, which shows the topics while the mouse is on it. By touch or keyboard it is only the link: that page lists the same topics. */
 export function TopicsDropdown({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const resting = useRef(false);
 
-  /** A short wait, so passing over Docs does not open it and slipping off the edge does not close it. */
+  /** A short wait, so passing over it does not open it and slipping off the edge does not close it. */
   function set(next: boolean, wait = 0) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(next), wait);
   }
 
-  /** After a click on Docs, closed until the mouse has been off it: the fade to the next page makes a mouse that never moved leave and come back. */
+  /** After a click on Guides, closed until the mouse has been off it: the fade to the next page makes a mouse that never moved leave and come back. */
   function rest(area: HTMLElement, click: Point) {
     set(false);
     const isOver = ({ clientX: x, clientY: y }: Point) => {
@@ -50,7 +50,7 @@ export function TopicsDropdown({ children }: { children: ReactNode }) {
         if ((event.target as HTMLElement).closest("a")) rest(event.currentTarget, event);
       }}
     >
-      <NavLink href="/docs">Docs</NavLink>
+      <NavLink href="/docs">Guides</NavLink>
       {/* The space above the panel is part of it, so the mouse can cross without closing it. */}
       <div
         data-open={open || undefined}

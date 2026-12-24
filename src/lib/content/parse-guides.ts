@@ -1,6 +1,6 @@
 import { slugify } from "./slug";
 
-export type ParsedTopic = {
+type ParsedTopic = {
   topic: string;
   guides: { slug: string; title: string; body: string }[];
 };

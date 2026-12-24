@@ -1,8 +1,8 @@
 /** The limits admins set for customers. Callers of `saveLimits` must have checked that the actor is an admin. */
-import { desc, eq, like, sql } from "drizzle-orm";
+import { desc, like, sql } from "drizzle-orm";
 import { LIMIT_KEYS, LIMITS, PERIOD, sayLimit, type LimitKey, type Limits } from "@/lib/limits";
 import type { Database } from "./client";
-import { hit } from "./rate-limit";
+import { firstReached } from "./rate-limit";
 import { auditLog, limits } from "./schema";
 
 export async function readLimits(db: Pick<Database, "select">): Promise<Limits> {
@@ -15,13 +15,18 @@ export async function readLimits(db: Pick<Database, "select">): Promise<Limits> 
   ) as Limits;
 }
 
-/** Counts one use by this person. The message to show them if they have reached the limit, otherwise null. */
-export async function overLimit(db: Database, key: LimitKey, userId: string): Promise<string | null> {
-  const [row] = await db.select().from(limits).where(eq(limits.key, key));
-  if (row && !row.on) return null;
-  const { counter, per, reached, amount: usual } = LIMITS[key];
-  const amount = row?.amount ?? usual;
-  return (await hit(db, `${counter}:${userId}`, amount, PERIOD[per].ms)) ? null : reached(amount);
+/**
+ * Counts one use by this person. The message to show them if they have reached the limit, otherwise null.
+ * With several limits, a use that one of them refuses counts against none.
+ */
+export async function overLimit(db: Database, keys: LimitKey | LimitKey[], userId: string): Promise<string | null> {
+  const set = await readLimits(db);
+  const uses = [keys].flat().filter((key) => set[key].on).map((key) => {
+    const { counter, per, reached } = LIMITS[key];
+    const { amount } = set[key];
+    return { key: `${counter}:${userId}`, limit: amount, windowMs: PERIOD[per].ms, message: reached(amount) };
+  });
+  return (await firstReached(db, uses))?.message ?? null;
 }
 
 /** Without an amount, the number stays as it was. */

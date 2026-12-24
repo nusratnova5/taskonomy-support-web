@@ -39,9 +39,10 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     ticketActivity(db, id),
     onForum(db, id),
   ]);
-  const people = [{ value: "", label: "Nobody" }, ...agents.map(({ email }) => ({ value: email, label: email }))];
+  const people = [{ value: "", label: "Nobody" }, ...agents.map(({ email, name }) => ({ value: email, label: name }))];
   // Someone who left the team can still be on a ticket.
-  if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push({ value: ticket.assignee, label: ticket.assignee });
+  if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push({ value: ticket.assignee, label: ticket.assignee.split("@")[0] });
+  const nameOf = (email: string) => agents.find((agent) => agent.email === email)?.name ?? email.split("@")[0];
 
   const isPublic = ticket.visibility === "public";
 
@@ -96,7 +97,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
         <ol className="space-y-2 text-xs">
           {activity.map((entry) => (
             <li key={entry.id} className="break-words">
-              {entry.actor.split("@")[0]} {describeActivity(entry.action)}
+              {nameOf(entry.actor)} {describeActivity(entry.action, nameOf)}
               <span className="block text-muted-foreground"><LocalTime iso={entry.createdAt.toISOString()} /></span>
             </li>
           ))}

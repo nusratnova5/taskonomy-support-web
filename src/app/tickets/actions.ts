@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
@@ -29,7 +28,7 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   const parsed = ticket.safeParse({ ...Object.fromEntries(data), attachments: data.getAll("file") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const db = getDb();
-  const over = (await overLimit(db, "tickets", user.id)) ?? (parsed.data.visibility === "public" ? await overLimit(db, "publicTickets", user.id) : null);
+  const over = await overLimit(db, parsed.data.visibility === "public" ? ["tickets", "publicTickets"] : "tickets", user.id);
   if (over) return { error: over };
 
   // Customers do not rank their own request; the team sets the priority.
@@ -37,7 +36,7 @@ export async function submitTicket(_: FormState, data: FormData): Promise<FormSt
   if ("error" in result) return result;
   tellCustomer("received", result.saved);
   tellTeam("new", result.saved);
-  redirect(ticketHref(result.saved));
+  redirect(`${ticketHref(result.saved)}?sent=1`);
 }
 
 export async function submitReply(state: FormState, data: FormData): Promise<FormState> {
@@ -52,16 +51,9 @@ export async function submitReply(state: FormState, data: FormData): Promise<For
   await mine.closeStale(db);
   const result = await orRefusal(mine.replyAsCustomer(db, user, parsed.data.id, parsed.data.body, parsed.data.attachments, parsed.data.parentId));
   if ("error" in result) return result;
-  if (!result.saved) return { error: "This ticket is closed. Please open a new one." };
+  if (!result.saved) return { error: "This ticket is closed. Please send a new question." };
   tellReply(result.saved, "customer");
   return succeed(state);
-}
-
-export async function closeTicket(data: FormData) {
-  const user = await requireUser("/tickets");
-  const id = rowId.parse(data.get("id"));
-  await mine.closeMyTicket(getDb(), user.id, id);
-  refresh();
 }
 
 export async function rateTicket(state: FormState, data: FormData): Promise<FormState> {

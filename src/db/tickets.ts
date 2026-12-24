@@ -80,15 +80,6 @@ export async function replyAsCustomer(db: Database, who: Person, id: number, bod
   });
 }
 
-export async function closeMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
-  const rows = await db
-    .update(tickets)
-    .set({ status: "closed", updatedAt: new Date() })
-    .where(owned(userId, id))
-    .returning({ id: tickets.id });
-  return rows.length > 0;
-}
-
 /** The rating this person gave, for them alone. */
 export async function myRating(db: Database, userId: string, id: number): Promise<number | null> {
   const [row] = await db.select({ rating: tickets.rating }).from(tickets).where(owned(userId, id));

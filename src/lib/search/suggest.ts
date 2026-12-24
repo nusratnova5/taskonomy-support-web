@@ -2,7 +2,7 @@ import type { Database } from "@/db/client";
 import { hit } from "@/db/rate-limit";
 import { searchContent, type Hit } from "@/db/search";
 
-export type Suggestion = { status: 200; hits: Hit[] } | { status: 429 };
+type Suggestion = { status: 200; hits: Hit[] } | { status: 429 };
 
 /** Results while someone types. Nothing is recorded here: see `record`. */
 export async function suggest(db: Database, query: string, address: string): Promise<Suggestion> {

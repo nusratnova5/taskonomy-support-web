@@ -48,11 +48,11 @@ To use a passkey, select **Sign in with a passkey**. You need to add one in **Se
 | "Too many attempts. Wait a minute and try again." | Wait a minute before you try again. |
 | You lost your phone | Select **Lost your phone? Use a recovery code** and enter a code you saved. |
 
-### Create or join an agency
+### Create or join a workspace
 
 <!-- id: create-join-agency -->
 
-You need a workspace before you can use Taskonomy. Create your own, or join one you were invited to.
+A workspace is the shared space where your team keeps its projects, tasks and people. You need one before you can use Taskonomy. Create your own, or join one you were invited to.
 
 **Who can do this:** anyone with an account can create a workspace. To join one, you need an invitation from an owner or admin.
 
@@ -149,6 +149,8 @@ The sun or moon button at the top switches between light and dark.
 #### Other preferences
 
 **Settings > Preferences** has your start page, date and number format, first day of the week, clock, sounds, and the lists shown in the menu. They apply to the browser you are using.
+
+Taskonomy is in English. You cannot change the language yet.
 
 ### Password, email, two-factor sign-in and passkeys
 
@@ -315,10 +317,12 @@ Taskonomy support may temporarily view your workspace to help with a problem. Th
 These are planned, but are not in Taskonomy today.
 
 - **Mac and Windows apps.** Use Taskonomy in your browser for now.
-- **iPhone and Android apps.** You can add Taskonomy to your phone's home screen and get notifications.
+- **iPhone and Android apps.** You can [add Taskonomy to your phone's home screen](/docs/apps-and-notifications/pwa-install) and get notifications.
 - **Recruitment.**
 
-There is also no separate page for all files. You can add files to projects, tasks and messages.
+Taskonomy also does not do performance reviews or file taxes.
+
+There is no separate page for all files. You can add files to projects, tasks and messages.
 
 ## Projects & tasks
 
@@ -564,45 +568,6 @@ It works with ZKTeco and compatible clocks that have ADMS, also called cloud ser
 
 ## People ops
 
-### Leave requests
-
-<!-- id: leave -->
-
-Ask for time off, follow your request, and see who is away.
-
-**Plan:** Starter and up. **Who can do this:** everyone except guests can ask for leave.
-
-#### Request leave
-
-1. Open **Leave** and select **Request leave**.
-2. Choose the **Type** and the **First day**. Add the **Last day** if it is longer than one day.
-3. For one day, choose **Full day**, **Morning** or **Afternoon** if the type allows half days.
-4. Add a reason if you want. Only you and your approvers see it.
-5. Select **Send request**.
-
-The form shows how many days it will use. Days off and holidays are not counted. To cancel, use the cross next to a request that is waiting, or approved leave that has not started.
-
-#### Approve or decline leave
-
-**Who can do this:** owners, admins, and managers for the people who report to them.
-
-1. Open **Leave > Team requests**.
-2. Select **Approve**, or **Decline** and give a reason. The person will see it.
-
-**Approve, send on** means an admin has to approve it next. Only an owner can approve their own leave.
-
-#### Set the leave rules
-
-Owners, admins and people with HR access can add leave types, days per year, and who approves in **Settings > Leave and hours**.
-
-#### If something goes wrong
-
-| Problem | What to do |
-| --- | --- |
-| "An admin needs to add leave types first." | Ask an owner or admin to add them in Settings. |
-| **Send request** cannot be selected | The dates you chose are all days off or holidays. Choose other dates. |
-| Your request is still waiting | It shows who it is waiting for. Ask them to review it. |
-
 ### Members and teams
 
 <!-- id: teams -->
@@ -646,11 +611,50 @@ Open **Members > Manage departments** and add your teams, such as Design or Deve
 | You cannot invite an address | Your workspace may allow only some email domains. Check **Settings > Rules and sections**. |
 | "Capacity must be between 0 and 168 hours." | Enter the hours the person works in a week. |
 
+### Leave requests
+
+<!-- id: leave -->
+
+Ask for time off, follow your request, and see who is away.
+
+**Plan:** Starter and up. **Who can do this:** everyone except guests can ask for leave.
+
+#### Request leave
+
+1. Open **Leave** and select **Request leave**.
+2. Choose the **Type** and the **First day**. Add the **Last day** if it is longer than one day.
+3. For one day, choose **Full day**, **Morning** or **Afternoon** if the type allows half days.
+4. Add a reason if you want. Only you and your approvers see it.
+5. Select **Send request**.
+
+The form shows how many days it will use. Days off and holidays are not counted. To cancel, use the cross next to a request that is waiting, or approved leave that has not started.
+
+#### Approve or decline leave
+
+**Who can do this:** owners, admins, and managers for the people who report to them.
+
+1. Open **Leave > Team requests**.
+2. Select **Approve**, or **Decline** and give a reason. The person will see it.
+
+**Approve, send on** means an admin has to approve it next. Only an owner can approve their own leave.
+
+#### Set the leave rules
+
+Owners, admins and people with HR access can add leave types, days per year, and who approves in **Settings > Leave and hours**.
+
+#### If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| "An admin needs to add leave types first." | Ask an owner or admin to add them in Settings. |
+| **Send request** cannot be selected | The dates you chose are all days off or holidays. Choose other dates. |
+| Your request is still waiting | It shows who it is waiting for. Ask them to review it. |
+
 ### Loans and advances
 
 <!-- id: loans -->
 
-Ask for a salary advance or a loan, and follow how much is left to repay.
+Ask for a salary advance or a loan, and see how much is left to repay.
 
 **Plan:** Enterprise. **Who can do this:** everyone except guests can ask. Owners and admins approve.
 
@@ -658,18 +662,35 @@ An advance is paid back in full from your next salary. A loan is paid back in mo
 
 #### Ask for an advance or loan
 
-1. Open **Loans** and select **Ask for an advance or loan**.
+1. Open **Money > Loans** and select **Ask for an advance or loan**.
 2. Choose **Salary advance** or **Loan**.
 3. Enter the amount. For a loan, also enter the monthly installment.
-4. Select **Send request**.
+4. Add a reason if you want. Only admins see it.
+5. Select **Send request**.
 
 Only you and the admins can see your loans. You can select **Withdraw** while a request is waiting.
 
+#### What each status means
+
+| Status | What it means |
+| --- | --- |
+| **Waiting for approval** | An owner or admin has not answered yet. |
+| **Repaying** | It was approved, and there is still money to pay back. |
+| **Repaid** | You have paid it all back. |
+| **Declined** | It was not approved. Select the row to see why. |
+| **Withdrawn** | You took the request back. |
+
 #### Approve and record repayments
 
-1. Open **Loans > Requests** and select **Approve** or **Decline**.
+For owners and admins.
+
+1. Open **Money > Loans > Requests** and select **Approve** or **Decline**. If you decline, say why.
 2. Installments are taken off automatically when the salary is paid in **Finance > Payroll**.
-3. To add a payment made another way, open the loan and select **Record repayment**.
+3. To add a payment made another way, open **All loans**, select the loan, then **Record repayment**.
+
+An admin cannot approve their own request. An owner does that.
+
+To add a loan for someone else, open **All loans** and select **Record a loan for someone**.
 
 ## CRM & meetings
 
@@ -875,7 +896,7 @@ The current document is saved in the history first, so you can always go back. U
 
 <!-- id: finance-splits -->
 
-See what the agency earned and spent, and what each partner is owed.
+See what your business earned and spent, and what each partner is owed.
 
 **Plan:** Enterprise. **Who can do this:** owners and admins.
 
@@ -962,17 +983,20 @@ See your salary payments and download your payslips.
 
 **Plan:** Enterprise. **Who can do this:** everyone except guests. Only you and the workspace admins see yours.
 
-1. Open **Payslips**.
+1. Open **Money > Payslips**.
 2. Find the month and select **PDF**.
 
-Each payslip shows your salary, any loan deduction, and what was paid.
+The list shows your salary before deductions (**Gross**), any **Loan deduction**, what you were paid (**Net paid**) and the date.
+
+Paying salaries is for owners and admins. They do it in [Finance and partners](/docs/finance/finance-splits).
 
 #### If something goes wrong
 
 | Problem | What to do |
 | --- | --- |
 | "No salary payments recorded yet." | Your payslip appears after an owner or admin pays the month in Finance. |
-| An amount looks wrong | Ask an owner or admin of your workspace. |
+| A month is missing, or an amount looks wrong | Ask an owner or admin of your workspace. |
+| You cannot see Payslips in the menu | An owner or admin may have switched it off, or you are a guest. |
 
 ## Reports & notices
 
@@ -1071,45 +1095,57 @@ It is kept for 30 days. During that time, [contact support](/contact) if you wan
 
 <!-- id: plans-billing -->
 
-You pay one price for the whole team. Each plan covers a team size and adds more sections.
+You pay one price for the whole team. Each plan covers a team size and adds to the one before it.
 
-**Who can do this:** only owners can change the plan.
+**Who can do this:** only owners can change or cancel the plan.
 
-| Plan | Team size | What it adds |
-| --- | --- | --- |
-| **Free** | Up to 5 people | Projects, tasks, docs, messages, calendar and time tracking |
-| **Starter** | Up to 10 people | Attendance, leave, reports, calls and meetings |
-| **Growth** | Up to 50 people | Sales CRM and client invoices |
-| **Enterprise** | Up to 100 people | Finance, payroll, loans and the audit log |
+| Plan | People | Storage | What it adds |
+| --- | --- | --- | --- |
+| **Free** | Up to 5 | 1 GB | Projects, tasks, docs, messages, calendar and time tracking |
+| **Starter** | Up to 10 | 25 GB | Attendance, leave, timesheets, reports, calls and meetings |
+| **Growth** | Up to 50 | 100 GB | Sales CRM and client invoices |
+| **Enterprise** | Up to 100 | 500 GB | Finance, payroll, loans and the audit log |
 
-Guests are free on every plan. Current prices are on the [pricing page](https://taskonomy.app/pricing).
+Guests are free on every plan. Current prices are on the [pricing page](https://taskonomy.app/pricing). Sales tax for your country may be added.
 
 #### Start or change a plan
 
 1. Open **Settings > Plan and billing**.
-2. Choose **Monthly** or **Yearly**, then a plan.
-3. Enter your payment details and finish the checkout.
+2. Choose **Monthly** or **Yearly**.
+3. Select the button under the plan you want.
+4. Check the total, then enter your payment details.
 
-Paid plans start with a free trial. The button shows how many days you get.
+#### Try a plan for free
+
+Paid plans start with a 7-day free trial. **Plan and billing** shows the day it ends. Your card is charged then, unless you cancel first.
 
 #### Cancel
 
-1. Open **Settings > Plan and billing** and select **Cancel subscription**.
-2. Tell us why if you want, then confirm.
+1. Open **Settings > Plan and billing** and scroll to the bottom.
+2. Select **Cancel subscription**. You can tell us why, but you do not have to.
+3. Select **Cancel subscription** again to confirm.
 
-You keep the plan until the end of the period you paid for. After that you move to the Free plan. Until then, you can select **Keep subscription** if you change your mind.
+You keep the plan until the end of the period you paid for, and you are not charged again. Then your workspace moves to the Free plan. Nothing is deleted, but the sections that need a paid plan are locked.
+
+Changed your mind? Select **Keep subscription** before that day.
 
 #### Find your invoices
 
-They are under **Billing history** on the same page. Select **Download PDF**. To change the company name or tax number on them, use **Billing details**.
+They are under **Billing history** on the same page. Select **Download PDF**. To change the company name, email or tax number on the next ones, use **Billing details**.
+
+#### Change your card
+
+On the same page, select **Payment method and billing details**.
 
 #### If something goes wrong
 
 | Problem | What to do |
 | --- | --- |
-| "Payment failed" | Select **Update payment** and check your card. We try the payment again. |
+| "Payment failed" | Change your card as above. We try the payment again. |
 | Your plan did not change after you paid | It can take a minute. Refresh the page. |
 | The checkout does not open | Turn off your ad blocker for this page and try again. |
+| The invoice does not open | Allow pop-ups for this page and try again. |
+| You see the plans but cannot choose one | You are not an owner. Ask an owner of your workspace. |
 | You want a refund | Read the [Refund Policy](https://taskonomy.app/refund), or [contact us](/contact). |
 
 ## PWA & notifications

@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { iconButton, menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
+import { SHORTCUTS } from "@/lib/tickets/shortcuts";
 import { initials } from "@/lib/tickets/thread";
 
 async function Account() {
@@ -19,6 +20,17 @@ async function Account() {
         <p className="truncate text-muted-foreground">{user.email}</p>
       </div>
       <Link href="/team/account" className={menuItem}>Account</Link>
+      <details className="fold">
+        <summary className={`${menuItem} cursor-pointer`}>Keyboard shortcuts</summary>
+        <dl className="space-y-1 px-3 py-2 text-xs text-muted-foreground">
+          {SHORTCUTS.map(([keys, does]) => (
+            <div key={keys} className="flex justify-between gap-3">
+              <dt className="font-medium text-foreground">{keys}</dt>
+              <dd>{does}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <form action={signOut}>
         <button type="submit" className={`${menuItem} text-muted-foreground`}>Sign out</button>
       </form>

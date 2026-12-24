@@ -20,9 +20,9 @@ export function groupReplies<T extends Item>(list: T[], sort: "latest" | "earlie
   return sort === "latest" ? ordered.reverse() : ordered;
 }
 
-/** What the button over a group says. Removed replies keep their place, but are not counted with the others. */
+/** What the button over a group says. Not "replies": the heading counts those, and leaves out what the person who asked wrote. Removed ones keep their place, but are not counted with the others. */
 export function repliesLabel(replies: { body: string | null }[]): string {
-  const say = (count: number, what: string) => `${count} ${what}${count === 1 ? "reply" : "replies"}`;
+  const say = (count: number, what: string) => `${count} ${what}${count === 1 ? "message" : "messages"}`;
   const readable = replies.filter((reply) => reply.body !== null).length;
-  return readable ? say(readable, "") : say(replies.length, "removed ");
+  return readable ? say(readable, "more ") : say(replies.length, "removed ");
 }

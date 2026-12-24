@@ -1,5 +1,5 @@
 /** One ticket's conversation as a customer may read it. Team notes never leave this file. */
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { groupReplies } from "@/lib/forum/group";
 import { publicName, type Author } from "@/lib/forum/public";
 import type { Database } from "./client";
@@ -23,7 +23,8 @@ export type Post = {
   /** Who a deeper reply answers. Null directly under the question or an answer. */
   replyingTo: string | null;
 };
-export type Group = { answer: Post; replies: Post[] };
+type Group = { answer: Post; replies: Post[] };
+/** `count` leaves out what the asker added: that is not an answer. */
 export type Thread = { question: Post; answers: Group[]; count: number };
 export type ThreadSort = "latest" | "earliest";
 
@@ -72,7 +73,7 @@ export async function loadThread(
           })
           .from(messageLikes)
           .innerJoin(users, eq(messageLikes.userId, users.id))
-          .where(and(inArray(messageLikes.messageId, readable), sql`${users.blockedAt} is null`))
+          .where(and(inArray(messageLikes.messageId, readable), isNull(users.blockedAt)))
           .groupBy(messageLikes.messageId)
       : [],
   ]);
@@ -95,9 +96,11 @@ export async function loadThread(
     if (!parent.shown) return GONE;
     return parent.parentId === null ? null : nameOf(parent);
   };
+  const filesOf = Map.groupBy(files, (file) => file.messageId);
+  const likesOf = new Map(likes.map((like) => [like.messageId, like]));
   const post = (row: (typeof rows)[number]): Post => {
-    const own = files.filter((file) => file.messageId === row.id);
-    const liked = likes.find((like) => like.messageId === row.id);
+    const own = filesOf.get(row.id) ?? [];
+    const liked = likesOf.get(row.id);
     return {
       id: row.id,
       by: BY[row.kind],
@@ -117,6 +120,6 @@ export async function loadThread(
   return {
     question: post(question),
     answers: groupReplies(replies, sort).map((group) => ({ answer: post(group.answer), replies: group.replies.map(post) })),
-    count: replies.filter((row) => row.shown).length,
+    count: replies.filter((row) => row.shown && row.kind !== "customer").length,
   };
 }

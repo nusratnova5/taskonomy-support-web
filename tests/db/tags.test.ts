@@ -36,6 +36,13 @@ it("skips tickets that are gone", async () => {
   expect((await listTags(db))[0].uses).toBe(1);
 });
 
+it("makes no tag when none of the tickets can be opened", async () => {
+  const id = await ticket();
+  expect(await addTag(db, { email: "a@x.com", scope: "assigned" }, [id], "x")).toBeNull();
+  expect(await addTag(db, a, [999], "x")).toBeNull();
+  expect(await listTags(db)).toEqual([]);
+});
+
 it("removes a tag from a ticket, and records both changes", async () => {
   const id = await ticket();
   const tag = await addTag(db, a, [id], "x");

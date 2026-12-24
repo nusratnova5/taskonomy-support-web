@@ -25,14 +25,14 @@ export function Subject() {
   return (
     <div>
       <label className="block">
-        Subject
-        <input name="subject" required maxLength={150} onChange={(e) => changed(e.target.value)} className={field} />
+        What do you need help with?
+        <input name="subject" required maxLength={150} placeholder="For example: I cannot invite a teammate" onChange={(e) => changed(e.target.value)} className={field} />
       </label>
       <div role="status">
         {guides.length > 0 && (
           <div className="mt-2 rounded-panel border border-border p-3 text-sm">
-            <p>These guides may answer it:</p>
-            <ul>
+            <p className="font-medium">These guides may answer it now:</p>
+            <ul className="mt-1 space-y-1">
               {guides.map((guide) => (
                 <li key={guide.href}>
                   {/* A new tab keeps what has been typed here. */}

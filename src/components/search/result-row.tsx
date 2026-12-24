@@ -1,6 +1,8 @@
 import type { Hit } from "@/db/search";
 import { Badge } from "@/components/ui/badge";
 
+const KIND: Record<Hit["kind"], string> = { guide: "Guide", faq: "FAQ", page: "Page" };
+
 export function ResultRow({ hit, snippet = false }: { hit: Hit; snippet?: boolean }) {
   return (
     <span className="block min-w-0 break-words">
@@ -11,7 +13,7 @@ export function ResultRow({ hit, snippet = false }: { hit: Hit; snippet?: boolea
         </span>
       )}
       <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Badge tone={hit.kind === "faq" ? "neutral" : "brand"}>{hit.kind === "faq" ? "FAQ" : "Guide"}</Badge>
+        <Badge tone={hit.kind === "faq" ? "neutral" : "brand"}>{KIND[hit.kind]}</Badge>
         {hit.topic}
       </span>
     </span>

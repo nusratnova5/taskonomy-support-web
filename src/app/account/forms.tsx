@@ -7,12 +7,13 @@ import { useState } from "react";
 import { button, field } from "@/components/form-styles";
 import { useSubmit } from "@/components/use-submit";
 import { authClient } from "@/lib/auth/client";
+import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/auth/password";
 
 function Password({ label, value, onChange, fresh }: { label: string; value: string; onChange: (value: string) => void; fresh?: boolean }) {
   return (
     <label className="block">
       {label}
-      <input type="password" required minLength={fresh ? 6 : undefined} maxLength={128} autoComplete={fresh ? "new-password" : "current-password"} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
+      <input type="password" required minLength={fresh ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={fresh ? "new-password" : "current-password"} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
     </label>
   );
 }
@@ -36,7 +37,7 @@ export function PasswordForm() {
       {error && <p role="alert" className="text-danger">{error}</p>}
       <p role="status" className="empty:m-0">{done && "Password changed. Other devices are signed out."}</p>
       <Password label="Current password" value={current} onChange={setCurrent} />
-      <Password label="New password (at least 6 characters)" value={next} onChange={setNext} fresh />
+      <Password label={`New password (at least ${MIN_PASSWORD} characters)`} value={next} onChange={setNext} fresh />
       <button type="submit" disabled={busy} className={button}>Change password</button>
     </form>
   );

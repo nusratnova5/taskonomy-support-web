@@ -3,14 +3,14 @@ import { and, eq, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { slugify } from "@/lib/content/slug";
 import type { Database, Tx } from "./client";
-import { articles, auditLog, faqs, topics } from "./schema";
+import { articles, auditLog, changelogEntries, faqs, topics } from "./schema";
 
 export type Result = { id: number } | { error: string };
 type Status = "draft" | "published";
 
-export type ArticleInput = { id?: number; version?: string; topicId: number; slug: string; title: string; body: string; status: Status; position: number };
-export type FaqInput = { id?: number; version?: string; topicId: number; question: string; answer: string; status: Status; position: number };
-export type TopicInput = { id?: number; slug: string; title: string; position: number };
+type ArticleInput = { id?: number; version?: string; topicId: number; slug: string; title: string; body: string; status: Status; position: number };
+type FaqInput = { id?: number; version?: string; topicId: number; question: string; answer: string; status: Status; position: number };
+type TopicInput = { id?: number; slug: string; title: string; position: number };
 
 const UNIQUE = "23505";
 const FOREIGN_KEY = "23503";
@@ -18,13 +18,17 @@ const RESTRICTED = "23001";
 const NO_ADDRESS = "Give it an address using letters or numbers.";
 const IN_USE = "Move or delete its guides and FAQs first.";
 export const GONE = "That item no longer exists.";
-export const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
+const STALE = "Someone else saved this while you were editing. Copy your text, then reload the page.";
 
 const address = (text: string) => slugify(text).slice(0, 100).replace(/-+$/, "");
 
 /** `version` is the updatedAt the editor was opened with. JavaScript keeps milliseconds only. */
 export const unchanged = (column: PgColumn, version?: string) =>
   version ? sql`date_trunc('milliseconds', ${column}) = ${version}::timestamptz` : undefined;
+
+/** Why an edit matched no row: someone saved first, or (undefined) the item is gone. */
+export const whyUnsaved = async (tx: Tx, table: typeof articles | typeof faqs | typeof changelogEntries, id: number) =>
+  (await tx.$count(table, eq(table.id, id))) ? { error: STALE } : undefined;
 
 const code = (error: unknown): string | undefined =>
   (error as { code?: string })?.code ?? (error as { cause?: { code?: string } })?.cause?.code;
@@ -69,9 +73,7 @@ export async function saveArticle(db: Database, actor: string, { id, version, ..
         .set(values)
         .where(and(eq(articles.id, id), unchanged(articles.updatedAt, version)))
         .returning(returning);
-      if (row) return row;
-      const exists = await tx.$count(articles, eq(articles.id, id));
-      return exists ? { error: STALE } : undefined;
+      return row ?? whyUnsaved(tx, articles, id);
     },
   );
 }
@@ -91,9 +93,7 @@ export async function saveFaq(db: Database, actor: string, { id, version, ...inp
         .set(values)
         .where(and(eq(faqs.id, id), unchanged(faqs.updatedAt, version)))
         .returning(returning);
-      if (row) return row;
-      const exists = await tx.$count(faqs, eq(faqs.id, id));
-      return exists ? { error: STALE } : undefined;
+      return row ?? whyUnsaved(tx, faqs, id);
     },
   );
 }

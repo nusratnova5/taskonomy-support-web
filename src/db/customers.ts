@@ -18,36 +18,37 @@ const customerWhere = (search: string) =>
     search ? or(ilike(users.email, contains(search)), ilike(users.name, contains(search))) : undefined,
   );
 
-/** Everyone is listed, but only the tickets `who` may see are counted. */
-export async function listCustomers(db: Database, { q = "", page = 1, blocked = false }: { q?: string; page?: number; blocked?: boolean }, who: Reach) {
+/** Everyone is listed, but only the tickets `who` may see are counted. Past the end, the last page is shown. */
+export async function listCustomers(db: Database, { q = "", page: asked = 1, blocked = false }: { q?: string; page?: number; blocked?: boolean }, who: Reach) {
   const search = q.trim().slice(0, 100);
   const base = customerWhere(search);
   const where = blocked ? and(base, isNotNull(users.blockedAt)) : base;
-  const [rows, [counts]] = await Promise.all([
-    db
-      .select({
-        id: users.id,
-        email: users.email,
-        name: users.name,
-        createdAt: users.createdAt,
-        blockedAt: users.blockedAt,
-        tickets: count(tickets.id),
-        lastTicketAt: max(tickets.createdAt),
-      })
-      .from(users)
-      .leftJoin(tickets, and(eq(tickets.requesterId, users.id), visible(who)))
-      .where(where)
-      .groupBy(users.id)
-      .orderBy(desc(users.createdAt), users.email)
-      .limit(CUSTOMERS_PER_PAGE)
-      .offset((Math.max(1, page) - 1) * CUSTOMERS_PER_PAGE),
-    // Both tabs show their size, so one pass counts everyone and the blocked ones.
-    db
-      .select({ all: count(), blocked: count(users.blockedAt) })
-      .from(users)
-      .where(base),
-  ]);
-  return { rows, total: blocked ? counts.blocked : counts.all, counts };
+  // Both tabs show their size, so one pass counts everyone and the blocked ones.
+  const [counts] = await db
+    .select({ all: count(), blocked: count(users.blockedAt) })
+    .from(users)
+    .where(base);
+  const total = blocked ? counts.blocked : counts.all;
+  const pages = Math.max(1, Math.ceil(total / CUSTOMERS_PER_PAGE));
+  const page = Math.min(asked, pages);
+  const rows = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      name: users.name,
+      createdAt: users.createdAt,
+      blockedAt: users.blockedAt,
+      tickets: count(tickets.id),
+      lastTicketAt: max(tickets.createdAt),
+    })
+    .from(users)
+    .leftJoin(tickets, and(eq(tickets.requesterId, users.id), visible(who)))
+    .where(where)
+    .groupBy(users.id)
+    .orderBy(desc(users.createdAt), users.email)
+    .limit(CUSTOMERS_PER_PAGE)
+    .offset((page - 1) * CUSTOMERS_PER_PAGE);
+  return { rows, total, counts, page, pages };
 }
 
 export async function getCustomer(db: Database, id: string, who: Reach) {

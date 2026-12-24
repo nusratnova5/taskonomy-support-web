@@ -40,7 +40,7 @@ export async function submitContact(state: FormState, data: FormData): Promise<F
   const ticket = result.saved;
   tellCustomer("received", ticket);
   tellTeam("new", ticket);
-  return { ...done, message: `Thank you. Your request is #${ticket.id}. We will email you a private link to it.` };
+  return { ...done, message: `Thank you. We got your message. It is request #${ticket.id}.` };
 }
 
 export async function replyToRequest(state: FormState, data: FormData): Promise<FormState> {

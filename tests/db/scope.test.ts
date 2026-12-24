@@ -62,7 +62,7 @@ it("treats someone else's ticket as missing everywhere", async () => {
     expect(await team.agentReply(db, dee, id, "hi", [])).toBeNull();
     expect(await team.addNote(db, dee, id, "hi")).toBe(false);
     expect(await team.updateTicket(db, dee, id, { status: "solved" })).toBeNull();
-    expect(await addTag(db, dee, [id], "x")).toMatchObject({ added: 0 });
+    expect(await addTag(db, dee, [id], "x")).toBeNull();
   }
   expect(await team.getTicket(db, mineId, dee)).not.toBeNull();
   expect(await team.getTicket(db, theirs, full)).not.toBeNull();

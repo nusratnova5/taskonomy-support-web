@@ -30,17 +30,17 @@ async function Tickets() {
   const list = await listMyTickets(getDb(), user.id);
   return (
     <section>
-      <PageHeader title="My tickets" actions={list.length > 0 && <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>} />
+      <PageHeader title="My tickets" description={list.length > 0 && "Questions you sent us. Open one to read our answer or add something."} actions={list.length > 0 && <Link href="/tickets/new" className={buttonClass()}>Get help</Link>} />
       {list.length === 0 && (
         <div className="flex flex-col items-center rounded-panel border border-border bg-surface px-6 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-tint text-brand">
             <TicketIcon aria-hidden className="size-6" />
           </span>
           <h2 className={`mt-4 ${sectionTitle}`}>No tickets yet</h2>
-          <p className="mt-1 max-w-md text-balance text-muted-foreground">Ask the team a question and follow the answer here. Many answers are already in the docs.</p>
+          <p className="mt-1 max-w-md text-balance text-muted-foreground">A ticket is a question you send to our team. You can read our answers here. Many answers are already in the guides.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/tickets/new" className={buttonClass()}>New ticket</Link>
-            <Link href="/docs" className={buttonClass("secondary")}>Browse docs</Link>
+            <Link href="/tickets/new" className={buttonClass()}>Get help</Link>
+            <Link href="/docs" className={buttonClass("secondary")}>Browse guides</Link>
           </div>
         </div>
       )}

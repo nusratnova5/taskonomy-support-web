@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Priority, Status } from "@/lib/tickets/rules";
 import type { Database } from "./client";
 import { addMessage, addReply, loadMessages, type Saved } from "./conversation";
-import { agents, auditLog, savedReplies, tickets } from "./schema";
+import { agents, auditLog, savedReplies, tickets, users } from "./schema";
 import { visible, type Reach } from "./scope";
 
 type Agent = Reach & { name: string | null };
@@ -80,7 +80,12 @@ export async function updateTicket(
   });
 }
 
-export const listAgents = (db: Database) => db.select({ email: agents.email }).from(agents).orderBy(asc(agents.email));
+/** Everyone on the team, by the name on their account. Without one, the start of the address stands in. Two people with one name also show their address. */
+export async function listAgents(db: Database): Promise<{ email: string; name: string }[]> {
+  const rows = await db.select({ email: agents.email, name: users.name }).from(agents).leftJoin(users, eq(users.email, agents.email)).orderBy(asc(agents.email));
+  const named = rows.map(({ email, name }) => ({ email, name: name?.trim() || email.split("@")[0] }));
+  return named.map((row) => (named.some((other) => other !== row && other.name === row.name) ? { ...row, name: `${row.name} (${row.email})` } : row));
+}
 
 export const listSavedReplies = (db: Database) => db.select().from(savedReplies).orderBy(asc(savedReplies.title));
 

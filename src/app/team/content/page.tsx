@@ -28,19 +28,21 @@ async function Content() {
   const db = getDb();
   const [topicList, guideList, faqList] = await Promise.all([
     allTopics(),
-    db.select({ id: articles.id, title: articles.title, status: articles.status }).from(articles).orderBy(asc(articles.topicId), asc(articles.position)),
-    db.select({ id: faqs.id, title: faqs.question, status: faqs.status }).from(faqs).orderBy(asc(faqs.topicId), asc(faqs.position)),
+    db.select({ id: articles.id, title: articles.title, status: articles.status, topicId: articles.topicId }).from(articles).orderBy(asc(articles.topicId), asc(articles.position)),
+    db.select({ id: faqs.id, title: faqs.question, status: faqs.status, topicId: faqs.topicId }).from(faqs).orderBy(asc(faqs.topicId), asc(faqs.position)),
   ]);
+  // With dozens of guides, the topic is how you find one.
+  const topicOf = new Map(topicList.map((topic) => [topic.id, topic.title]));
   const groups = [
     { name: "Guides", path: "guides", items: guideList },
     { name: "FAQs", path: "faqs", items: faqList },
     ...(role === "admin"
-      ? [{ name: "Topics", path: "topics", items: topicList.map((t) => ({ id: t.id, title: t.title, status: "" })) }]
+      ? [{ name: "Topics", path: "topics", items: topicList.map((t) => ({ id: t.id, title: t.title, status: "", topicId: null })) }]
       : []),
   ];
   return (
     <AdminPage title="Content" description="The guides, FAQs and topics shown in the support site.">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] items-start gap-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] items-start gap-6">
         {groups.map((group) => (
           <Panel key={group.path} className="flex flex-col">
             <CardHeader
@@ -56,7 +58,7 @@ async function Content() {
             <ul className="divide-y divide-border">
               {group.items.map((item) => (
                 <li key={item.id}>
-                  <RowLink href={`/team/content/${group.path}/${item.id}`} title={item.title} meta={item.status === "draft" ? <Badge>Draft</Badge> : undefined} />
+                  <RowLink href={`/team/content/${group.path}/${item.id}`} title={item.title} meta={item.topicId !== null && <>{topicOf.get(item.topicId)}{item.status === "draft" && <Badge>Draft</Badge>}</>} />
                 </li>
               ))}
             </ul>

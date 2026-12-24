@@ -33,7 +33,8 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     listTopics(db),
   ]);
   const now = new Date();
-  const emails = agents.map((a) => a.email);
+  const people = agents.map(({ email, name }) => ({ value: email, label: name }));
+  const nameOf = new Map(agents.map(({ email, name }) => [email, name]));
 
   // Each filter is a list of links: the address with that one setting changed.
   const choice = (name: string, label: string, key: keyof InboxQuery, options: Option[]): Choice => ({
@@ -51,7 +52,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     status: choice("status", "Status", "status", [{ value: "", label: "Any status" }, ...STATUS_OPTIONS]),
     priority: choice("priority", "Priority", "priority", [{ value: "", label: "Any priority" }, ...PRIORITY_OPTIONS]),
     topic: choice("topic", "Topic", "topicId", [{ value: "", label: "Any topic" }, ...topicList.map((t) => ({ value: String(t.id), label: t.title }))]),
-    assignee: choice("assignee", "Assignee", "assignee", [{ value: "", label: "Anyone" }, { value: "none", label: "Unassigned" }, ...emails.map((email) => ({ value: email, label: email }))]),
+    assignee: choice("assignee", "Assignee", "assignee", [{ value: "", label: "Anyone" }, { value: "none", label: "Unassigned" }, ...people]),
     tag: choice("tag", "Tag", "tagId", [{ value: "", label: "Any tag" }, ...tags.map((t) => ({ value: String(t.id), label: t.name }))]),
     visibility: choice("visibility", "Visibility", "visibility", [{ value: "", label: "Public and private" }, { value: "public", label: "Public" }, { value: "private", label: "Private" }]),
     sort: choice("sort", "Sort", "sort", SORTS.map((sort) => ({ value: sort, label: SORT_LABEL[sort] }))),
@@ -59,7 +60,6 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const { main, more, used } = filterGroups(query);
   const filtered = Boolean(query.q) || Object.values(choices).some((c) => c.active);
   const keep = Object.fromEntries(new URL(inboxHref({ ...query, q: "", page: 1 }), "http://x").searchParams);
-  if (query.view !== "open") keep.view = query.view;
   const rows = list.rows.map((row) => ({
     id: row.id,
     href: inboxHref(query, row.id),
@@ -67,7 +67,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     customer: row.name ?? row.email,
     status: row.status,
     priority: row.priority,
-    assignee: row.assignee,
+    assignee: row.assignee && (nameOf.get(row.assignee) ?? row.assignee.split("@")[0]),
     isPublic: row.visibility === "public",
     tags: row.tags,
     age: age(row.updatedAt, now),
@@ -93,7 +93,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
           used={used}
           clear={filtered ? inboxHref({ view: query.view }, ticketId) : null}
         />
-        <BulkList rows={rows} agents={emails} tags={tags} />
+        <BulkList rows={rows} people={people} tags={tags} />
         {rows.length === 0 && (
           <p className="p-6 text-center text-sm text-muted-foreground">
             {filtered ? "Nothing matches. Clear the filters to see more." : "No tickets here."}
@@ -109,10 +109,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
         <TicketPane id={ticketId} query={query} who={agent} />
       ) : (
         <div className="hidden place-items-center p-6 text-center text-muted-foreground lg:grid">
-          <p>
-            Choose a ticket to read it here.
-            <span className="mt-2 block text-xs">j and k move, r replies, n adds a note, / searches.</span>
-          </p>
+          <p>Choose a ticket to read it here.</p>
         </div>
       )}
     </div>

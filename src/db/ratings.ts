@@ -19,7 +19,18 @@ export async function rateArticle(
     .values({ articleId, visitor, helpful })
     .onConflictDoUpdate({
       target: [articleRatings.articleId, articleRatings.visitor],
-      set: { helpful },
+      // What was missing goes with a "No" only.
+      set: { helpful, ...(helpful && { comment: null }) },
     });
   return true;
+}
+
+/** Adds what was missing to a "No". False if this visitor has not said "No" to this guide. */
+export async function explainRating(db: Database, articleId: number, visitor: string, comment: string): Promise<boolean> {
+  const rows = await db
+    .update(articleRatings)
+    .set({ comment })
+    .where(and(eq(articleRatings.articleId, articleId), eq(articleRatings.visitor, visitor), eq(articleRatings.helpful, false)))
+    .returning({ id: articleRatings.id });
+  return rows.length > 0;
 }

@@ -28,7 +28,7 @@ export function ThemeButton() {
 }
 
 /** Both themes side by side, for the menus and the team area. */
-export function ThemeToggle({ side }: { side?: "top" | "right" }) {
+export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   // The saved choice is only known in the browser.
   const mounted = useBrowserValue(() => true, () => false);
@@ -42,7 +42,6 @@ export function ThemeToggle({ side }: { side?: "top" | "right" }) {
             type="button"
             aria-label={label}
             data-tip={label}
-            data-tip-side={side}
             aria-pressed={chosen}
             onClick={() => setTheme(value)}
             className={`flex items-center rounded-control px-2 transition-colors duration-[120ms] hover:bg-tint ${chosen ? "bg-tint text-brand" : "text-muted-foreground"}`}

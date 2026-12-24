@@ -7,19 +7,14 @@ import { getDb } from "@/db/client";
 import * as admin from "@/db/content-admin";
 import { requireAdmin, requirePage } from "@/lib/auth/session";
 import { CONTENT_TAG } from "@/lib/content/cached";
-import { required, rowId, type FormState } from "@/lib/form";
+import { optionalId, RELOAD, required, rowId, version, versioned, type FormState } from "@/lib/form";
 import { withoutNul } from "@/lib/text";
 
-const optionalId = z.preprocess((value) => value || undefined, rowId.optional());
 const position = z.coerce.number().int().min(0).max(10_000).default(0);
 const status = z.enum(["draft", "published"]);
 const slug = z.string().overwrite(withoutNul).max(100).default("");
 const topicId = z.coerce.number({ error: "Choose a topic." }).int().positive("Choose a topic.");
 
-const version = z.preprocess((value) => value || undefined, z.iso.datetime().optional());
-/** An edit must say which copy it started from. */
-const versioned = (value: { id?: number; version?: string }) => !value.id || Boolean(value.version);
-const RELOAD = "Reload the page and try again.";
 
 const guide = z.object({ id: optionalId, version, topicId, slug, title: required(200, "title"), body: required(50_000, "text"), status, position }).refine(versioned, RELOAD);
 const faq = z.object({ id: optionalId, version, topicId, question: required(300, "question"), answer: required(5000, "answer"), status, position }).refine(versioned, RELOAD);

@@ -18,7 +18,7 @@ async function TeamAccount() {
   const user = await requireAgent();
   return (
     <AdminPage title="Account" description={user.email}>
-      <AccountPanels user={user} />
+      <AccountPanels user={user} team />
     </AdminPage>
   );
 }

@@ -76,6 +76,7 @@ it("does not bring back what the team deleted or renamed", async () => {
 });
 
 it("leaves drafts as drafts and published guides published", async () => {
+  await db.update(articles).set({ status: "draft" }).where(eq(articles.slug, "loans"));
   await updateGuides(db, before, after, { apply: true });
   expect((await find("loans")).status).toBe("draft");
   expect((await find("projects")).status).toBe("published");

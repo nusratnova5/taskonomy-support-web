@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import * as team from "@/db/agent-tickets";
@@ -8,7 +9,8 @@ import { getDb, type Database } from "@/db/client";
 import { orRefusal } from "@/db/conversation";
 import { makePrivate, removeReply } from "@/db/forum-changes";
 import { topics } from "@/db/schema";
-import { addTag, MAX_TAG, removeTag } from "@/db/tags";
+import type { Reach } from "@/db/scope";
+import { addTag, cleanTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { requireAgent, requirePage } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
@@ -71,6 +73,13 @@ async function fieldValue(db: Database, field: Field, text: string) {
   return topic ? { value: topic.id } : { error: "Choose a topic." };
 }
 
+/** After an agent limited to their own tickets gives away the one they have open: they can no longer open it, so back to the list. */
+function leaveIfGivenAway(agent: Reach, field: string, value: string) {
+  if (agent.scope !== "assigned" || field !== "assignee" || value === agent.email) return;
+  refresh();
+  redirect("/team/inbox", "replace");
+}
+
 export async function changeTicket(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const parsed = z
@@ -89,6 +98,7 @@ export async function changeTicket(state: FormState, data: FormData): Promise<Fo
     return { error: "This ticket changed while you were looking at it. Check it and change it again." };
   }
   if (result.becameSolved) tellCustomer("solved", result.ticket);
+  leaveIfGivenAway(agent, field, value);
   return succeed(state);
 }
 
@@ -99,16 +109,17 @@ export async function bulkChange(state: FormState, data: FormData): Promise<Form
       ids: z.array(rowId).min(1, "Choose at least one ticket.").max(50, "Choose up to 50 tickets."),
       field: z.enum([...FIELDS, "addTag", "removeTag"]),
       value: z.string().max(200),
+      // The ticket on screen beside the list, if there is one.
+      open: rowId.optional(),
     })
     .safeParse({ ...Object.fromEntries(data), ids: data.getAll("id") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const { ids, field, value } = parsed.data;
+  const { ids, field, value, open } = parsed.data;
   const db = getDb();
   let count = 0;
   if (field === "addTag") {
-    const tag = await addTag(db, agent, ids, value);
-    if (!tag) return { error: `A tag is 1 to ${MAX_TAG} characters.` };
-    count = tag.added;
+    if (!cleanTag(value)) return { error: `A tag is 1 to ${MAX_TAG} characters.` };
+    count = (await addTag(db, agent, ids, value))?.added ?? 0;
   } else if (field === "removeTag") {
     const tag = rowId.safeParse(value);
     if (!tag.success) return { error: "Choose a tag." };
@@ -123,6 +134,7 @@ export async function bulkChange(state: FormState, data: FormData): Promise<Form
       if (result.becameSolved) tellCustomer("solved", result.ticket);
     }
   }
+  if (open && ids.includes(open)) leaveIfGivenAway(agent, field, value);
   return { ...succeed(state), message: `Changed ${count} ${count === 1 ? "ticket" : "tickets"}.` };
 }
 

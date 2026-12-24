@@ -8,7 +8,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { chip, quietField } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
-import { CUSTOMERS_PER_PAGE, listCustomers } from "@/db/customers";
+import { listCustomers } from "@/db/customers";
 import { requirePage } from "@/lib/auth/session";
 import { day } from "@/lib/dates";
 import { readParams } from "@/lib/params";
@@ -36,12 +36,10 @@ function href(q: string, blocked: boolean, page: number) {
 async function Customers({ searchParams }: Pick<PageProps<"/team/customers">, "searchParams">) {
   const agent = await requirePage("customers");
   const params = await searchParams;
-  const q = readParams(params).text("q").slice(0, 100);
+  const { text, number } = readParams(params);
+  const q = text("q").slice(0, 100);
   const blocked = params.blocked === "1";
-  const asked = Number(params.page);
-  const page = Number.isInteger(asked) && asked > 0 ? asked : 1;
-  const { rows, total, counts } = await listCustomers(getDb(), { q, page, blocked }, agent);
-  const pages = Math.max(1, Math.ceil(total / CUSTOMERS_PER_PAGE));
+  const { rows, counts, page, pages } = await listCustomers(getDb(), { q, page: number("page"), blocked }, agent);
   return (
     <AdminPage title="Customers" description="Everyone with an account. Open one to see their tickets or block them.">
       <form action="/team/customers" className="mb-4 flex flex-wrap items-center gap-2">
@@ -88,7 +86,7 @@ async function Customers({ searchParams }: Pick<PageProps<"/team/customers">, "s
       {/* The tabs above already give the count, so this only appears when there is more than one page. */}
       {pages > 1 && (
         <nav aria-label="Pages" className="sticky bottom-0 -mx-1 mt-4 flex items-center justify-between rounded-field bg-background/90 px-1 py-2 text-sm text-muted-foreground backdrop-blur">
-          <span>Page {Math.min(page, pages)} of {pages}</span>
+          <span>Page {page} of {pages}</span>
           <span className="flex items-center gap-2">
             {page > 1 && <Link href={href(q, blocked, page - 1)} className={buttonClass("secondary", false, "sm")}><ChevronLeft aria-hidden className="size-3.5" /> Previous</Link>}
             {page < pages && <Link href={href(q, blocked, page + 1)} className={buttonClass("secondary", false, "sm")}>Next <ChevronRight aria-hidden className="size-3.5" /></Link>}

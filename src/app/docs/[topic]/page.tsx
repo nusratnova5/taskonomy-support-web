@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrowseDocs } from "@/components/docs/sidebar";
+import { StillStuck } from "@/components/still-stuck";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
+import { aboutTopic } from "@/lib/content/topics";
 import { topic as getTopic } from "@/lib/content/cached";
 
 export async function generateMetadata({ params }: PageProps<"/docs/[topic]">): Promise<Metadata> {
@@ -18,7 +20,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   if (!topic) notFound();
   return (
     <section className="min-w-0">
-      <PageHeader title={topic.title} crumbs={[{ href: "/docs", label: "Docs" }]} />
+      <PageHeader title={topic.title} description={aboutTopic(topic.slug)} crumbs={[{ href: "/docs", label: "Guides" }]} />
       <BrowseDocs />
       <ul className="divide-y divide-border border-y border-border">
         {topic.articles.map((article) => (
@@ -27,6 +29,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
           </li>
         ))}
       </ul>
+      <StillStuck />
     </section>
   );
 }

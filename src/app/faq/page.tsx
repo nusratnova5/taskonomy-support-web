@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { sectionTitle } from "@/components/ui/styles";
 import { Markdown } from "@/components/markdown";
+import { StillStuck } from "@/components/still-stuck";
 import { PageHeader } from "@/components/ui/page-header";
 import { faqList } from "@/lib/content/cached";
 import { anchor } from "@/lib/content/headings";
@@ -40,7 +41,7 @@ export default async function FaqPage() {
   return (
     <section>
       <OpenTarget />
-      <PageHeader title="Frequently asked questions" />
+      <PageHeader title="Frequently asked questions" description="Short answers to common questions. Select one to open it." />
       {byTopic.size > 1 && (
         <nav aria-label="Topics" className="mb-4 flex flex-wrap gap-2 text-sm">
           {[...byTopic.keys()].map((topic) => (
@@ -72,6 +73,7 @@ export default async function FaqPage() {
           </div>
         ))}
       </div>
+      <StillStuck />
     </section>
   );
 }

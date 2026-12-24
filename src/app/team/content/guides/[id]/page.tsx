@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Panel } from "@/components/ui/panel";
 import { AdminLoading } from "@/components/ui/admin-page";
 import { field } from "@/components/form-styles";
+import { TextEditor } from "@/components/text-editor";
 import { Markdown } from "@/components/markdown";
 import { getDb } from "@/db/client";
 import { articles } from "@/db/schema";
@@ -38,7 +39,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/content/guides/
         guide && (
           <>
             <Panel>
-              <h2 id="preview" className="mb-3 text-sm text-muted-foreground">Preview of the saved text</h2>
+              <h2 id="preview" className="mb-3 text-sm text-muted-foreground">How the saved text looks</h2>
               <Markdown source={guide.body} />
             </Panel>
             <DeleteForm action={removeGuide} id={guide.id} className="" />
@@ -50,10 +51,9 @@ async function Editor({ params, searchParams }: PageProps<"/team/content/guides/
         <input type="hidden" name="id" value={id ?? ""} />
         <input type="hidden" name="version" value={guide?.updatedAt.toISOString() ?? ""} />
         <Field label="Title"><input name="title" required maxLength={200} defaultValue={guide?.title} className={field} /></Field>
-        <Field label="Address (left empty, it is made from the title)"><input name="slug" maxLength={100} defaultValue={guide?.slug} className={field} /></Field>
+        <Field label="Web address (leave empty to make it from the title)"><input name="slug" maxLength={100} defaultValue={guide?.slug} className={field} /></Field>
         <TopicAndState topics={topics} value={guide} />
-        <Field label="Text (Markdown)"><textarea name="body" required rows={16} defaultValue={guide?.body} className={`${field} font-mono text-sm`} /></Field>
-        <p className="text-sm text-muted-foreground">Picture: <code>![what it shows](/guides/file.webp)</code>. Files are in the project&rsquo;s <code>public/guides</code> folder.</p>
+        <TextEditor name="body" label="Text" rows={20} maxLength={50_000} value={guide?.body} pictures />
       </EditorForm>
     </EditorPage>
   );

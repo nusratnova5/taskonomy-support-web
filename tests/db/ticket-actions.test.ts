@@ -62,23 +62,38 @@ it("is private when the form says nothing or something odd", async () => {
 });
 
 it("opens a public ticket on the forum", async () => {
-  await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/1");
+  await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/1?sent=1");
   expect(await db.select().from(tickets)).toMatchObject([{ visibility: "public" }]);
 });
 
 it("allows five public tickets a day, and private ones after that", async () => {
   for (let i = 0; i < 5; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/");
-  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 5 public tickets a day. Choose Private, or try again tomorrow." });
+  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 5 public tickets a day. Send it privately to our team instead, or try again tomorrow." });
   await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
 });
 
 it("follows the limits an admin set for new tickets", async () => {
   await saveLimits(db, "boss@x.com", { publicTickets: { on: true, amount: 7 }, tickets: { on: true, amount: 8 } });
   for (let i = 0; i < 7; i++) await expect(submitTicket({}, form({ ...ticket, visibility: "public" }))).rejects.toThrow("redirect:/community/");
-  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 7 public tickets a day. Choose Private, or try again tomorrow." });
+  expect(await submitTicket({}, form({ ...ticket, visibility: "public" }))).toEqual({ error: "You can open 7 public tickets a day. Send it privately to our team instead, or try again tomorrow." });
+  await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
   expect(await submitTicket({}, form(ticket))).toEqual({ error: "You can open 8 tickets an hour. Please try again later." });
   await saveLimits(db, "boss@x.com", { tickets: { on: false } });
   await expect(submitTicket({}, form(ticket))).rejects.toThrow("redirect:/tickets/");
+});
+
+it("counts a refused ticket against neither limit", async () => {
+  const open = (visibility: string) => submitTicket({}, form({ ...ticket, visibility }));
+  await saveLimits(db, "boss@x.com", { publicTickets: { on: true, amount: 1 }, tickets: { on: true, amount: 2 } });
+  await expect(open("public")).rejects.toThrow("redirect:/community/");
+  for (let i = 0; i < 3; i++) expect(await open("public")).toEqual({ error: expect.stringContaining("Send it privately to our team instead") });
+  // The way out that message offers has to work.
+  await expect(open("private")).rejects.toThrow("redirect:/tickets/");
+
+  await saveLimits(db, "boss@x.com", { publicTickets: { on: true, amount: 2 } });
+  expect(await open("public")).toEqual({ error: "You can open 2 tickets an hour. Please try again later." });
+  await saveLimits(db, "boss@x.com", { tickets: { on: false } });
+  await expect(open("public")).rejects.toThrow("redirect:/community/");
 });
 
 const contact = (email: string, extra: Record<string, string> = {}) => submitContact({}, form({ name: "V", email, message: "Locked out", ...extra }));

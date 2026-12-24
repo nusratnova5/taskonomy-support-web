@@ -10,7 +10,7 @@ import { formLead } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { loadThread } from "@/db/thread";
 import { closeStale, getGuestTicket } from "@/db/tickets";
-import { STATUS_LABEL } from "@/lib/tickets/rules";
+import { SOLVED_NOTE, STATUS_LABEL } from "@/lib/tickets/rules";
 import { replyToRequest } from "../../contact/actions";
 
 // The address is the key to this page, so it must not be passed on or indexed.
@@ -28,8 +28,8 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   if (!ticket) {
     return (
       <AuthPanel title="This link has expired">
-        <p className={formLead}>Send us a new message and we will pick it up from there.</p>
-        <Link href="/contact" className={`${buttonClass()} mt-6`}>Contact us</Link>
+        <p className={formLead}>For your safety, links stop working after 30 days. Send us a new message and we will pick it up from there.</p>
+        <Link href="/contact" className={`${buttonClass()} mt-6`}>Get help</Link>
       </AuthPanel>
     );
   }
@@ -47,7 +47,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         forum={null}
         reply={closed ? null : { action: replyToRequest, hidden: { token }, files: false, note: null }}
         fileSuffix={`?token=${encodeURIComponent(token)}`}
-        notice={closed ? <p>This request is closed. Please <Link href="/contact" className="underline">send us a new message</Link> if you need more help.</p> : null}
+        notice={closed ? <p>This request is closed. Please <Link href="/contact" className="underline">send us a new message</Link> if you need more help.</p> : ticket.status === "solved" ? <p>{SOLVED_NOTE}</p> : null}
       />
     </section>
   );

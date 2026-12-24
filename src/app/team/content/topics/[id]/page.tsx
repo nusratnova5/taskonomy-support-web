@@ -33,7 +33,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/content/topics/
         <input type="hidden" name="id" value={id ?? ""} />
         <Field label="Title"><input name="title" required maxLength={100} defaultValue={topic?.title} className={field} /></Field>
         <Field label="Address (left empty, it is made from the title)"><input name="slug" maxLength={100} defaultValue={topic?.slug} className={field} /></Field>
-        <Field label="Order"><input type="number" name="position" min={0} max={10000} defaultValue={topic?.position ?? 0} className={field} /></Field>
+        <Field label="Order (lowest first)"><input type="number" name="position" min={0} max={10000} defaultValue={topic?.position ?? 0} className={field} /></Field>
       </EditorForm>
       {topic && <DeleteForm action={removeTopic} id={topic.id} />}
     </EditorPage>

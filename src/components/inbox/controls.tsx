@@ -102,6 +102,7 @@ const toolIcon = "size-4.5 max-sm:hidden";
 function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (field: string, value: string, seen: string) => value !== seen && startTransition(() => run(formOf({ id: String(ticketId), field, value, seen })));
+  const name = people.find((person) => person.value === assignee)?.label ?? assignee;
   const solved = status === "solved" || status === "closed";
   return (
     <>
@@ -120,19 +121,19 @@ function Toolbar({ ticketId, status, priority, assignee, me, people }: ToolbarPr
         </button>
       )}
       <Menu
-        label={`Assignee: ${assignee || "Nobody"}`}
+        label={`Assignee: ${name}`}
         value={assignee}
         items={people}
         onPick={(value) => save("assignee", value, assignee)}
         disabled={busy}
         panel="right-3 w-64"
-        tip={assignee ? `Assigned to ${assignee.split("@")[0]}` : "Assign ticket"}
+        tip={assignee ? `Assigned to ${name}` : "Assign ticket"}
         tipSide="end"
         className="flex h-8 items-center gap-2 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
         trigger={
           <>
-            {assignee ? <Avatar name={assignee} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}
-            <span className="max-w-24 truncate @max-lg:sr-only">{assignee ? assignee.split("@")[0] : "Assign"}</span>
+            {assignee ? <Avatar name={name} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}
+            <span className="max-w-24 truncate @max-lg:sr-only">{assignee ? name : "Assign"}</span>
           </>
         }
       />

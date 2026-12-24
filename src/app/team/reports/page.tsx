@@ -31,7 +31,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
     ["Waiting for an answer now", String(data.open)],
     ["Typical first reply", duration(data.firstReplyHours)],
     ["Typical time to solve", duration(data.solveHours)],
-    ["Customer rating", data.rating === null ? "No data" : `${data.rating.toFixed(1)} of 5 (${data.ratings})`],
+    ["Customer rating", data.rating === null ? "No data" : `${data.rating.toFixed(1)} of 5 (${data.ratings} ${data.ratings === 1 ? "rating" : "ratings"})`],
   ];
   return (
     <AdminPage
@@ -77,6 +77,18 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
               <li key={guide.id} className="flex justify-between gap-3 py-2">
                 <Link href={`/team/content/guides/${guide.id}`} className="font-medium hover:text-brand">{guide.title}</Link>
                 <span className="shrink-0 text-muted-foreground">{guide.helpful} yes, {guide.unhelpful} no</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel className="lg:col-span-2">
+          <CardHeader title="What readers said was missing" />
+          {data.comments.length === 0 && <p className="text-sm text-muted-foreground">Nothing yet. Readers are asked when they say a guide did not help.</p>}
+          <ul className="divide-y divide-border">
+            {data.comments.map((row) => (
+              <li key={row.id} className="py-2">
+                <p className="break-words whitespace-pre-wrap">{row.comment}</p>
+                <Link href={`/team/content/guides/${row.guide}`} className="text-sm text-muted-foreground hover:text-brand">{row.title}</Link>
               </li>
             ))}
           </ul>

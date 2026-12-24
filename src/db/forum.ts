@@ -131,7 +131,7 @@ const teamReplies = (db: Database) =>
     .from(ticketMessages)
     .where(and(eq(ticketMessages.ticketId, tickets.id), eq(ticketMessages.authorKind, "agent"), shown()));
 
-export type ForumTicket = {
+type ForumTicket = {
   id: number;
   subject: string;
   topic: string | null;

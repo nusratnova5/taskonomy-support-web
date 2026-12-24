@@ -16,8 +16,8 @@ import { confirmMail, existingMail, resetMail } from "@/lib/mail/account";
 import { sendMail, type Mail } from "@/lib/mail/send";
 import { withoutNul } from "@/lib/text";
 import { addressIn } from "@/lib/visitor";
+import { MIN_PASSWORD } from "./password";
 
-export const MIN_PASSWORD = 6;
 const MAX_NAME = 100;
 const DAY_SECONDS = 86_400;
 

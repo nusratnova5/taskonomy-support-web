@@ -34,7 +34,9 @@ it("opens and closes everything smoothly", () => {
     expect(tags(name).filter((tag) => !rule.test(tag.className))).toEqual([]);
   }
 });
+/** The smallest phones leave 18rem between the page's edges. `min(20rem,100%)` is fine: it shrinks. */
+it("has no column that is wider than a small phone", () => expect(breaking(/minmax\((?:19|[2-9]\d)rem/)).toEqual([]));
 it("never flashes a loading line", () => expect(breaking(/<p(?![^>]*\blate\b)[^>]*>Loading…/)).toEqual([]));
 
 it("calls each thing by one name", () =>
-  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Guides"|["(]Changelog/)).toEqual([]));
+  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Docs"|[Cc]ontact us<|New ticket<|["(]Changelog/)).toEqual([]));

@@ -7,14 +7,13 @@ import { getSessionUser } from "@/lib/auth/session";
 import { DAY, HOUR } from "@/lib/dates";
 import { sniff } from "@/lib/files/sniff";
 import { deleteFile, putFile } from "@/lib/files/storage";
+import { fail, isFromThisSite } from "@/lib/files/upload";
 import { FILE_TOO_BIG, MAX_FILE_BYTES } from "@/lib/tickets/rules";
 
 const MAX_UNSENT_BYTES = 10 * MAX_FILE_BYTES;
-const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
-  const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin).origin;
-  if (request.headers.get("origin") !== site) return fail(403, "Not allowed.");
+  if (!isFromThisSite(request)) return fail(403, "Not allowed.");
   const user = await getSessionUser();
   if (!user) return fail(401, "Sign in again.");
   // Refuse before reading a body that is clearly too big.

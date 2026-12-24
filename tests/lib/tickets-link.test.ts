@@ -4,7 +4,7 @@ const state = { user: null as { id: string; email: string; name: string } | null
 
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: async () => state.user, getSessionRole: async () => state.role }));
 
-const { TicketsLink } = await import("@/components/tickets-link");
+const { HelpLink, TicketsLink } = await import("@/components/tickets-link");
 
 /** The address and the words of the link, or null when there is none. */
 async function link() {
@@ -15,9 +15,9 @@ async function link() {
 beforeEach(() => Object.assign(state, { user: { id: "1", email: "a@x.com", name: "A" }, role: null }));
 
 describe("the link beside the account", () => {
-  it("sends a visitor to the contact page", async () => {
+  it("shows a visitor nothing, as they have no tickets", async () => {
     state.user = null;
-    expect(await link()).toEqual(["/contact", "Contact us"]);
+    expect(await link()).toBeNull();
   });
   it("shows a customer their tickets", async () => expect(await link()).toEqual(["/tickets", "My tickets"]));
   it("shows an agent their tickets", async () => {
@@ -27,5 +27,17 @@ describe("the link beside the account", () => {
   it("shows an admin neither", async () => {
     state.role = "admin";
     expect(await link()).toBeNull();
+  });
+});
+
+describe("Get help", () => {
+  it("is there for visitors and customers", async () => {
+    expect(await HelpLink({})).not.toBeNull();
+    state.user = null;
+    expect(await HelpLink({})).not.toBeNull();
+  });
+  it.each(["agent", "admin"])("is not there for an %s, who gives the help", async (role) => {
+    state.role = role;
+    expect(await HelpLink({})).toBeNull();
   });
 });

@@ -1,15 +1,15 @@
 import Link from "next/link";
+import { HELP } from "@/lib/site";
 
 const columns = [
   {
     title: "Help",
     links: [
-      { label: "Docs", href: "/docs" },
+      { label: "Guides", href: "/docs" },
       { label: "FAQ", href: "/faq" },
       { label: "Community", href: "/community" },
       { label: "What's new", href: "/changelog" },
-      { label: "New ticket", href: "/tickets/new" },
-      { label: "Contact us", href: "/contact" },
+      { label: "Get help", href: HELP },
     ],
   },
   {

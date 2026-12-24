@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
+import { TextEditor } from "@/components/text-editor";
 import { getDb } from "@/db/client";
 import { changelogEntries } from "@/db/schema";
 import { today } from "@/lib/status/states";
@@ -51,10 +52,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/changelog/[id]"
               <Select name="status" defaultValue={entry?.status ?? "draft"} options={STATES} />
             </label>
           </div>
-          <label className="block">
-            Text (Markdown)
-            <textarea name="body" required rows={14} maxLength={20000} defaultValue={entry?.body} className={`${field} font-mono text-sm`} />
-          </label>
+          <TextEditor name="body" label="Text" rows={14} maxLength={20_000} value={entry?.body} />
         </ActionForm>
       </Panel>
       {entry && <DeleteForm action={removeEntry} id={entry.id} />}

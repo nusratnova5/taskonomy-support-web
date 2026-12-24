@@ -7,20 +7,20 @@ import { getDb } from "@/db/client";
 import * as team from "@/db/updates-admin";
 import { requirePage } from "@/lib/auth/session";
 import { CHANGELOG_TAG } from "@/lib/content/cached";
-import { required, rowId, type FormState } from "@/lib/form";
+import { optionalId, RELOAD, required, rowId, version, versioned, type FormState } from "@/lib/form";
 
 // Every action checks the team member itself; a page check does not protect an action.
 
 const entry = z
   .object({
-    id: z.preprocess((value) => value || undefined, rowId.optional()),
-    version: z.preprocess((value) => value || undefined, z.iso.datetime().optional()),
+    id: optionalId,
+    version,
     releasedOn: z.iso.date("Choose a date."),
     title: required(200, "title"),
     body: required(20_000, "text"),
     status: z.enum(["draft", "published"]),
   })
-  .refine((value) => !value.id || value.version, "Reload the page and try again.");
+  .refine(versioned, RELOAD);
 
 async function actor() {
   return (await requirePage("changelog")).email;

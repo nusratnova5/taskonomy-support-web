@@ -1,5 +1,5 @@
 import { parseGuides } from "@/lib/content/parse-guides";
-import { NEEDS_REVIEW, TOPICS } from "@/lib/content/topics";
+import { TOPICS } from "@/lib/content/topics";
 import type { Database } from "./client";
 import { articles, changelogEntries, components, faqs, topics } from "./schema";
 
@@ -32,7 +32,7 @@ export async function importContent(db: Database, markdown: string, faqSeeds: Fa
         ...guide,
         topicId: id,
         position,
-        status: NEEDS_REVIEW.has(guide.slug) ? ("draft" as const) : ("published" as const),
+        status: "published" as const,
       }));
     });
     addedGuides = (await db.insert(articles).values(rows).returning({ id: articles.id })).length;
@@ -53,7 +53,7 @@ export async function importContent(db: Database, markdown: string, faqSeeds: Fa
   return { guides: addedGuides, faqs: addedFaqs };
 }
 
-export type ChangelogSeed = { date: string; title: string; body: string };
+type ChangelogSeed = { date: string; title: string; body: string };
 
 const PARTS = ["Web app", "Sign-in", "Meetings", "Email"];
 

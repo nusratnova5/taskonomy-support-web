@@ -4,6 +4,7 @@ import * as team from "@/db/agent-tickets";
 import { hit } from "@/db/rate-limit";
 import { tickets } from "@/db/schema";
 import { loadThread } from "@/db/thread";
+import { solveMyTicket } from "@/db/forum-changes";
 import * as mine from "@/db/tickets";
 import { close, db, empty, setup } from "./helpers";
 
@@ -24,7 +25,7 @@ it("keeps each customer to their own tickets", async () => {
   expect(await mine.getMyTicket(db, bob.id, id)).toBeNull();
   expect(await mine.listMyTickets(db, bob.id)).toEqual([]);
   expect(await mine.replyAsCustomer(db, bob, id, "hi", [])).toBeNull();
-  expect(await mine.closeMyTicket(db, bob.id, id)).toBe(false);
+  expect(await solveMyTicket(db, bob.id, id)).toBe(false);
   expect(await mine.rateMyTicket(db, bob.id, id, 5, "")).toBe(false);
 });
 
@@ -45,8 +46,11 @@ it("moves through a whole conversation", async () => {
   expect((await team.getTicket(db, id, agent))?.status).toBe("open");
   await team.updateTicket(db, agent, id, { status: "solved", priority: "urgent", assignee: null });
   expect(await mine.rateMyTicket(db, ann.id, id, 5, "Thanks")).toBe(true);
-  expect(await mine.closeMyTicket(db, ann.id, id)).toBe(true);
-  expect(await mine.replyAsCustomer(db, ann, id, "one more", [])).toBeNull();
+  // Solved is not the end: a reply brings it back.
+  await mine.replyAsCustomer(db, ann, id, "one more", []);
+  expect((await team.getTicket(db, id, agent))?.status).toBe("open");
+  expect(await solveMyTicket(db, ann.id, id)).toBe(true);
+  expect((await mine.getMyTicket(db, ann.id, id))?.status).toBe("solved");
 });
 
 it("closes solved tickets after seven days, not before", async () => {

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrowseDocs } from "@/components/docs/sidebar";
 import { Toc } from "@/components/docs/toc";
 import { Markdown } from "@/components/markdown";
+import { StillStuck } from "@/components/still-stuck";
 import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
 import { sectionGap } from "@/components/ui/styles";
@@ -40,7 +40,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
         <PageHeader
           title={article.title}
           crumbs={[
-            { href: "/docs", label: "Docs" },
+            { href: "/docs", label: "Guides" },
             { href: `/docs/${article.topic.slug}`, label: article.topic.title },
           ]}
           description={
@@ -72,9 +72,7 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
             </ul>
           </section>
         )}
-        <p className={`${sectionGap} text-muted-foreground`}>
-          Not solved? <Link href="/tickets/new" className="text-brand underline">New ticket</Link>
-        </p>
+        <StillStuck />
       </div>
     </article>
   );

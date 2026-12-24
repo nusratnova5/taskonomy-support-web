@@ -8,24 +8,28 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { recordSearch } from "@/app/search/actions";
 import type { Hit } from "@/db/search";
 import { enterTarget, isCurrent, moveActive } from "@/lib/search/box";
+import { HELP } from "@/lib/site";
 import { ResultRow } from "./result-row";
-import { Shortcut } from "./shortcut";
 
 type Answer = { query: string; hits: Hit[]; state: "ok" | "limited" | "failed" };
+
+const NOTE: Record<Answer["state"], string> = {
+  ok: "Nothing found. Try other words, or ask us.",
+  limited: "Too many searches. Wait a minute.",
+  failed: "Search is not working.",
+};
 
 type Props = {
   query?: string;
   autoFocus?: boolean;
   /** A result was opened, or Esc was pressed with nothing left to close. */
   onDone?: () => void;
-  /** Shows the keyboard shortcut inside the box. */
-  hint?: boolean;
 };
 
 /** Safari and Firefox on a Mac do not focus a clicked link, so the list would close before the click landed. */
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
-export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
+export function SearchBox({ query = "", autoFocus, onDone }: Props) {
   const [value, setValue] = useState(query);
   const [answer, setAnswer] = useState<Answer>();
   const [open, setOpen] = useState(false);
@@ -137,15 +141,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
   }
 
   const empty = latest?.state === "ok" && hits.length === 0;
-  const note = !latest
-    ? "Searching…"
-    : latest.state === "limited"
-      ? "Too many searches. Wait a minute."
-      : latest.state === "failed"
-        ? "Search is not working."
-        : empty
-          ? "Nothing found. Try fewer words."
-          : "";
+  const note = !latest ? "Searching…" : hits.length ? "" : NOTE[latest.state];
 
   return (
     <div className="relative text-left" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}>
@@ -176,7 +172,6 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
             onKeyDown={keys}
             className="min-w-0 flex-1 bg-transparent py-2 outline-none"
           />
-          {hint && !value && <Shortcut className="hidden border border-border px-2 py-1 sm:inline" />}
           <button type="submit" className="rounded-field bg-brand px-3 py-2 font-medium text-brand-foreground transition duration-[120ms] hover:brightness-110 sm:px-4">
             <ArrowRight aria-hidden className="size-5 sm:hidden" />
             <span className="sr-only sm:not-sr-only">Search</span>
@@ -208,7 +203,7 @@ export function SearchBox({ query = "", autoFocus, onDone, hint }: Props) {
           {note && (
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
-              {empty && <Link href="/tickets/new" onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">New ticket</Link>}
+              {empty && <Link href={HELP} onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Get help from our team</Link>}
               {latest?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
             </div>
           )}

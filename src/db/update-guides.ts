@@ -6,7 +6,7 @@ import { articles, auditLog } from "./schema";
 const ACTOR = "content:update";
 
 /** Addresses of the guides, by what happened to them. */
-export type GuideUpdate = { updated: string[]; kept: string[]; missing: string[]; current: string[] };
+type GuideUpdate = { updated: string[]; kept: string[]; missing: string[]; current: string[] };
 
 const read = (markdown: string) => parseGuides(markdown).flatMap(({ guides }) => guides);
 

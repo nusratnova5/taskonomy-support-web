@@ -141,9 +141,11 @@ it("records who did it", async () => {
   expect(describeActivity("ticket: remove 12")).toBe("removed a reply");
 });
 
-it("solving starts the seven days, for the asker of a public ticket only", async () => {
+it("solving starts the seven days, for the asker only, on public and private tickets", async () => {
   expect(await solveMyTicket(db, bob.id, id)).toBe(false);
-  expect(await solveMyTicket(db, ann.id, await ask("Secret", "private"))).toBe(false);
+  const secret = await ask("Secret", "private");
+  expect(await solveMyTicket(db, bob.id, secret)).toBe(false);
+  expect(await solveMyTicket(db, ann.id, secret)).toBe(true);
   expect(await solveMyTicket(db, ann.id, id)).toBe(true);
   expect(await ticket(id)).toMatchObject({ status: "solved", solvedAt: expect.any(Date) });
   expect(await solveMyTicket(db, ann.id, id)).toBe(false);

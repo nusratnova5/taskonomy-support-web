@@ -20,14 +20,14 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function TopicAndState({ topics, value }: { topics: { id: number; title: string }[]; value?: { topicId: number; status: string; position: number } }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
       <Field label="Topic">
         <Select name="topicId" required defaultValue={value ? String(value.topicId) : ""} options={topics.map((topic) => ({ value: String(topic.id), label: topic.title }))} />
       </Field>
       <Field label="State">
         <Select name="status" defaultValue={value?.status ?? "draft"} options={STATES} />
       </Field>
-      <Field label="Order">
+      <Field label="Order (lowest first)">
         <input type="number" name="position" min={0} max={10000} defaultValue={value?.position ?? 0} className={field} />
       </Field>
     </div>

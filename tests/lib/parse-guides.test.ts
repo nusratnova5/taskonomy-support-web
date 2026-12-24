@@ -25,7 +25,9 @@ describe("the guides", () => {
   const guides = parseGuides(source).flatMap((t) => t.guides);
   it("keep internal terms out of customer help", () => {
     const internal = /\b(RLS|LiveKit|heartbeats?|service workers?|PWA|Progressive Web App|entitle\w*|onboarding|TOTP|OTP|deployment|database|Global Create)\b/i;
-    expect(guides.filter((g) => internal.test(`${g.title} ${g.body}`)).map((g) => g.slug)).toEqual([]);
+    // Link addresses are left out: only the words people read count.
+    const words = (body: string) => body.replace(/\]\([^)]*\)/g, "]");
+    expect(guides.filter((g) => internal.test(`${g.title} ${words(g.body)}`)).map((g) => g.slug)).toEqual([]);
   });
   it("name no prices", () => {
     expect(guides.filter((g) => /\$\s?\d/.test(g.body)).map((g) => g.slug)).toEqual([]);

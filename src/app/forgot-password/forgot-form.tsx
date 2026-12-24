@@ -15,7 +15,7 @@ export function ForgotForm() {
     return null;
   });
 
-  if (sent) return <p role="status" className="mt-6">If that address has an account, we have sent a link.</p>;
+  if (sent) return <p role="status" className="mt-6">If that address has a support account, we have sent it a link. It can take a few minutes, so check your spam folder too.</p>;
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
       {error && <p role="alert" className="text-danger">{error}</p>}

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { TopicIcon } from "@/components/topic-icon";
+import { aboutTopic } from "@/lib/content/topics";
 
 type Topic = { slug: string; title: string; guides: { slug: string; title: string }[] };
 const PREVIEW = 3;
@@ -15,6 +16,7 @@ export function TopicGrid({ topics }: { topics: Topic[] }) {
             <TopicIcon slug={topic.slug} />
             <Link href={`/docs/${topic.slug}`} className="hover:text-brand">{topic.title}</Link>
           </h2>
+          {aboutTopic(topic.slug) && <p className="mt-2 text-sm text-muted-foreground">{aboutTopic(topic.slug)}</p>}
           <ul className="mt-3 border-t border-border pt-2">
             {topic.guides.slice(0, PREVIEW).map((guide) => (
               <li key={guide.slug}>

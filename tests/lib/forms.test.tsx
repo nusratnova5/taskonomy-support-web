@@ -28,6 +28,11 @@ it("leaves no gap for an empty status line, and keeps it in the page", () => {
   expect(renderToStaticMarkup(<PasswordForm />)).toMatch(emptyLine);
 });
 
+it("says what was just done on the page it leads to", () => {
+  const status = (saved?: boolean | string) => renderToStaticMarkup(<ActionForm action={async () => ({})} submit="Save" saved={saved}>{null}</ActionForm>).match(/role="status"[^>]*>([^<]*)</)?.[1];
+  expect([status(), status(true), status("Merged.")]).toEqual(["", "Saved.", "Merged."]);
+});
+
 it("holds a form sent before the page is ready, so its text never lands in the address", () => {
   const held = /<form [^>]*action="javascript:throw/;
   expect(renderToStaticMarkup(<ActionForm action={async () => ({})} submit="Send">{null}</ActionForm>)).toMatch(held);

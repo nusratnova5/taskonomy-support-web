@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db/client";
 import { deleteTag, mergeTags, renameTag } from "@/db/tags";
@@ -11,8 +12,7 @@ import { rowId, succeed, type FormState } from "@/lib/form";
 const email = z.email("Enter a valid email address.").max(200);
 
 function finish(result: TeamResult, state: FormState): FormState {
-  if ("error" in result) return result;
-  return succeed(state);
+  return "error" in result ? result : succeed(state);
 }
 
 export async function addMember(state: FormState, data: FormData): Promise<FormState> {
@@ -34,19 +34,21 @@ export async function renameTicketTag(state: FormState, data: FormData): Promise
   const parsed = z.object({ id: rowId, name: z.string().max(100) }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const done = await renameTag(getDb(), actor, parsed.data.id, parsed.data.name);
-  return finish(done ? { ok: true } : { error: "Use 1 to 30 characters that no other tag has." }, state);
+  return done ? succeed(state) : { error: "Use 1 to 30 characters that no other tag has." };
 }
 
 export async function deleteTicketTag(state: FormState, data: FormData): Promise<FormState> {
   const { email: actor } = await requireAdmin();
   await deleteTag(getDb(), actor, rowId.parse(data.get("id")));
-  return finish({ ok: true }, state);
+  return succeed(state);
 }
 
-export async function mergeTicketTag(state: FormState, data: FormData): Promise<FormState> {
+export async function mergeTicketTag(_: FormState, data: FormData): Promise<FormState> {
   const { email: actor } = await requireAdmin();
   const parsed = z.object({ id: rowId, into: rowId }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: "Choose the tag to merge into." };
   const moved = await mergeTags(getDb(), actor, parsed.data.id, parsed.data.into);
-  return finish(moved === null ? { error: "That tag no longer exists." } : { ok: true }, state);
+  if (moved === null) return { error: "That tag no longer exists." };
+  // This tag's form went with it, so the message is shown on the tag that was kept.
+  redirect(`/team/members?tag=${parsed.data.into}&merged=1`);
 }

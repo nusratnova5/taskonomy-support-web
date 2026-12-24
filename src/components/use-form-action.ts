@@ -2,14 +2,12 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import type { FormState } from "@/lib/form";
+import type { FormAction } from "@/lib/form";
 
 const NOT_SENT = "Could not send. Check your connection and try again.";
 
-type Action = (state: FormState, data: FormData) => Promise<FormState>;
-
 /** Runs the action. When it fails, `sent` stays the same: a new one empties the form. */
-export function keepingText(action: Action): Action {
+export function keepingText(action: FormAction): FormAction {
   return async (before, data) => {
     try {
       const result = await action(before, data);
@@ -22,7 +20,7 @@ export function keepingText(action: Action): Action {
 }
 
 /** Sends a form to a server action, and keeps what was typed when it fails. Spread `form` on the `<form>`. */
-export function useFormAction(action: Action, confirm?: string) {
+export function useFormAction(action: FormAction, confirm?: string) {
   const [state, run, busy] = useActionState(keepingText(action), {});
   /** True after trying to send while a file was still uploading. */
   const [waiting, setWaiting] = useState(false);

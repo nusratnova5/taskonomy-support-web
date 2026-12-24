@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { getCustomer, isBlocked, listCustomers, setBlocked } from "@/db/customers";
+import { CUSTOMERS_PER_PAGE, getCustomer, isBlocked, listCustomers, setBlocked } from "@/db/customers";
 import { agents, auditLog, sessions, tickets, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { createAuth } from "@/lib/auth/server";
@@ -39,6 +39,12 @@ describe("listing", () => {
     await person("bob@x.com");
     await setBlocked(db, "admin@x.com", ann.id, true);
     expect((await listCustomers(db, { blocked: true }, everything)).rows.map((r) => r.email)).toEqual(["ann@x.com"]);
+  });
+  it("shows the last page to someone who asks for a later one", async () => {
+    await db.insert(users).values(Array.from({ length: CUSTOMERS_PER_PAGE + 1 }, (_, i) => ({ email: `c${i}@x.com`, emailVerified: true })));
+    expect(await listCustomers(db, { page: 2 }, everything)).toMatchObject({ page: 2, pages: 2, rows: [{}] });
+    expect(await listCustomers(db, { page: 999_999_999 }, everything)).toMatchObject({ page: 2, pages: 2, rows: [{}] });
+    expect(await listCustomers(db, { page: 5, q: "nobody" }, everything)).toMatchObject({ page: 1, pages: 1, rows: [] });
   });
   it("leaves team members out", async () => {
     await person("agent@x.com");

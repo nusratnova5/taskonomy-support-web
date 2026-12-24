@@ -26,7 +26,7 @@ export const CONTINUE = "/login/continue";
 /** Why someone who wanted to open `next` has to sign in, or null when that says nothing useful. */
 export function signInReason(next: string | null): string | null {
   const path = next?.split("?")[0] ?? "";
-  if (path === "/tickets/new") return "Sign in to send a new ticket.";
+  if (path === "/tickets/new") return next!.includes("visibility=public") ? "Sign in to ask the community." : "Sign in to send us your question.";
   if (/^\/tickets(\/\d+)?$/.test(path)) return "Sign in to see your tickets.";
   // To reply, to like or to open files: the address is the same.
   if (/^\/community\/\d+$/.test(path)) return "Sign in to continue with this question.";

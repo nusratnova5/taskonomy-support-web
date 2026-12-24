@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/ui/admin-page";
 import { field } from "@/components/form-styles";
+import { TextEditor } from "@/components/text-editor";
 import { getDb } from "@/db/client";
 import { faqs } from "@/db/schema";
 import { removeFaq, submitFaq } from "../../actions";
@@ -35,7 +36,7 @@ async function Editor({ params, searchParams }: PageProps<"/team/content/faqs/[i
         <input type="hidden" name="version" value={faq?.updatedAt.toISOString() ?? ""} />
         <Field label="Question"><input name="question" required maxLength={300} defaultValue={faq?.question} className={field} /></Field>
         <TopicAndState topics={topics} value={faq} />
-        <Field label="Answer (Markdown)"><textarea name="answer" required rows={6} maxLength={5000} defaultValue={faq?.answer} className={field} /></Field>
+        <TextEditor name="answer" label="Answer" rows={8} maxLength={5000} value={faq?.answer} />
       </EditorForm>
       {faq && <DeleteForm action={removeFaq} id={faq.id} />}
     </EditorPage>

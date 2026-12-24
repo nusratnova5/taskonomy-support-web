@@ -21,7 +21,8 @@ export function ago(date: Date, now: Date) {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year, timeZone: "UTC" });
 }
 
-export function describeActivity(action: string) {
+/** `nameOf` turns a team member's address into their name. */
+export function describeActivity(action: string, nameOf = (email: string) => email) {
   const [verb, ...rest] = action.replace(/^ticket: /, "").split(" ");
   const value = rest.join(" ");
   switch (verb) {
@@ -30,7 +31,7 @@ export function describeActivity(action: string) {
     case "note":
       return "added a team note";
     case "assignee":
-      return value === "none" ? "unassigned" : `assigned to ${value}`;
+      return value === "none" ? "unassigned" : `assigned to ${nameOf(value)}`;
     case "status":
       return `set status to ${TEAM_STATUS_LABEL[value as Status] ?? value}`;
     case "priority":

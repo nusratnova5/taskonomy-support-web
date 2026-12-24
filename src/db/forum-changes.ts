@@ -43,7 +43,7 @@ export async function setLike(db: Database, userId: string, messageId: number, o
 }
 
 /** The customer themself, or a team member with what they may reach. */
-export type Actor = { userId: string; email: string } | { agent: Reach };
+type Actor = { userId: string; email: string } | { agent: Reach };
 const emailOf = (actor: Actor) => ("agent" in actor ? actor.agent.email : actor.email);
 
 /** Takes a customer's reply off the forum. The text is kept for the team. False if this person may not. */
@@ -89,13 +89,13 @@ export async function makePrivate(db: Database, actor: Actor, id: number): Promi
   });
 }
 
-/** The asker says it is solved. It closes seven days later, as when the team solves it. */
+/** The asker says it is solved, on a public or a private ticket. It closes seven days later, as when the team solves it. */
 export async function solveMyTicket(db: Database, userId: string, id: number): Promise<boolean> {
   const now = new Date();
   const rows = await db
     .update(tickets)
     .set({ status: "solved", solvedAt: now, updatedAt: now })
-    .where(and(eq(tickets.id, id), eq(tickets.requesterId, userId), eq(tickets.visibility, "public"), inArray(tickets.status, ["open", "waiting"])))
+    .where(and(eq(tickets.id, id), eq(tickets.requesterId, userId), inArray(tickets.status, ["open", "waiting"])))
     .returning({ id: tickets.id });
   return rows.length > 0;
 }

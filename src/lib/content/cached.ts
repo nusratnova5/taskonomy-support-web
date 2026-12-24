@@ -37,7 +37,7 @@ export async function article(topicSlug: string, slug: string) {
 export async function popular() {
   "use cache";
   cached();
-  return content.popularArticles(getDb(), 6);
+  return content.popularArticles(getDb(), 3);
 }
 export async function faqList() {
   "use cache";

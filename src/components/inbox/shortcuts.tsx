@@ -12,6 +12,11 @@ export function Shortcuts() {
   const router = useRouter();
   useEffect(() => {
     function press(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("[role=menu], dialog[open]")) {
+        const target = event.target as HTMLElement;
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && !target.isContentEditable) visible<HTMLAnchorElement>("a[data-close]")[0]?.click();
+        return;
+      }
       const target = event.target as HTMLElement;
       const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
       const wanted = shortcut(event.key, typing, event.ctrlKey || event.metaKey || event.altKey);

@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, UserPlus, X, Zap } from "lucide-react";
+import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, Trash2, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { iconButton, quietField, toolButton } from "@/components/ui/styles";
-import { bulkChange, changeTicket } from "@/app/team/actions";
+import { bulkChange, changeTicket, deleteTicket } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 import type { Option } from "@/components/ui/select";
@@ -99,15 +99,18 @@ type ToolbarProps = {
   me: string;
   ownOnly: boolean;
   people: Option[];
+  /** Only admins may delete. */
+  canDelete?: boolean;
 };
 
 /** Phones have room for a tool's name or its icon, and the name says more. */
 const toolIcon = "size-4.5 max-sm:hidden";
 
 /** The actions above the conversation. */
-function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people }: ToolbarProps) {
+function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, canDelete }: ToolbarProps) {
   const [state, run, busy] = useActionState(changeTicket, {});
   const save = (field: string, value: string, seen: string) => value !== seen && startTransition(() => run(formOf({ id: String(ticketId), field, value, seen })));
+  const [removed, remove, removing] = useActionState(deleteTicket, {});
   const name = people.find((person) => person.value === assignee)?.label ?? assignee;
   const solved = status === "solved" || status === "closed";
   return (
@@ -120,12 +123,6 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people }: 
       <Menu label="Priority" value={priority} items={PRIORITY_OPTIONS} onPick={(value) => save("priority", value, priority)} disabled={busy} className={`${toolButton} ${priority === "urgent" ? "max-sm:text-danger" : ""}`} panel="left-3 w-56" trigger={<><Zap aria-hidden className={`${toolIcon} ${priority === "urgent" ? "text-danger" : ""}`} />Priority</>} />
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
-      {/* On a phone this is in the list of people beside it, and under details. */}
-      {assignee !== me && (
-        <button type="button" disabled={busy} onClick={() => save("assignee", me, assignee)} className={`${buttonClass("quiet", false, "sm")} shrink-0 whitespace-nowrap max-sm:hidden`}>
-          Assign to me
-        </button>
-      )}
       <Menu
         label={`Assignee: ${name}`}
         value={assignee}
@@ -143,12 +140,26 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people }: 
           </>
         }
       />
+      {canDelete && (
+        <button
+          type="button"
+          disabled={removing}
+          aria-label="Delete ticket"
+          data-tip="Delete ticket"
+          data-tip-side="end"
+          onClick={() => window.confirm(`Delete ticket #${ticketId} for good? Its messages, files and notes are removed for everyone, and this cannot be undone.`) && startTransition(() => remove(formOf({ id: String(ticketId) })))}
+          className={`${iconButton} hover:bg-danger/10 hover:text-danger`}
+        >
+          <Trash2 aria-hidden className="size-4.5" />
+        </button>
+      )}
+      {removed.error && <p role="alert" className="text-xs text-danger">{removed.error}</p>}
     </>
   );
 }
 
 /** Toolbar, then the conversation. Details open beside it on wide screens, in its place on narrow ones. */
-export function TicketColumns({ back, actions, thread, composer, details }: { back: ReactNode; actions: ToolbarProps; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
+export function TicketColumns({ back, close, actions, thread, composer, details }: { back: ReactNode; close: ReactNode; actions: ToolbarProps; thread: ReactNode; composer: ReactNode; details: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={`grid h-[calc(100dvh-5.75rem)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:h-[calc(100dvh-3rem)] transition-[grid-template-columns] duration-200 lg:h-auto ${open ? "xl:grid-cols-[minmax(0,1fr)_17rem]" : "xl:grid-cols-[minmax(0,1fr)_0rem]"}`}>
@@ -158,6 +169,7 @@ export function TicketColumns({ back, actions, thread, composer, details }: { ba
         <button type="button" aria-expanded={open} aria-label="Ticket details and tags" data-tip="Details and tags" data-tip-side="end" onClick={() => setOpen(!open)} className={`${iconButton} ${open ? "bg-tint text-brand" : ""}`}>
           <PanelRight aria-hidden className="size-4.5" />
         </button>
+        {close}
       </div>
       {/* Hidden, not removed, so a half written answer is not lost. */}
       <div className={`col-start-1 row-start-2 flex min-h-0 flex-col ${open ? "max-xl:hidden" : ""}`}>

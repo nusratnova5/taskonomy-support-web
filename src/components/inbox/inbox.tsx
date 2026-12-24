@@ -79,7 +79,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
   const behind = ticketId ? "max-lg:hidden" : "";
 
   return (
-    <div className="flex flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div data-inbox-shell className="flex flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <Shortcuts />
       {/* An open ticket brings its own heading. */}
       {!ticketId && <h1 className="sr-only">Team inbox</h1>}

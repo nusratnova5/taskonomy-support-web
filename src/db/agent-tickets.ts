@@ -22,6 +22,15 @@ export async function canOpen(db: Database, id: number, who: Reach): Promise<boo
   return (await db.$count(tickets, and(eq(tickets.id, id), visible(who)))) > 0;
 }
 
+/** Removes the ticket with its messages, files, tags and read marks. It cannot be taken back. */
+export async function deleteTicket(db: Database, actor: string, id: number): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx.delete(tickets).where(eq(tickets.id, id)).returning({ id: tickets.id, subject: tickets.subject });
+    if (row) await tx.insert(auditLog).values({ actor, action: `delete ticket: ${row.subject.slice(0, 80)}`, target: String(id) });
+    return Boolean(row);
+  });
+}
+
 export async function agentReply(db: Database, agent: Agent, id: number, body: string, files: string[], author: string | null = null, parentId: number | null = null): Promise<Saved | null> {
   return db.transaction(async (tx) => {
     const [ticket] = await tx.select().from(tickets).where(and(eq(tickets.id, id), visible(agent))).for("update");

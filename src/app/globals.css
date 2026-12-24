@@ -77,6 +77,11 @@ body {
   color: var(--foreground);
 }
 
+/* On a wide screen the inbox fills the window and scrolls inside its own panes, so the page itself never scrolls into blank space. Other team pages scroll as usual. */
+@media (min-width: 64rem) {
+  html:has([data-inbox-shell]) { overflow: hidden; }
+}
+
 /* The header stays in view (69px on phones), so whatever a link or the keyboard leads to stops below it. */
 html { scroll-padding-top: 4.5rem; }
 

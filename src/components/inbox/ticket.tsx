@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { iconButton, overline } from "@/components/ui/styles";
@@ -14,6 +14,7 @@ import { customerTickets, ticketActivity } from "@/db/inbox";
 import type { Reach } from "@/db/scope";
 import { listTags, tagsFor } from "@/db/tags";
 import { listTopics } from "@/db/topics";
+import { getSessionRole } from "@/lib/auth/session";
 import { ticketUnread } from "@/db/unread";
 import { describeActivity } from "@/lib/tickets/display";
 import { inboxHref, type InboxQuery } from "@/lib/tickets/inbox";
@@ -48,6 +49,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   if (ticket.assignee && !agents.some((a) => a.email === ticket.assignee)) people.push({ value: ticket.assignee, label: ticket.assignee.split("@")[0] });
   const nameOf = (email: string) => agents.find((agent) => agent.email === email)?.name ?? email.split("@")[0];
 
+  const admin = (await getSessionRole()) === "admin";
   const isPublic = ticket.visibility === "public";
 
   const details = (
@@ -119,6 +121,11 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
       <ArrowLeft aria-hidden className="size-5" />
     </Link>
   );
+  const close = (
+    <Link href={inboxHref(query)} data-close aria-label="Close ticket" data-tip="Close ticket (Esc)" data-tip-side="end" scroll={false} className={`${iconButton} max-lg:hidden`}>
+      <X aria-hidden className="size-4.5" />
+    </Link>
+  );
   const actions = {
     ticketId: id,
     status: ticket.status,
@@ -127,6 +134,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
     me,
     ownOnly,
     people,
+    canDelete: admin,
   };
   const thread = (
     <ThreadScroll>
@@ -144,7 +152,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   return (
     <ReplyTargetProvider key={id}>
       {unread && <MarkRead id={id} upTo={ticket.messages.at(-1)!.id} />}
-      <TicketColumns back={back} actions={actions} thread={thread} composer={composer} details={details} />
+      <TicketColumns back={back} close={close} actions={actions} thread={thread} composer={composer} details={details} />
     </ReplyTargetProvider>
   );
 }

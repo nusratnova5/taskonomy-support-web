@@ -13,7 +13,7 @@ import type { Reach } from "@/db/scope";
 import { addTag, cleanTag, MAX_TAG, removeTag } from "@/db/tags";
 import { closeStale } from "@/db/tickets";
 import { markRead } from "@/db/unread";
-import { requireAgent, requirePage } from "@/lib/auth/session";
+import { requireAdmin, requireAgent, requirePage } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
 import { tellCustomer, tellReply } from "@/lib/mail/notify";
 import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
@@ -62,6 +62,15 @@ export async function makeTicketPrivate(state: FormState, data: FormData): Promi
   const id = rowId.safeParse(data.get("id"));
   const done = id.success && (await makePrivate(getDb(), { agent }, id.data));
   return done ? succeed(state) : { error: "This ticket cannot be made private." };
+}
+
+/** Admins only: it removes the ticket for good. */
+export async function deleteTicket(state: FormState, data: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const id = rowId.safeParse(data.get("id"));
+  if (!id.success || !(await team.deleteTicket(getDb(), admin.email, id.data))) return { error: GONE };
+  refresh();
+  redirect("/team/inbox", "replace");
 }
 
 const FIELDS = ["status", "priority", "assignee", "topicId"] as const;

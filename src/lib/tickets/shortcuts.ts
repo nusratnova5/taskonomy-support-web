@@ -13,5 +13,6 @@ export const SHORTCUTS: [keys: string, does: string][] = [
   ["R", "Write a reply"],
   ["N", "Write a team note"],
   ["/", "Search tickets"],
+  ["Esc", "Close the open ticket"],
   ["Ctrl or ⌘ + Enter", "Send"],
 ];

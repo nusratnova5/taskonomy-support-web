@@ -25,11 +25,6 @@
     "answer": "Taskonomy is an app that helps a team run its work in one place. You can plan projects and tasks, track time and leave, talk to your team, look after customers and send invoices. It is made by Brain Gig LLC, for agencies and other small companies. You pay one price for the whole team."
   },
   {
-    "topic": "getting-started",
-    "question": "Does it replace ClickUp, Asana or monday.com?",
-    "answer": "For many teams, yes. Those are strong general project tools. Taskonomy fits better when you also want attendance, leave, invoices and finance in the same login, at a price that does not depend on headcount."
-  },
-  {
     "topic": "account-and-security",
     "question": "How do I change my email or password?",
     "answer": "Open **Settings > Security**. Under **Sign-in email**, select **Change email**. To change your password, enter the current one and then the new one twice."
@@ -52,7 +47,7 @@
   {
     "topic": "time-and-attendance",
     "question": "Does attendance work with biometric devices?",
-    "answer": "Yes. ZKTeco time clocks that use ADMS connect directly: register the device by serial number and match its PINs to your people. Staff can also check in from the browser, inside a geofence if you set one."
+    "answer": "Yes. ZKTeco time clocks that use ADMS connect directly: register the device by serial number and match its PINs to your people. Staff can also check in from the browser, from a place you choose, such as your office."
   },
   {
     "topic": "crm-and-meetings",
@@ -103,10 +98,5 @@
     "topic": "apps-and-notifications",
     "question": "How do I get fewer notifications?",
     "answer": "Open **Settings > Notifications** and untick **Email** or **Push** for anything you do not need. **One email a day** puts everything unread into a single email."
-  },
-  {
-    "topic": "getting-started",
-    "question": "Is Taskonomy the Stanford computer vision research project?",
-    "answer": "No. The Stanford University research project has the same name and nothing else in common. This Taskonomy is business software from Brain Gig LLC."
   }
 ]

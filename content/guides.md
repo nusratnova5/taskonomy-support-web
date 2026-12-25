@@ -27,9 +27,9 @@ You can also select **Continue with Google**. You start on the Free plan and nee
 ![The sign-in form, with buttons for Google and a passkey below it](/guides/sign-in.webp)
 
 1. Enter your **Email** and **Password**, then select **Sign in**.
-2. If you use two-factor sign-in, enter the 6-digit code from your authenticator app and select **Verify**.
+2. If you use two-factor sign-in, enter the 6-digit code from your authenticator app (for example Google Authenticator) and select **Verify**.
 
-To use a passkey, select **Sign in with a passkey**. You need to add one in **Settings > Security** first.
+To use a passkey, select **Sign in with a passkey**. You need to add one in [**Settings > Security**](https://dash.taskonomy.app/settings?tab=security) first.
 
 #### Reset your password
 
@@ -54,7 +54,7 @@ To use a passkey, select **Sign in with a passkey**. You need to add one in **Se
 
 A workspace is the shared space where your team keeps its projects, tasks and people. You need one before you can use Taskonomy. Create your own, or join one you were invited to.
 
-**Who can do this:** anyone with an account can create a workspace. To join one, you need an invitation from an owner or admin.
+**Who can do this:** Anyone with an account can create a workspace. To join one, you need an invitation from an owner or admin.
 
 #### Create a workspace
 
@@ -96,18 +96,18 @@ Every person in a workspace has one role. It decides what they can see and do.
 | **Member** | Create and update tasks, comment, add files, track time, and ask for leave. |
 | **Guest** | View only the projects they were added to. Guests cannot change tasks or track time. |
 
-Members can create projects only if an owner or admin allows it in **Settings > Rules and sections**.
+Members can create projects only if an owner or admin allows it in [**Settings > Rules and sections**](https://dash.taskonomy.app/settings?tab=rules).
 
 #### Change someone's role
 
-**Who can do this:** owners and admins. Only an owner can make someone an owner or change an owner's role.
+**Who can do this:** Owners and admins. Only an owner can make someone an owner or change an owner's role.
 
-1. Open **Members** in the menu.
+1. Open [**Members**](https://dash.taskonomy.app/team) in the menu.
 2. Find the person and choose a new role in the **Role** column.
 
 #### Give extra access
 
-1. Open **Members** and select the person.
+1. Open [**Members**](https://dash.taskonomy.app/team) and select the person.
 2. Turn on **Sales CRM access** or **HR access**.
 3. Select **Save changes**.
 
@@ -115,6 +115,17 @@ Members can create projects only if an owner or admin allows it in **Settings > 
 | --- | --- |
 | **Sales CRM access** | Deals, contacts and quotes. |
 | **HR access** | Leave rules and approvals, attendance, employee details and reports. |
+
+#### Words used in these guides
+
+| Word | What it means |
+| --- | --- |
+| **Workspace** | The shared space where your team keeps its projects, tasks and people. You can belong to more than one. |
+| **Section** | A part of Taskonomy, such as Projects, Time or Finance. Your plan decides which sections you get, and an owner or admin can switch one off. |
+| **Billable** | Time that the client pays for. You tick it when you add time. |
+| **Timesheet** | A week of your tracked time. You send it to a manager for approval. |
+| **Deal** | A sales opportunity in the Sales CRM. It moves from column to column until it is won or lost. |
+| **Passkey** | A way to sign in with your fingerprint, face or device PIN instead of a password. |
 
 #### If you cannot see a page
 
@@ -130,7 +141,7 @@ Change your name, picture, theme and other personal choices. These settings are 
 
 #### Update your profile
 
-1. Select your picture at the top right, then **Profile**.
+1. Select your picture at the top right, then [**Profile**](https://dash.taskonomy.app/settings?tab=profile).
 2. Change your **Full name**, **Job title** or **Time zone**.
 3. Select **Save profile**.
 
@@ -138,17 +149,21 @@ To change your picture, select **Upload** or **Replace**. Use a PNG, JPEG, GIF o
 
 #### Change how Taskonomy looks
 
-Open **Settings > Appearance** and choose:
+Open [**Settings > Appearance**](https://dash.taskonomy.app/settings?tab=appearance) and choose:
 
 - **Theme:** Light, Dark or System. This follows your account to every device.
 - **Accent colour** and **Density:** saved on this device only.
 - **Text size:** Default, Large or Larger.
 
+![Settings > Appearance, with the theme, accent colour, density and text size choices](/guides/settings-appearance.webp)
+
 The sun or moon button at the top switches between light and dark.
 
 #### Other preferences
 
-**Settings > Preferences** has your start page, date and number format, first day of the week, clock, sounds, and the lists shown in the menu. They apply to the browser you are using.
+[**Settings > Preferences**](https://dash.taskonomy.app/settings?tab=preferences) has your start page, date and number format, first day of the week, clock, sounds, and the lists shown in the menu. They apply to the browser you are using.
+
+![Settings > Preferences, with the start page, keyboard shortcuts and date and number format](/guides/settings-preferences.webp)
 
 Taskonomy is in English. You cannot change the language yet.
 
@@ -156,7 +171,9 @@ Taskonomy is in English. You cannot change the language yet.
 
 <!-- id: account-security -->
 
-Keep your account safe, and choose how you sign in. Everything here is in **Settings > Security**.
+Keep your account safe, and choose how you sign in. Everything here is in [**Settings > Security**](https://dash.taskonomy.app/settings?tab=security).
+
+![Settings > Security, with the password and sign-in email sections](/guides/security-password.webp)
 
 #### Change your password
 
@@ -177,7 +194,7 @@ Your sign-in email changes when you confirm the new one.
 #### Turn on two-factor sign-in
 
 1. Under **Two-factor sign-in**, select **Turn on** and confirm your password.
-2. Scan the QR code with an authenticator app, or type in the key.
+2. Scan the QR code with an authenticator app, such as Google Authenticator, 1Password or Authy, or type in the key.
 3. Enter the 6-digit code from the app and select **Turn on**.
 4. Save your recovery codes somewhere safe. You will not see them again.
 
@@ -224,11 +241,13 @@ If you belong to more than one workspace, you can move between them at any time.
 1. Select your workspace name at the bottom of the menu.
 2. Choose a workspace from the list.
 
+![The workspace menu, with your workspaces, Settings, Invite people and Create or join workspace](/guides/workspace-menu.webp)
+
 The same menu has **Settings** and **Create or join workspace**. Owners and admins also see **Invite people**.
 
 #### Leave a workspace
 
-1. Open **Members** and find your own name.
+1. Open [**Members**](https://dash.taskonomy.app/team) and find your own name.
 2. Open the menu at the end of the row and select **Leave workspace**.
 
 ### Menu, search and the Create button
@@ -262,16 +281,20 @@ You can also create things from the search box:
 
 #### Create something new
 
-Select **Create** at the top and choose what to add. Depending on your role, you can add a task, project, deal, client meeting, meeting link, document, event or teammate.
+Select **Create** at the top and choose what to add. Everyone can add a task, meeting link, document or event. Depending on your role, you may also see project, deal, client meeting or teammate. If you do not see an option, your role does not allow it.
+
+![The Create menu, with Task, Project, Deal, Client meeting, Meeting link, Document, Event and Invite teammate](/guides/create-menu.webp)
 
 #### Keyboard shortcuts
 
 | Press | To |
 | --- | --- |
 | **⌘K** or **Ctrl+K** | Search |
+| **/** | Search |
 | **C** | Add a task |
 | **⌘\\** or **Ctrl+\\** | Show or hide the menu |
 | **⌘J** or **Ctrl+J** | Ask AI |
+| **G** then **H**, **I**, **M**, **T**, **P**, **C**, **D**, **E** or **S** | Go to Home, Inbox, My tasks, Tasks, Projects, Calendar, Docs, Messages or Settings |
 | **?** | See every shortcut |
 
 ### Home page
@@ -279,6 +302,8 @@ Select **Create** at the top and choose what to add. Depending on your role, you
 <!-- id: dashboard -->
 
 Home is the first page you see. It shows what needs your attention today.
+
+![The Home page, with your tasks, schedule and your week at a glance](/guides/home-page.webp)
 
 - **My tasks:** your open tasks. You can change a status or start a timer here.
 - **Schedule:** today's events from the calendar.
@@ -293,7 +318,7 @@ Some parts appear only when there is something to show.
 
 Owners, admins and managers also see this month's totals for the workspace, such as active projects, open and overdue tasks, and team hours.
 
-To start on a different page, change **Start page** in **Settings > Preferences**.
+To start on a different page, change **Start page** in [**Settings > Preferences**](https://dash.taskonomy.app/settings?tab=preferences).
 
 ### When a workspace is read-only
 
@@ -304,25 +329,21 @@ Sometimes you can open your work but not change it. This is what each case means
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | "This workspace is suspended, so it is read-only" | You can see and export everything, but not change it. | [Contact support](/contact) to restore it. |
-| "existing records are read-only" | Your plan does not include this section. Nothing was deleted. | An owner can change the plan in **Settings > Plan and billing**. |
-| "This section is switched off" | An owner or admin turned the section off. Nothing was deleted. | Ask them to turn it on in **Settings > Rules and sections**. |
+| "existing records are read-only" | Your plan does not include this section. Nothing was deleted. | An owner can change the plan in [**Settings > Plan and billing**](https://dash.taskonomy.app/settings?tab=billing). |
+| "This section is switched off" | An owner or admin turned the section off. Nothing was deleted. | Ask them to turn it on in [**Settings > Rules and sections**](https://dash.taskonomy.app/settings?tab=rules). |
 | You can read a project but not edit it | You are a guest. | Ask an owner or admin to change your role. |
 
 Taskonomy support may temporarily view your workspace to help with a problem. This is not a setting you turn on yourself.
 
-### What is not available yet
+### What Taskonomy does not have
 
 <!-- id: modules-unavailable -->
 
-These are planned, but are not in Taskonomy today.
+Taskonomy works in your web browser, on a computer or a phone. A few things you may look for are not part of it.
 
-- **Mac and Windows apps.** Use Taskonomy in your browser for now.
-- **iPhone and Android apps.** You can [add Taskonomy to your phone's home screen](/docs/apps-and-notifications/pwa-install) and get notifications.
-- **Recruitment.**
-
-Taskonomy also does not do performance reviews or file taxes.
-
-There is no separate page for all files. You can add files to projects, tasks and messages.
+- **Mac and Windows apps.** Open Taskonomy in your browser instead.
+- **iPhone and Android apps.** Open Taskonomy in your phone's browser. You can [add it to your home screen](/docs/apps-and-notifications/pwa-install) and get notifications.
+- **One page for all your files.** Add files to projects, tasks and messages, and find them there.
 
 ## Projects & tasks
 
@@ -332,11 +353,13 @@ There is no separate page for all files. You can add files to projects, tasks an
 
 A project holds the tasks, files, time and budget for one piece of client work.
 
-**Who can do this:** owners, admins and managers can create and edit projects. Members can create them only if an owner or admin allows it.
+![The Projects page in board view, with projects grouped by status](/guides/projects-board.webp)
+
+**Who can do this:** Owners, admins and managers can create and edit projects. Members can create them only if an owner or admin allows it.
 
 #### Create a project
 
-1. Open **Projects** and select **New project**.
+1. Open [**Projects**](https://dash.taskonomy.app/projects) and select **New project**.
 2. Enter a **Project name**. The client, dates, budget and description are optional.
 3. Choose **Who can see it**.
 4. Select **Create project**.
@@ -355,7 +378,7 @@ Guests always need to be added. To add people, open the project and use **Access
 - Select **New folder** to group tasks.
 - Switch between **List** and **Board**.
 - Add files under **Attachments**, up to 100 MB each.
-- Use **Mute for me** to stop email and push from one project. Your inbox still gets them.
+- Use **Mute for me** to stop email and phone or computer alerts (push) from one project. Your inbox still gets them.
 
 #### Finish or delete a project
 
@@ -377,7 +400,9 @@ Owners and admins can delete a project. This also deletes all of its tasks and c
 
 A task is one piece of work inside a project. Give it to someone, set a date and follow it to done.
 
-**Who can do this:** everyone except guests can create and edit tasks. Owners, admins and managers can delete them.
+![The Tasks page, with tasks grouped by project and folder, and filters at the top](/guides/tasks-list.webp)
+
+**Who can do this:** Everyone except guests can create and edit tasks. Owners, admins and managers can delete them.
 
 #### Create a task
 
@@ -403,15 +428,15 @@ Select a task to open it. You can add:
 2. Mention the reviewer in a comment so they are told.
 3. The reviewer moves it to **Done**, or back with a comment.
 
-Tasks in review are listed under the **In review** tab on the Tasks page. Owners and admins can rename and add statuses in **Settings > Statuses and fields**.
+Tasks in review are listed under the **In review** tab on the Tasks page. Owners and admins can rename and add statuses in [**Settings > Statuses and fields**](https://dash.taskonomy.app/settings?tab=workflow).
 
 #### Find tasks
 
-Open **Tasks** and choose **All tasks**, **My tasks**, **In review** or **Done**. You can filter by project, assignee, status, priority and due date, and show tasks as a list, board or table.
+Open [**Tasks**](https://dash.taskonomy.app/tasks) and choose **All tasks**, **My tasks**, **In review** or **Done**. You can filter by project, assignee, status, priority and due date, and show tasks as a list, board or table.
 
 #### Bring tasks in from another tool
 
-1. Save them as a CSV file, up to 2 MB.
+1. Save them as a CSV file (a simple spreadsheet file), up to 2 MB.
 2. On the **Tasks** page, select **Import** and choose the project.
 3. Check the preview, then select **Import**.
 
@@ -429,7 +454,7 @@ Open **Tasks** and choose **All tasks**, **My tasks**, **In review** or **Done**
 
 Track time on a task while you work. Your running timer stays at the top of every page.
 
-**Who can do this:** everyone except guests.
+**Who can do this:** Everyone except guests.
 
 #### Start and stop a timer
 
@@ -463,11 +488,13 @@ Owners, admins and managers can select **Active now** at the top. It shows who h
 
 The Time page shows the hours you tracked each week. You can add time by hand and send your week for approval.
 
-**Who can do this:** everyone except guests can track time. Owners, admins and managers can also see other people's time.
+![The Time page, with this week's hours, the active timer and the Add time button](/guides/time-page.webp)
+
+**Who can do this:** Everyone except guests can track time. Owners, admins and managers can also see other people's time.
 
 #### Add time by hand
 
-1. Open **Time** and select **Add time**.
+1. Open [**Time**](https://dash.taskonomy.app/time) and select **Add time**.
 2. Choose the **Task** and **Date**, then the start and end time.
 3. Add a note, and tick **Billable** if the client pays for it.
 4. Select **Add time**.
@@ -476,7 +503,7 @@ An end time before the start time counts as the next day.
 
 #### Send your timesheet
 
-1. Open **Time > Timesheet** and choose the week.
+1. Open [**Time > Timesheet**](https://dash.taskonomy.app/time) and choose the week.
 2. Check the hours and add a note for your manager if you want.
 3. Select **Submit for approval**.
 
@@ -484,9 +511,9 @@ The week is locked while it waits. Select **Withdraw** to change something.
 
 #### Approve timesheets
 
-**Who can do this:** owners, admins and managers.
+**Who can do this:** Owners, admins and managers.
 
-1. Open **Time > Approvals**.
+1. Open [**Time > Approvals**](https://dash.taskonomy.app/time).
 2. Open a person's week.
 3. Select **Approve**, or **Send back** and say what needs to change.
 
@@ -504,11 +531,13 @@ The week is locked while it waits. Select **Withdraw** to change something.
 
 Check in when you start work and check out when you finish.
 
-**Plan:** Starter and up. **Who can do this:** everyone except guests.
+![The Attendance page, with the Check in, Check out and Break buttons and today's timeline](/guides/attendance-check-in.webp)
+
+**Plan:** Starter and up. **Who can do this:** Everyone except guests.
 
 #### Check in and out
 
-1. Open **Attendance** and select **Check in**.
+1. Open [**Attendance**](https://dash.taskonomy.app/attendance) and select **Check in**.
 2. Select **Break** when you pause and **End Break** when you return.
 3. Select **Check out** at the end of the day. This also stops your running timer.
 
@@ -516,7 +545,7 @@ Your day, breaks and overtime are shown on the same page. **Monthly summary** sh
 
 #### Correct a day
 
-**Who can do this:** owners, admins, managers and people with HR access.
+**Who can do this:** Owners, admins, managers and people with HR access.
 
 1. Find the person or the day and select **Edit** or **Add**.
 2. Enter the times and a short note.
@@ -524,9 +553,11 @@ Your day, breaks and overtime are shown on the same page. **Monthly summary** sh
 
 #### Set up attendance
 
-**Who can do this:** owners, admins and people with HR access.
+**Who can do this:** Owners, admins and people with HR access.
 
-Open **Settings > Leave and hours** to set working days and hours, when someone counts as late, and check-in reminders. Under **Check-in places and clocks**, add your office and turn on **Only allow app check-ins from a site** if people must be there. People who work remotely are exempt.
+Open [**Settings > Leave and hours**](https://dash.taskonomy.app/settings?tab=leave) to set working days and hours, when someone counts as late, and check-in reminders. Under **Check-in places and clocks**, add your office and turn on **Only allow app check-ins from a site** if people must be there. People who work remotely are exempt.
+
+![Settings > Leave and hours, with the working week, start and end times and the late rule](/guides/settings-leave-hours.webp)
 
 #### If something goes wrong
 
@@ -542,20 +573,20 @@ Open **Settings > Leave and hours** to set working days and hours, when someone 
 
 Connect a time clock at your office so people can check in on the device.
 
-**Plan:** Starter and up. **Who can do this:** owners, admins and people with HR access.
+**Plan:** Starter and up. **Who can do this:** Owners, admins and people with HR access.
 
-It works with ZKTeco and compatible clocks that have ADMS, also called cloud server.
+It works with ZKTeco and compatible clocks that have ADMS, also called cloud server. This is a setting that lets the clock send check-ins over the internet. If you are not sure your clock has it, check its manual or ask whoever installed it.
 
 #### Connect a clock
 
-1. Open **Settings > Leave and hours > Check-in places and clocks**.
+1. Open [**Settings > Leave and hours > Check-in places and clocks**](https://dash.taskonomy.app/settings?tab=leave).
 2. Under **Time clocks**, copy the server address shown.
 3. Enter that address in the ADMS or cloud server menu of the clock.
-4. Back in Taskonomy, enter a **Name** and the clock's **Serial number**, then select **Add clock**.
+4. Back in Taskonomy, enter a **Name** and the clock's **Serial number** (usually printed on the device), then select **Add clock**.
 
 #### Match people to the clock
 
-1. Open **Members** and select a person.
+1. Open [**Members**](https://dash.taskonomy.app/team) and select a person.
 2. Under **Employment**, enter their number from the clock as the **Employee code**.
 3. Select **Save changes**.
 
@@ -574,11 +605,13 @@ It works with ZKTeco and compatible clocks that have ADMS, also called cloud ser
 
 Invite people, put them in teams, and keep their work details up to date.
 
-**Who can do this:** owners and admins. People with HR access can edit work details.
+![The Members page, with the Manage departments and Add members buttons, and each person's role and workload](/guides/members-list.webp)
+
+**Who can do this:** Owners and admins. People with HR access can edit work details.
 
 #### Invite someone
 
-1. Open **Members** and select **Add members**.
+1. Open [**Members**](https://dash.taskonomy.app/team) and select **Add members**.
 2. Enter their email and choose a role.
 3. Select **Send invite**. You can also copy the link and send it yourself. It works once.
 
@@ -588,7 +621,7 @@ Guests, such as clients and freelancers, are free and do not count towards your 
 
 #### Edit someone's details
 
-1. Open **Members** and select the person.
+1. Open [**Members**](https://dash.taskonomy.app/team) and select the person.
 2. Change their team, manager, work mode, weekly hours or employment details.
 3. Select **Save changes**.
 
@@ -596,11 +629,11 @@ Employment details can be seen only by that person and the people who manage the
 
 #### Create teams
 
-Open **Members > Manage departments** and add your teams, such as Design or Development.
+Teams are also called departments in Taskonomy. Open [**Members > Manage departments**](https://dash.taskonomy.app/team) and add them, such as Design or Development.
 
 #### Remove someone
 
-1. Open **Members** and open the menu at the end of the person's row.
+1. Open [**Members**](https://dash.taskonomy.app/team) and open the menu at the end of the person's row.
 2. Select **Remove from workspace**.
 
 #### If something goes wrong
@@ -608,7 +641,7 @@ Open **Members > Manage departments** and add your teams, such as Design or Deve
 | Problem | What to do |
 | --- | --- |
 | "Member limit reached" | Remove someone, or ask an owner to choose a bigger plan. |
-| You cannot invite an address | Your workspace may allow only some email domains. Check **Settings > Rules and sections**. |
+| You cannot invite an address | Your workspace may allow only some email domains. Check [**Settings > Rules and sections**](https://dash.taskonomy.app/settings?tab=rules). |
 | "Capacity must be between 0 and 168 hours." | Enter the hours the person works in a week. |
 
 ### Leave requests
@@ -617,11 +650,13 @@ Open **Members > Manage departments** and add your teams, such as Design or Deve
 
 Ask for time off, follow your request, and see who is away.
 
-**Plan:** Starter and up. **Who can do this:** everyone except guests can ask for leave.
+![The Leave page, with the Request leave button and your pending, approved and rejected requests](/guides/leave-overview.webp)
+
+**Plan:** Starter and up. **Who can do this:** Everyone except guests can ask for leave.
 
 #### Request leave
 
-1. Open **Leave** and select **Request leave**.
+1. Open [**Leave**](https://dash.taskonomy.app/leave) and select **Request leave**.
 2. Choose the **Type** and the **First day**. Add the **Last day** if it is longer than one day.
 3. For one day, choose **Full day**, **Morning** or **Afternoon** if the type allows half days.
 4. Add a reason if you want. Only you and your approvers see it.
@@ -631,16 +666,16 @@ The form shows how many days it will use. Days off and holidays are not counted.
 
 #### Approve or decline leave
 
-**Who can do this:** owners, admins, and managers for the people who report to them.
+**Who can do this:** Owners, admins, and managers for the people who report to them.
 
-1. Open **Leave > Team requests**.
+1. Open [**Leave > Team requests**](https://dash.taskonomy.app/leave).
 2. Select **Approve**, or **Decline** and give a reason. The person will see it.
 
 **Approve, send on** means an admin has to approve it next. Only an owner can approve their own leave.
 
 #### Set the leave rules
 
-Owners, admins and people with HR access can add leave types, days per year, and who approves in **Settings > Leave and hours**.
+Owners, admins and people with HR access can add leave types, days per year, and who approves in [**Settings > Leave and hours**](https://dash.taskonomy.app/settings?tab=leave).
 
 #### If something goes wrong
 
@@ -656,13 +691,15 @@ Owners, admins and people with HR access can add leave types, days per year, and
 
 Ask for a salary advance or a loan, and see how much is left to repay.
 
-**Plan:** Enterprise. **Who can do this:** everyone except guests can ask. Owners and admins approve.
+![The Loans and advances page, with the balance cards and the Ask for an advance or loan button](/guides/loans-overview.webp)
+
+**Plan:** Enterprise. **Who can do this:** Everyone except guests can ask. Owners and admins approve.
 
 An advance is paid back in full from your next salary. A loan is paid back in monthly installments.
 
 #### Ask for an advance or loan
 
-1. Open **Money > Loans** and select **Ask for an advance or loan**.
+1. Open [**Money > Loans**](https://dash.taskonomy.app/loans) and select **Ask for an advance or loan**.
 2. Choose **Salary advance** or **Loan**.
 3. Enter the amount. For a loan, also enter the monthly installment.
 4. Add a reason if you want. Only admins see it.
@@ -684,7 +721,7 @@ Only you and the admins can see your loans. You can select **Withdraw** while a 
 
 For owners and admins.
 
-1. Open **Money > Loans > Requests** and select **Approve** or **Decline**. If you decline, say why.
+1. Open [**Money > Loans > Requests**](https://dash.taskonomy.app/loans) and select **Approve** or **Decline**. If you decline, say why.
 2. Installments are taken off automatically when the salary is paid in **Finance > Payroll**.
 3. To add a payment made another way, open **All loans**, select the loan, then **Record repayment**.
 
@@ -698,13 +735,15 @@ To add a loan for someone else, open **All loans** and select **Record a loan fo
 
 <!-- id: crm -->
 
-Follow your leads and deals, from first contact to a signed project.
+Follow your leads and deals, from first contact to a signed project. Your **pipeline** is the row of columns, called stages, that a deal moves through, such as Lead, Proposal and Won.
 
-**Plan:** Growth and up. **Who can do this:** people with Sales CRM access. An owner or admin turns it on for each person in **Members**.
+![The Sales CRM page, with the Company, Contact and Deal buttons and the pipeline totals](/guides/crm-page.webp)
+
+**Plan:** Growth and up. **Who can do this:** People with Sales CRM access. An owner or admin turns it on for each person in **Members**.
 
 #### Add a deal
 
-1. Open **Sales** and select **Deal**.
+1. Open [**Sales**](https://dash.taskonomy.app/crm) and select **Deal**.
 2. Enter the deal title and select **Create**.
 3. Open the deal to add its value, company, contact, expected close date and next step.
 
@@ -725,9 +764,11 @@ Move the deal to your won stage. Owners, admins and managers can then select **W
 
 #### Get leads from your website
 
-**Who can do this:** owners and admins.
+**Who can do this:** Owners and admins.
 
-Open **Settings > Sales pipeline** to change the stages and create **Lead forms**. Share a form's link or add it to your website. Each answer becomes a contact and a deal.
+Open [**Settings > Sales pipeline**](https://dash.taskonomy.app/settings?tab=pipeline) to change the stages and create **Lead forms**. A lead form is a short form for people who want to hear from you. Share its link or add it to your website. Each answer becomes a contact and a deal.
+
+![Settings > Sales pipeline, with each stage, how it closes and its probability](/guides/settings-sales-pipeline.webp)
 
 #### If something goes wrong
 
@@ -743,12 +784,16 @@ Open **Settings > Sales pipeline** to change the stages and create **Lead forms*
 
 Plan events on the calendar, and meet your team or clients in the browser.
 
+![The Calendar page, with the Quick create button and the Month, Week, Day and Agenda views](/guides/calendar-month.webp)
+
 #### Add an event
 
-1. Open **Calendar** and select **Quick create**.
+1. Open [**Calendar**](https://dash.taskonomy.app/calendar) and select **Quick create**.
 2. Enter a title and choose the type: Meeting, Reminder, Personal or Holiday.
 3. Set the date and time, and add people if you need to.
 4. Select **Create**.
+
+Switch between **Month**, **Week**, **Day** and **Agenda** at the top right.
 
 Personal events are seen only by you. Task dates, project dates and approved leave appear by themselves.
 
@@ -756,7 +801,7 @@ Personal events are seen only by you. Task dates, project dates and approved lea
 
 **Plan:** Starter and up.
 
-1. Open **Meetings**.
+1. Open [**Meetings**](https://dash.taskonomy.app/meetings).
 2. Select **Start a meeting** to meet now, or **Create a link** to send later.
 3. Send the link to the people you want to join.
 
@@ -788,7 +833,7 @@ Call a teammate or a whole channel from Messages.
 
 #### Make a call
 
-1. Open **Messages** and choose a person or channel.
+1. Open [**Messages**](https://dash.taskonomy.app/chat) and choose a person or channel.
 2. Select the phone for a voice call or the camera for a video call.
 3. If a call is already running, select **Join call**.
 
@@ -817,15 +862,17 @@ You can mute, turn your camera on or off, share your screen and raise your hand.
 
 Talk to your team in channels or directly with one or more people.
 
+![Messages, with channels and direct messages on the left and the conversation on the right](/guides/messages-channel.webp)
+
 #### Send a direct message
 
-1. Open **Messages** and select **New message**.
+1. Open [**Messages**](https://dash.taskonomy.app/chat) and select **New message**.
 2. Choose who it is for and select **Open conversation**.
 3. Write your message and send it.
 
 #### Create a channel
 
-**Who can do this:** everyone except guests.
+**Who can do this:** Everyone except guests.
 
 1. Select **Add channel** and enter a name.
 2. Tick **Private** if only the people you add should see it.
@@ -845,8 +892,8 @@ To answer without leaving your page, select the message button at the top.
 
 | Problem | What to do |
 | --- | --- |
-| You cannot find a channel | Look under **Browse**. If it is private, ask someone in it to add you. |
-| You do not get notifications | Check **Settings > Notifications**, and that your quiet hours are off. |
+| You cannot find a channel | Look in the **Channels** list. If it is private, ask someone in it to add you. |
+| You do not get notifications | Check [**Settings > Notifications**](https://dash.taskonomy.app/settings?tab=notifications), and that your quiet hours are off. |
 
 ### Docs
 
@@ -854,11 +901,13 @@ To answer without leaving your page, select the message button at the top.
 
 Write briefs, notes and processes together. Several people can edit the same document at once.
 
-**Who can do this:** everyone except guests can create documents.
+![The Docs page, with folders on the left and the New doc, Import and Folder buttons](/guides/docs-home.webp)
+
+**Who can do this:** Everyone except guests can create documents.
 
 #### Create a document
 
-1. Open **Docs** and select **New doc**.
+1. Open [**Docs**](https://dash.taskonomy.app/docs) and select **New doc**.
 2. Enter a title and start writing. Your changes save by themselves.
 
 Type **/** for headings, lists, tables, checklists and more. Select **Folder** to keep documents together.
@@ -887,7 +936,7 @@ The current document is saved in the history first, so you can always go back. U
 | --- | --- |
 | "Offline · edits queued" | Keep working. Your changes save when you are online again. |
 | "Offline · keep this document open to save" | Do not close the page until your connection is back. |
-| Your file will not import | Import takes text and Markdown files (.txt and .md) of up to 2 MB. Copy and paste the text from other files. |
+| Your file will not import | Import takes plain text files (.txt) and Markdown files (.md) of up to 2 MB. Markdown is text with simple symbols for headings and lists. Copy and paste the text from other files. |
 | "This document was deleted or you no longer have access." | Ask the owner of the document to share it with you. |
 
 ## Finance
@@ -898,11 +947,13 @@ The current document is saved in the history first, so you can always go back. U
 
 See what your business earned and spent, and what each partner is owed.
 
-**Plan:** Enterprise. **Who can do this:** owners and admins.
+![The Finance page, with the Add transaction button, totals and the Partners, Settlements and Payroll tabs](/guides/finance-page.webp)
+
+**Plan:** Enterprise. **Who can do this:** Owners and admins.
 
 #### Add income or an expense
 
-1. Open **Finance** and select **Add transaction**.
+1. Open [**Finance**](https://dash.taskonomy.app/finance) and select **Add transaction**.
 2. Choose **Income**, **Expense** or **Between partners**.
 3. Enter the amount, category and date, and who received or paid it.
 4. Add a receipt if you have one, then select **Save**.
@@ -911,14 +962,14 @@ You can use another currency. It is changed to your workspace currency at the ra
 
 #### Share profit between partners
 
-1. Open **Finance > Partners** and select **Add partner**.
+1. Open [**Finance > Partners**](https://dash.taskonomy.app/finance) and select **Add partner**.
 2. Enter a name and their **Share of profit (%)**.
 3. Open **Settlements** to see who owes whom.
 4. When one partner pays another, select **Record** or **Log a payment**.
 
 #### Pay salaries
 
-1. Open **Finance > Payroll** and enter each person's monthly salary once.
+1. Open [**Finance > Payroll**](https://dash.taskonomy.app/finance) and enter each person's monthly salary once.
 2. Select the people to pay, then **Pay selected**.
 
 Each person gets a payslip, and loan installments are taken off automatically. Taskonomy records the payment. It does not move any money.
@@ -941,11 +992,13 @@ Select **Export** for transactions, profit and loss, settlements or a tax summar
 
 Create invoices for your clients, email them, and record when they are paid.
 
-**Plan:** Growth and up. **Who can do this:** owners and admins.
+![The Invoices page, with the New invoice button, totals and the All, Draft, Sent, Overdue and Paid tabs](/guides/invoices-page.webp)
+
+**Plan:** Growth and up. **Who can do this:** Owners and admins.
 
 #### Create an invoice
 
-1. Open **Invoices** and select **New invoice**.
+1. Open [**Invoices**](https://dash.taskonomy.app/invoices) and select **New invoice**.
 2. Enter the client's name and email, and choose a project if you want.
 3. Add a description, quantity and price for each line.
 4. Add tax, notes or a payment link if you need them.
@@ -973,7 +1026,7 @@ If you send it another way, select **PDF** to download it, then **Mark sent**.
 | **Sent** | Select **Void**. It stays on record but is no longer owed. |
 | **Paid** | Select **Mark unpaid** first. |
 
-Your logo, brand colour, currency and invoice number style are in **Settings > General**.
+Your logo, brand colour, currency and invoice number style are in [**Settings > General**](https://dash.taskonomy.app/settings?tab=general).
 
 ### Payslips
 
@@ -981,9 +1034,11 @@ Your logo, brand colour, currency and invoice number style are in **Settings > G
 
 See your salary payments and download your payslips.
 
-**Plan:** Enterprise. **Who can do this:** everyone except guests. Only you and the workspace admins see yours.
+![The Payslips page, with a row for each month and a PDF download](/guides/payslips-list.webp)
 
-1. Open **Money > Payslips**.
+**Plan:** Enterprise. **Who can do this:** Everyone except guests. Only you and the workspace admins see yours.
+
+1. Open [**Money > Payslips**](https://dash.taskonomy.app/payslips).
 2. Find the month and select **PDF**.
 
 The list shows your salary before deductions (**Gross**), any **Loan deduction**, what you were paid (**Net paid**) and the date.
@@ -1006,13 +1061,13 @@ Paying salaries is for owners and admins. They do it in [Finance and partners](/
 
 See hours, finished work and team workload for a month or a year.
 
-**Plan:** Starter and up. **Who can do this:** owners, admins, managers and people with HR access.
+**Plan:** Starter and up. **Who can do this:** Owners, admins, managers and people with HR access.
 
 #### Read the team report
 
-1. Open **Reports**.
+1. Open [**Reports**](https://dash.taskonomy.app/reports).
 2. Choose **Monthly** or **Yearly**, then the period.
-3. Select **Export CSV** to save a table.
+3. Select **Export CSV** to save the table as a spreadsheet file.
 
 | Number | What it means |
 | --- | --- |
@@ -1025,7 +1080,7 @@ See hours, finished work and team workload for a month or a year.
 
 1. Select the **People** tab.
 2. Choose the month, then the person.
-3. Select **Download CSV** or **Print or save as PDF**.
+3. Select **Download CSV** (a spreadsheet file) or **Print or save as PDF**.
 
 It shows promised, tracked and checked-in hours, attendance, leave, and the projects and tasks they worked on. Promised hours come from the weekly hours set in **Members**.
 
@@ -1035,11 +1090,11 @@ It shows promised, tracked and checked-in hours, attendance, leave, and the proj
 
 Share news with the whole team, or with one group.
 
-**Who can do this:** owners, admins and managers can post. Everyone can read the notices meant for them.
+**Who can do this:** Owners, admins and managers can post. Everyone can read the notices meant for them.
 
 #### Post a notice
 
-1. Open **Notice board** and select **New notice**.
+1. Open [**Notice board**](https://dash.taskonomy.app/notices) and select **New notice**.
 2. Enter a title and message.
 3. Choose **Who sees it**.
 4. Tick **Pin to the top** if it is important, then select **Post notice**.
@@ -1054,7 +1109,7 @@ Everyone who can see the notice gets a notification.
 
 Change how the workspace works for everyone.
 
-**Who can do this:** owners and admins. Your own settings, such as your password and theme, are under **My account** on the same page.
+**Who can do this:** Owners and admins. Your own settings, such as your password and theme, are under **My account** on the same page.
 
 Select **Settings** at the bottom of the menu.
 
@@ -1064,7 +1119,7 @@ Select **Settings** at the bottom of the menu.
 | **Rules and sections** | Sign-in rules, who can be invited, and which sections are switched on. |
 | **AI** | Your own AI provider, who can use the assistant, and monthly limits. |
 | **Statuses and fields** | Task statuses and extra fields. |
-| **Teams** | The teams people belong to. |
+| **Teams** | The teams (departments) people belong to. |
 | **Leave and hours** | Working week, leave types, check-in places and time clocks. |
 | **Sales pipeline** | Deal stages and lead forms. |
 | **Plan and billing** | Your plan, usage and invoices. |
@@ -1075,8 +1130,14 @@ People with HR access can also open **Leave and hours**.
 #### Ask everyone to use two-factor sign-in
 
 1. Turn on two-factor sign-in for your own account first.
-2. Open **Settings > Rules and sections**.
+2. Open [**Settings > Rules and sections**](https://dash.taskonomy.app/settings?tab=rules).
 3. Turn on **Require two-factor sign-in**.
+
+![Settings > Rules and sections, with the two-factor sign-in, project creation and email domain rules](/guides/settings-rules.webp)
+
+#### Other workspace rules
+
+In [**Rules and sections**](https://dash.taskonomy.app/settings?tab=rules) you can also choose which role the invite form starts on (**New invites start as**) and ask people to sign in again after a set time (**Sign in again after**, from 8 hours to 90 days). Under **Sections**, switch off the parts of Taskonomy your workspace does not use. They leave the menu for everyone. Nothing is deleted, and they come back when you switch them on.
 
 #### Export your data
 
@@ -1084,9 +1145,9 @@ In **Rules and sections**, select **Download export**. You get spreadsheet files
 
 #### Delete the workspace
 
-**Who can do this:** only owners. Everyone loses access at once. Cancel a paid subscription first.
+**Who can do this:** Only owners. Everyone loses access at once. Cancel a paid subscription first.
 
-1. Open **Settings > Rules and sections** and find **Delete this workspace**.
+1. Open [**Settings > Rules and sections**](https://dash.taskonomy.app/settings?tab=rules) and find **Delete this workspace**.
 2. Type the workspace name, then select **Delete workspace**.
 
 It is kept for 30 days. During that time, [contact support](/contact) if you want it back. After that it is erased.
@@ -1097,12 +1158,14 @@ It is kept for 30 days. During that time, [contact support](/contact) if you wan
 
 You pay one price for the whole team. Each plan covers a team size and adds to the one before it.
 
-**Who can do this:** only owners can change or cancel the plan.
+![The Plan and billing page, comparing what Free, Starter, Growth and Enterprise include](/guides/plans-matrix.webp)
+
+**Who can do this:** Only owners can change or cancel the plan.
 
 | Plan | People | Storage | What it adds |
 | --- | --- | --- | --- |
-| **Free** | Up to 5 | 1 GB | Projects, tasks, docs, messages, calendar and time tracking |
-| **Starter** | Up to 10 | 25 GB | Attendance, leave, timesheets, reports, calls and meetings |
+| **Free** | Up to 5 | 1 GB | Projects, tasks, docs, messages, calendar, time tracking and timesheets |
+| **Starter** | Up to 10 | 25 GB | Attendance, leave, reports, calls and meetings |
 | **Growth** | Up to 50 | 100 GB | Sales CRM and client invoices |
 | **Enterprise** | Up to 100 | 500 GB | Finance, payroll, loans and the audit log |
 
@@ -1110,7 +1173,7 @@ Guests are free on every plan. Current prices are on the [pricing page](https://
 
 #### Start or change a plan
 
-1. Open **Settings > Plan and billing**.
+1. Open [**Settings > Plan and billing**](https://dash.taskonomy.app/settings?tab=billing).
 2. Choose **Monthly** or **Yearly**.
 3. Select the button under the plan you want.
 4. Check the total, then enter your payment details.
@@ -1121,7 +1184,7 @@ Paid plans start with a 7-day free trial. **Plan and billing** shows the day it 
 
 #### Cancel
 
-1. Open **Settings > Plan and billing** and scroll to the bottom.
+1. Open [**Settings > Plan and billing**](https://dash.taskonomy.app/settings?tab=billing) and scroll to the bottom.
 2. Select **Cancel subscription**. You can tell us why, but you do not have to.
 3. Select **Cancel subscription** again to confirm.
 
@@ -1174,7 +1237,7 @@ The exact words depend on your phone and browser.
 
 #### Turn on notifications
 
-Open **Settings > Notifications** on your phone and select **Turn on** next to **Push on this device**.
+Open [**Settings > Notifications**](https://dash.taskonomy.app/settings?tab=notifications) on your phone and select **Turn on** next to **Push on this device**.
 
 ### When you are offline
 
@@ -1207,9 +1270,13 @@ In the inbox you can filter by **Mentions**, **Assignments** and **Comments**, o
 
 #### Choose email and push
 
-1. Open **Settings > Notifications**.
+**Push** means an alert on your phone or computer, even when Taskonomy is closed.
+
+1. Open [**Settings > Notifications**](https://dash.taskonomy.app/settings?tab=notifications).
 2. Tick **Email** or **Push** for each kind of notification.
 3. To get push, select **Turn on** next to **Push on this device**. Do this on each device.
+
+![Settings > Notifications, with Push on this device, One email a day and Quiet hours](/guides/settings-notifications.webp)
 
 #### Get fewer notifications
 

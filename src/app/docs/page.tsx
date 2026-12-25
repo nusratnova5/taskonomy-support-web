@@ -58,6 +58,9 @@ export default async function DocsPage() {
           sit beside those, so nobody has to open three apps to answer a simple question.
         </p>
         <p>You pay one price for the team, however many people you hire. These docs show you how each part works, one short guide at a time.</p>
+        <p>
+          In these guides, <strong>select</strong> means click or tap. Words in <strong>bold</strong> are the names you see on the screen, such as a button or a menu.
+        </p>
       </section>
 
       <section aria-labelledby="start" className={sectionGap}>

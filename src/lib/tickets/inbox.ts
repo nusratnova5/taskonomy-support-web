@@ -10,10 +10,10 @@ export type Sort = (typeof SORTS)[number];
 export const PAGE_SIZE = 50;
 
 export const VIEW_LABEL: Record<View, string> = {
-  open: "Open",
+  open: "Needs a reply",
   unread: "Unread",
   mine: "Mine",
-  unassigned: "Unassigned",
+  unassigned: "No owner yet",
   waiting: "Waiting for customer",
   solved: "Solved",
   closed: "Closed",

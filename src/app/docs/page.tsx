@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { DocLayout } from "@/components/docs/doc-layout";
-import { SearchBox } from "@/components/search/search-box";
 import { TopicCard } from "@/components/topic-links";
 import { PageHeader } from "@/components/ui/page-header";
 import { cardLink, overline, sectionGap, sectionTitle, textLink } from "@/components/ui/styles";
@@ -47,10 +46,6 @@ export default async function DocsPage() {
   ].filter((group) => group.topics.length > 0);
   return (
     <DocLayout contents={CONTENTS} header={<PageHeader title="Taskonomy Docs" description={DESCRIPTION} />}>
-      <div className="mb-8 max-w-xl">
-        <SearchBox />
-      </div>
-
       <section aria-labelledby="what" className="max-w-3xl space-y-4 leading-relaxed">
         <h2 id="what" className={sectionTitle}>What is Taskonomy?</h2>
         <p>

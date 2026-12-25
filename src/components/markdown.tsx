@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { ZoomImage } from "@/components/zoom-image";
 import { anchorer } from "@/lib/content/headings";
 
 type Node = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Node[] };
@@ -24,14 +25,29 @@ export function Markdown({ source }: { source: string }) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[headingIds]}
         components={{
-          table: (props) => (
+          // The node is left out, so it does not land on the page as an attribute.
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          table: ({ node: _node, ...props }) => (
             <div className="table-scroll">
               <table {...props} />
             </div>
           ),
-          // The node is left out, so it does not land on the page as an attribute.
-          // eslint-disable-next-line @next/next/no-img-element, @typescript-eslint/no-unused-vars
-          img: ({ node: _node, alt, ...props }) => <img alt={alt ?? ""} loading="lazy" decoding="async" {...props} />,
+          // Links to the Taskonomy app, or anywhere else off this site, open in a new tab so the guide stays open beside them.
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          a: ({ node: _node, href, children, ...props }) =>
+            href?.startsWith("http") ? (
+              <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+                {children}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <a href={href} {...props}>{children}</a>
+            ),
+          // A paragraph that holds a picture becomes a plain block: the picture comes with a window that cannot sit inside a paragraph.
+          p: ({ node, ...props }) => (node?.children.some((child) => "tagName" in child && child.tagName === "img") ? <div {...props} /> : <p {...props} />),
+          // The node is left out, so it does not land on the page as an attribute. A picture can be opened larger.
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          img: ({ node: _node, ...props }) => <ZoomImage {...props} />,
         }}
       >
         {source}

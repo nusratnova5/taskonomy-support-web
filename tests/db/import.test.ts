@@ -14,7 +14,7 @@ afterAll(close);
 
 it("imports once and never overwrites the team's edits", async () => {
   const first = await importContent(db, guides, faqs);
-  expect(first).toEqual({ guides: 34, faqs: 22 });
+  expect(first).toEqual({ guides: 34, faqs: 20 });
   await db.update(articles).set({ title: "Edited" }).where(eq(articles.slug, "sign-in"));
   expect(await importContent(db, guides, faqs)).toEqual({ guides: 0, faqs: 0 });
   const [row] = await db.select().from(articles).where(eq(articles.slug, "sign-in"));

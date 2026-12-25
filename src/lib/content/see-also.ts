@@ -1,0 +1,37 @@
+/**
+ * Guides worth reading next, from another topic. The related guides in the same topic come first; these fill the rest.
+ * Each key and value is a guide address, as topic/guide. One that no longer exists is skipped.
+ */
+export const SEE_ALSO: Record<string, string[]> = {
+  "getting-started/sign-in": ["account-and-security/account-security"],
+  "getting-started/create-join-agency": ["people/teams", "workspace/org-switcher"],
+  "getting-started/roles-permissions": ["people/teams", "settings-and-plans/organization-settings"],
+  "account-and-security/profile-appearance": ["apps-and-notifications/notifications"],
+  "account-and-security/account-security": ["getting-started/sign-in"],
+  "workspace/navigation-search": ["workspace/dashboard", "apps-and-notifications/notifications"],
+  "workspace/dashboard": ["projects-and-tasks/tasks", "time-and-attendance/attendance"],
+  "projects-and-tasks/projects": ["time-and-attendance/time-module", "finance/invoices"],
+  "projects-and-tasks/tasks": ["messages-and-docs/messages", "time-and-attendance/time-module"],
+  "projects-and-tasks/timers": ["time-and-attendance/time-module", "time-and-attendance/attendance"],
+  "time-and-attendance/time-module": ["projects-and-tasks/timers", "finance/payslips"],
+  "time-and-attendance/attendance": ["people/leave", "projects-and-tasks/timers"],
+  "time-and-attendance/biometric": ["people/teams"],
+  "people/teams": ["getting-started/roles-permissions", "people/leave"],
+  "people/leave": ["time-and-attendance/attendance", "reports-and-notices/notices"],
+  "people/loans": ["finance/payslips"],
+  "crm-and-meetings/crm": ["finance/invoices", "crm-and-meetings/calendar-meetings"],
+  "crm-and-meetings/calendar-meetings": ["messages-and-docs/docs", "projects-and-tasks/tasks"],
+  "crm-and-meetings/video-calls": ["messages-and-docs/messages"],
+  "messages-and-docs/messages": ["crm-and-meetings/video-calls", "apps-and-notifications/notifications"],
+  "messages-and-docs/docs": ["crm-and-meetings/calendar-meetings", "projects-and-tasks/projects"],
+  "finance/finance-splits": ["finance/payslips", "reports-and-notices/reports"],
+  "finance/invoices": ["projects-and-tasks/projects", "crm-and-meetings/crm"],
+  "finance/payslips": ["people/loans", "time-and-attendance/time-module"],
+  "reports-and-notices/reports": ["time-and-attendance/time-module", "finance/finance-splits"],
+  "reports-and-notices/notices": ["messages-and-docs/messages"],
+  "settings-and-plans/organization-settings": ["getting-started/roles-permissions", "settings-and-plans/plans-billing"],
+  "settings-and-plans/plans-billing": ["workspace/modules-unavailable", "workspace/support-mode"],
+  "apps-and-notifications/pwa-install": ["apps-and-notifications/notifications"],
+  "apps-and-notifications/pwa-offline-updates": ["apps-and-notifications/pwa-install"],
+  "apps-and-notifications/notifications": ["account-and-security/profile-appearance", "messages-and-docs/messages"],
+};

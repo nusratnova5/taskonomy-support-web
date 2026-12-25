@@ -6,11 +6,11 @@ type Stop = { href: string; title: string };
 function Side({ stop, label, next, alone }: { stop: Stop; label: string; next?: boolean; alone?: boolean }) {
   const Icon = next ? ChevronRight : ChevronLeft;
   return (
-    <Link href={stop.href} rel={next ? "next" : "prev"} className={`flex min-w-0 flex-col gap-1 ${next ? (alone ? "justify-self-start" : "col-start-2 items-end justify-self-end text-right") : "justify-self-start"}`}>
+    <Link href={stop.href} rel={next ? "next" : "prev"} className={`flex max-w-full min-w-0 flex-col gap-1 ${next ? (alone ? "justify-self-start" : "col-start-2 items-end justify-self-end text-right") : "justify-self-start"}`}>
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="group flex items-center gap-2 font-medium">
+      <span className="group flex max-w-full items-center gap-2 font-medium">
         {!next && <Icon aria-hidden className="size-5 shrink-0 transition-transform duration-[120ms] group-hover:-translate-x-1" />}
-        <span className="min-w-0 break-words group-hover:text-brand">{stop.title}</span>
+        <span title={stop.title} className="min-w-0 truncate group-hover:text-brand">{stop.title}</span>
         {next && <Icon aria-hidden className="size-5 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-1" />}
       </span>
     </Link>

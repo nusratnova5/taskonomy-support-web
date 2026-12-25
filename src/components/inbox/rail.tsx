@@ -81,7 +81,7 @@ function Column({ groups, path, unread, open }: Props & { open: boolean }) {
           const { className, ...rest } = shape(open, named(href, label, unread));
           const counted = href === INBOX && unread > 0;
           return (
-            <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`relative ${className} ${current ? "bg-brand text-brand-foreground hover:bg-brand" : ""}`}>
+            <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`relative ${className} ${current ? "bg-brand/20 font-semibold text-white hover:bg-brand/20" : ""}`}>
               <Icon aria-hidden className="size-5 shrink-0" />
               {open && <Name>{label}</Name>}
               {counted && <Count unread={unread} className={`bg-white text-black ${open ? "ml-auto" : "absolute -top-1 -right-1"}`} />}

@@ -99,11 +99,11 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
         </span>
         <span className={`block truncate ${row.unread ? "font-bold" : ""}`}>{row.subject}</span>
         <span className="block truncate text-muted-foreground">{row.preview}</span>
-        <span className="mt-1.5 flex items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap">
+        <span className="mt-2 flex items-center gap-2 overflow-hidden text-xs whitespace-nowrap">
           <span className="sr-only">{PRIORITY_LABEL[row.priority]} priority.</span>
-          {row.isPublic && <span className="rounded-full bg-tint px-2 py-0.5 font-semibold text-brand">Public</span>}
-          {row.status !== "open" && <span className="rounded-full border border-border px-2 py-0.5">{TEAM_STATUS_LABEL[row.status]}</span>}
-          {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-2 py-0.5">{t.name}</span>)}
+          {row.isPublic && <span className="rounded-full bg-tint px-2 py-1 font-semibold text-brand">Public</span>}
+          {row.status !== "open" && <span className="rounded-full border border-border px-2 py-1">{TEAM_STATUS_LABEL[row.status]}</span>}
+          {row.tags.map((t) => <span key={t.id} className="rounded-full bg-muted px-2 py-1">{t.name}</span>)}
           <span className="ml-auto text-muted-foreground">#{row.id} · {row.assignee ?? "Unassigned"}</span>
         </span>
       </Link>

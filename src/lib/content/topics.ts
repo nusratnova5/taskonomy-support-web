@@ -31,3 +31,30 @@ const ABOUT: Record<string, string> = {
 
 /** What a topic is about, in plain words. Nothing for a topic the team added later. */
 export const aboutTopic = (slug: string): string | undefined => ABOUT[slug];
+
+const INTRO: Record<string, string> = {
+  "getting-started": "Everything you need to get into Taskonomy for the first time. You will sign in, set up or join a workspace, and see who can do what.",
+  "account-and-security": "Your profile, your password and the ways you sign in. These guides help you keep your account yours, even if you lose a phone.",
+  workspace: "How to find your way around Taskonomy. You will learn the menu and search, what the Home page shows, and how to switch between teams.",
+  "projects-and-tasks": "Where the daily work happens. Set up a project for a client, give people tasks, and time the work as you go.",
+  "time-and-attendance": "Record your hours, send your week for approval, and check in for the day. Teams with a time clock can connect it here too.",
+  people: "Invite people, put them in teams and keep their details up to date. This is also where leave and loans live.",
+  "crm-and-meetings": "Keep track of leads and customers from first hello to signed deal. Plan client meetings and hold calls without leaving Taskonomy.",
+  "messages-and-docs": "Talk with your team and write pages together, in the same place as the work.",
+  finance: "See what the business earned and spent, bill clients from their projects, and show your team their payslips.",
+  "reports-and-notices": "See how work is going in numbers, and post news that everyone in the workspace can read.",
+  "settings-and-plans": "Set up your workspace, then choose, change or cancel your plan. Most of this is for owners and admins.",
+  "apps-and-notifications": "Put Taskonomy on your phone, keep working when the signal drops, and choose which alerts you get.",
+};
+
+/** A topic's opening paragraph, a little longer than `aboutTopic`. Falls back to that for a topic the team added later. */
+export const introTopic = (slug: string): string | undefined => INTRO[slug] ?? ABOUT[slug];
+
+const BEFORE: Record<string, string> = {
+  "getting-started": "You need an email address. To join an existing team, ask an owner or admin for an invitation. To start your own, you do not need one.",
+  people: "Inviting people and approving leave is for owners, admins and managers. If you are a member, you can still read how to ask for leave.",
+  finance: "Most of this is only for owners and admins. Each guide says at the top who can do it.",
+};
+
+/** What to know first, for the few topics where it matters. */
+export const beforeTopic = (slug: string): string | undefined => BEFORE[slug];

@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BrowseDocs } from "@/components/docs/sidebar";
-import { Toc } from "@/components/docs/toc";
+import { Pager } from "@/components/docs/pager";
+import { DocLayout } from "@/components/docs/doc-layout";
 import { Markdown } from "@/components/markdown";
 import { StillStuck } from "@/components/still-stuck";
 import { PageHeader } from "@/components/ui/page-header";
-import { RowLink } from "@/components/ui/row-link";
-import { sectionGap } from "@/components/ui/styles";
-import { article as getArticle } from "@/lib/content/cached";
+// import { RowLink } from "@/components/ui/row-link"; // for "Related guides", switched off for now
+// import { sectionGap } from "@/components/ui/styles"; // used by "Related guides", switched off for now
+import { article as getArticle, navTopics } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 import { headings } from "@/lib/content/headings";
-import { clip } from "@/lib/text";
+import { siteUrl } from "@/lib/site";
+import { intro } from "@/lib/content/intro";
 import { Rating } from "./rating";
 
 type Props = PageProps<"/docs/[topic]/[guide]">;
@@ -23,7 +24,8 @@ const load = async (params: Props["params"]) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await load(params);
   if (!article) return { title: "Not found" };
-  return { title: article.title, description: clip(article.body.replace(/!\[[^\]]*\]\([^)]*\)|[#*_`>\[\]]/g, ""), 155) };
+  // The first paragraph of text, so a table or a list of steps never lands in the search result.
+  return { title: article.title, description: intro(article.body, 155) || undefined };
 }
 
 // Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
@@ -33,47 +35,64 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   const article = await load(params);
   if (!article) notFound();
   const contents = headings(article.body);
+  // Every guide in menu order, to find the one either side of this.
+  const order = (await navTopics()).flatMap((topic) => topic.guides.map((guide) => ({ href: `/docs/${topic.slug}/${guide.slug}`, title: guide.title })));
+  const here = `/docs/${article.topic.slug}/${(await params).guide}`;
+  const at = order.findIndex((stop) => stop.href === here);
+  const previous = at >= 0 ? order[at - 1] : undefined;
+  const next = at >= 0 ? order[at + 1] : undefined;
+  // Related guides are switched off for now. Turn the block below and the section further down back on to bring them back.
+  // // The guides before and after are already linked at the end, and some are linked in the text, so "related" shows only others.
+  // const related = article.related
+  //   .filter((guide) => {
+  //     const href = `/docs/${article.topic.slug}/${guide.slug}`;
+  //     return href !== previous?.href && href !== next?.href && !article.body.includes(`](${href})`);
+  //   })
+  //   .slice(0, 3);
+
+  // For search results: Docs, then the topic, then this guide.
+  const trail = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Docs", path: "/docs" },
+      { name: article.topic.title, path: `/docs/${article.topic.slug}` },
+      { name: article.title, path: here },
+    ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: `${siteUrl()}${crumb.path}` })),
+  };
   return (
-    // On wide screens the contents list sits beside both rows; the second row takes any height it has to spare.
-    <article className="grid min-w-0 items-start xl:grid-cols-[minmax(0,1fr)_14rem] xl:grid-rows-[auto_1fr] xl:gap-x-12">
-      <div className="min-w-0">
+    <DocLayout
+      contents={contents}
+      header={
         <PageHeader
           title={article.title}
           crumbs={[
-            { href: "/docs", label: "Guides" },
+            { href: "/docs", label: "Docs" },
             { href: `/docs/${article.topic.slug}`, label: article.topic.title },
           ]}
-          description={
-            <span className="text-sm">
-              Last updated{" "}
-              {day(article.updatedAt)}
-            </span>
-          }
         />
-        <BrowseDocs />
-      </div>
-      {contents.length > 1 && (
-        <div className="mb-8 xl:sticky xl:top-22 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mb-0">
-          <Toc items={contents} />
-        </div>
+      }
+    >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(trail).replace(/</g, "\\u003c") }} />
+      <Markdown source={article.body} />
+      <p className="mt-8 text-sm text-muted-foreground">Last updated {day(article.updatedAt)}</p>
+      <Rating key={article.id} articleId={article.id} />
+      {/* Related guides, switched off for now:
+      {related.length > 0 && (
+        <section aria-labelledby="related" className={sectionGap}>
+          <h2 id="related" className="mb-2 font-semibold">Related guides</h2>
+          <ul className="divide-y divide-border border-y border-border">
+            {related.map((guide) => (
+              <li key={guide.slug}>
+                <RowLink href={`/docs/${article.topic.slug}/${guide.slug}`} title={guide.title} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      <div className="min-w-0 xl:col-start-1">
-        <Markdown source={article.body} />
-        <Rating key={article.id} articleId={article.id} />
-        {article.related.length > 0 && (
-          <section aria-labelledby="related" className={sectionGap}>
-            <h2 id="related" className="mb-2 font-semibold">Related guides</h2>
-            <ul className="divide-y divide-border border-y border-border">
-              {article.related.map((guide) => (
-                <li key={guide.slug}>
-                  <RowLink href={`/docs/${article.topic.slug}/${guide.slug}`} title={guide.title} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <StillStuck />
-      </div>
-    </article>
+      */}
+      <StillStuck />
+      <Pager previous={previous} next={next} />
+    </DocLayout>
   );
 }

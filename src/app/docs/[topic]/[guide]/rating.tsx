@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { field } from "@/components/form-styles";
 import { buttonClass } from "@/components/ui/button";
-import { link, sectionGap } from "@/components/ui/styles";
+import { link } from "@/components/ui/styles";
 import { HELP } from "@/lib/site";
 import { explain, rate } from "./actions";
 
@@ -15,10 +15,13 @@ export function Rating({ articleId }: { articleId: number }) {
   /** Asked after a "No", until it is answered. */
   const [asking, setAsking] = useState(false);
   const [busy, startTransition] = useTransition();
+  /** The answer that was saved. Once there is one, the buttons stay as it left them. */
+  const [voted, setVoted] = useState<boolean>();
 
   const vote = (helpful: boolean) =>
     startTransition(async () => {
       const saved = await rate(articleId, helpful).catch(() => false);
+      if (saved) setVoted(helpful);
       setAsking(saved && !helpful);
       setMessage(!saved ? FAILED : helpful ? "Thanks for telling us." : "");
     });
@@ -34,11 +37,18 @@ export function Rating({ articleId }: { articleId: number }) {
   }
 
   return (
-    <div className={`${sectionGap} rounded-panel border border-border bg-surface p-6`}>
+    <div className="mt-8 border-t border-border pt-6">
       <div className="flex flex-wrap items-center gap-3">
         <p className="font-semibold">Was this helpful?</p>
         {[true, false].map((helpful) => (
-          <button key={String(helpful)} type="button" disabled={busy} onClick={() => vote(helpful)} className={buttonClass("secondary")}>
+          <button
+            key={String(helpful)}
+            type="button"
+            aria-pressed={voted === helpful}
+            disabled={busy || voted !== undefined}
+            onClick={() => vote(helpful)}
+            className={buttonClass(voted === helpful ? "primary" : "secondary")}
+          >
             {helpful ? "Yes" : "No"}
           </button>
         ))}

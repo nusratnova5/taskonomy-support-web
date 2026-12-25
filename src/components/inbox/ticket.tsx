@@ -138,7 +138,7 @@ export async function TicketPane({ id, query, who }: { id: number; query: InboxQ
   };
   const thread = (
     <ThreadScroll>
-      <h1 className="mb-1 text-lg font-bold tracking-tight break-words">{ticket.subject}</h1>
+      <h1 className="mb-1 text-xl font-bold tracking-tight break-words">{ticket.subject}</h1>
       <p className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {isPublic && <Badge tone="brand">Public</Badge>}
         #{ticket.id} · {TEAM_STATUS_LABEL[ticket.status]} · {ticket.requesterName ?? "No name"} · <a href={`mailto:${ticket.requesterEmail}`} className="underline">{ticket.requesterEmail}</a>

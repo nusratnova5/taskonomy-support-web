@@ -10,7 +10,7 @@ export default async function DocsLayout({ children }: LayoutProps<"/docs">) {
   await connection();
   const topics = await navTopics();
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+    <div className="grid items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
       <Sidebar topics={topics} />
       {children}
     </div>

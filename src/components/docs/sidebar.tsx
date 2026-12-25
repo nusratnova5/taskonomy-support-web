@@ -1,43 +1,64 @@
 "use client";
 
-import { ChevronRight, List, X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef } from "react";
-import { buttonClass } from "@/components/ui/button";
+import { Suspense, useRef, useState } from "react";
 
 type Topic = { slug: string; title: string; guides: { slug: string; title: string }[] };
 
 function Tree({ topics, path }: { topics: Topic[]; path: string }) {
+  // What the person opened or closed by hand. Going to another page starts again from the topic they are in.
+  const [chosen, setChosen] = useState<{ path: string; open: Record<string, boolean> }>({ path, open: {} });
+  if (chosen.path !== path) setChosen({ path, open: {} });
   return (
     <ul className="space-y-1">
       {topics.map((topic) => {
         const here = path === `/docs/${topic.slug}` || path.startsWith(`/docs/${topic.slug}/`);
+        const open = chosen.open[topic.slug] ?? here;
+        const list = `docs-guides-${topic.slug}`;
         return (
           <li key={topic.slug}>
-            {/* Going to another topic opens it, and closes the one before. */}
-            <details open={here} className="fold group">
-              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-control px-2 py-2 font-medium hover:bg-tint [&::-webkit-details-marker]:hidden">
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-90" />
+            {/* The arrow opens and closes the list; the name opens the topic's page. Two controls, so each says what it does. */}
+            <div className="flex items-center rounded-control transition-colors duration-[120ms] hover:bg-tint">
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={list}
+                aria-label={`${topic.title} guides`}
+                onClick={() => setChosen({ path, open: { ...chosen.open, [topic.slug]: !open } })}
+                className="flex size-9 shrink-0 items-center justify-center rounded-control text-muted-foreground"
+              >
+                <ChevronRight aria-hidden className={`size-4 transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
+              </button>
+              <Link
+                href={`/docs/${topic.slug}`}
+                aria-current={path === `/docs/${topic.slug}` ? "page" : undefined}
+                className={`min-w-0 flex-1 py-2 pr-2 font-medium break-words ${path === `/docs/${topic.slug}` ? "text-brand" : ""}`}
+              >
                 {topic.title}
-              </summary>
-              <ul className="mt-1 mb-2 ml-4 space-y-1 border-l border-border pl-6">
-                {topic.guides.map((guide) => {
-                  const href = `/docs/${topic.slug}/${guide.slug}`;
-                  return (
-                    <li key={guide.slug}>
-                      <Link
-                        href={href}
-                        aria-current={path === href ? "page" : undefined}
-                        className={`block rounded-control px-2 py-2 transition-colors duration-[120ms] hover:bg-tint ${path === href ? "bg-tint font-medium text-brand" : "text-muted-foreground"}`}
-                      >
-                        {guide.title}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
+              </Link>
+            </div>
+            <div id={list} data-closed={open ? undefined : ""} className="reveal">
+              <div>
+                <ul className="mt-1 mb-2 ml-4 border-l border-border">
+                  {topic.guides.map((guide) => {
+                    const href = `/docs/${topic.slug}/${guide.slug}`;
+                    return (
+                      <li key={guide.slug}>
+                        <Link
+                          href={href}
+                          aria-current={path === href ? "page" : undefined}
+                          className={`block py-1 pr-2 pl-4 transition-colors duration-[120ms] hover:text-foreground ${path === href ? "font-medium text-brand" : "text-muted-foreground"}`}
+                        >
+                          {guide.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
           </li>
         );
       })}
@@ -59,18 +80,7 @@ function Nav({ topics }: { topics: Topic[] }) {
   );
 }
 
-const DRAWER = "docs-drawer";
-
-/** Opens the drawer, on screens without the column. Goes under the page title, so the title comes first. */
-export function BrowseDocs() {
-  return (
-    <div className="mb-6 lg:hidden">
-      <button type="button" className={buttonClass("secondary")} onClick={() => (document.getElementById(DRAWER) as HTMLDialogElement | null)?.showModal()}>
-        <List aria-hidden className="size-4" /> Browse guides
-      </button>
-    </div>
-  );
-}
+export const DRAWER = "docs-drawer";
 
 /** A column on wide screens; a drawer below that, opened by `BrowseDocs`. */
 export function Sidebar({ topics }: { topics: Topic[] }) {

@@ -23,6 +23,16 @@ export function Markdown({ source }: { source: string }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[headingIds]}
+        components={{
+          table: (props) => (
+            <div className="table-scroll">
+              <table {...props} />
+            </div>
+          ),
+          // The node is left out, so it does not land on the page as an attribute.
+          // eslint-disable-next-line @next/next/no-img-element, @typescript-eslint/no-unused-vars
+          img: ({ node: _node, alt, ...props }) => <img alt={alt ?? ""} loading="lazy" decoding="async" {...props} />,
+        }}
       >
         {source}
       </ReactMarkdown>

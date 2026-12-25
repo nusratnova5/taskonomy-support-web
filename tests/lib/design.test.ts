@@ -15,6 +15,7 @@ function breaking(rule: RegExp, except: string[] = []) {
 }
 
 it("uses named text sizes", () => expect(breaking(/text-\[\d/)).toEqual([]));
+it("uses only the text sizes of the scale", () => expect(breaking(/(?<![\w-])text-(?:lg|[2-9]xl)\b/)).toEqual([]));
 it("uses the three corner sizes, or a full round", () =>
   expect(breaking(/rounded(-[trblse]{1,2})?-(\[|sm\b|md\b|lg\b|xl\b|\dxl\b)/)).toEqual([]));
 /** 4, 8, 12, 16, 24, 32, 48 and 64px. */
@@ -39,4 +40,4 @@ it("has no column that is wider than a small phone", () => expect(breaking(/minm
 it("never flashes a loading line", () => expect(breaking(/<p(?![^>]*\blate\b)[^>]*>Loading…/)).toEqual([]));
 
 it("calls each thing by one name", () =>
-  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Docs"|[Cc]ontact us<|New ticket<|["(]Changelog/)).toEqual([]));
+  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Guides"|[Cc]ontact us<|New ticket<|["(]Changelog/)).toEqual([]));

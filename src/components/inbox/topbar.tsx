@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountDropdown } from "@/components/account-dropdown";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeButton } from "@/components/theme-toggle";
 import { iconButton, menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
@@ -79,7 +79,7 @@ export function Topbar() {
         <Suspense fallback={null}>
           <SupportSite />
         </Suspense>
-        <ThemeToggle />
+        <ThemeButton />
         <Suspense fallback={<span className="size-10" />}>
           <Account />
         </Suspense>

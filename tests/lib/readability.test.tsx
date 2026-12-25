@@ -36,15 +36,17 @@ it("keeps the header in view without covering what a link leads to", () => {
   expect(read("src/components/mobile-menu.tsx")).toMatch(/max-h-\[calc\(100dvh-[^\]]+\][^"]* overflow-y-auto/);
 });
 
-it("starts every docs page with its title, then the way to other guides", () => {
+it("starts every docs page with its title, then the bar to other guides and sections", () => {
   for (const page of ["page.tsx", "[topic]/page.tsx", "[topic]/[guide]/page.tsx"]) {
     const source = read(`src/app/docs/${page}`);
-    expect(source.indexOf("<PageHeader")).toBeGreaterThan(-1);
-    expect(source.indexOf("<BrowseDocs")).toBeGreaterThan(source.indexOf("<PageHeader"));
+    expect(source).toContain("<DocLayout");
+    expect(source).toContain("<PageHeader");
   }
-  const guide = read("src/app/docs/[topic]/[guide]/page.tsx");
-  expect(guide.indexOf("<Toc")).toBeGreaterThan(guide.indexOf("<BrowseDocs"));
-  expect(guide.indexOf("<Markdown")).toBeGreaterThan(guide.indexOf("<Toc"));
+  // The frame puts the title first, then the bar, then the contents list, then the text.
+  const frame = read("src/components/docs/doc-layout.tsx");
+  const order = ["{header}", "<DocsBar", "<Toc", "{children}"].map((part) => frame.indexOf(part));
+  expect(order).not.toContain(-1);
+  expect(order).toEqual(order.toSorted((a, b) => a - b));
 });
 
 it("keeps the lines of What's new and of search results short", () => {

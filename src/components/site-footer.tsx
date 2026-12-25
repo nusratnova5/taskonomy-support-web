@@ -5,7 +5,7 @@ const columns = [
   {
     title: "Help",
     links: [
-      { label: "Guides", href: "/docs" },
+      { label: "Docs", href: "/docs" },
       { label: "FAQ", href: "/faq" },
       { label: "Community", href: "/community" },
       { label: "What's new", href: "/changelog" },
@@ -32,7 +32,7 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border text-sm text-muted-foreground">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:grid-cols-3">
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="font-semibold text-foreground">{column.title}</p>
@@ -46,7 +46,7 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8">Taskonomy, a product of Brain Gig LLC</p>
+      <p className="mx-auto max-w-7xl px-4 pb-8">Taskonomy, a product of Brain Gig LLC</p>
     </footer>
   );
 }

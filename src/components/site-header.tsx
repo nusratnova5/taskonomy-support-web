@@ -3,7 +3,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountMenu, SignIn } from "@/components/account-menu";
-import { Topics } from "@/components/docs/topics-menu";
 import { GetHelp } from "@/components/get-help";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
@@ -37,7 +36,7 @@ function Person({ inline = false }: { inline?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background text-sm" style={{ viewTransitionName: "site-header" }}>
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
         {/* The two sides share the space equally, so the menu stays in the middle whatever they hold. */}
         <div className="flex flex-1">
           {/* One shape behind it all on hover: the logo and "Support" are one link. Grey, as green is for the menu. */}
@@ -52,10 +51,7 @@ export function SiteHeader() {
         </div>
         {/* Away from the logo, so "Support" does not read as the first link. */}
         <nav aria-label="Main" className="relative hidden items-center gap-1 lg:flex">
-          {/* Looks the same until the topics are here, so nothing moves. */}
-          <Suspense fallback={<NavLink href="/docs">Guides</NavLink>}>
-            <Topics />
-          </Suspense>
+          <NavLink href="/docs">Docs</NavLink>
           <NavLink href="/faq">FAQ</NavLink>
           <NavLink href="/community">Community</NavLink>
         </nav>
@@ -68,7 +64,7 @@ export function SiteHeader() {
           <div className="lg:hidden">
             <MobileMenu>
               <nav aria-label="Main" className="flex flex-col gap-1">
-                <NavLink href="/docs">Guides</NavLink>
+                <NavLink href="/docs">Docs</NavLink>
                 <NavLink href="/faq">FAQ</NavLink>
                 <NavLink href="/community">Community</NavLink>
               </nav>

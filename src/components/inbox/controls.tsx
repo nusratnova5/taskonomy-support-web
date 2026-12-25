@@ -44,7 +44,7 @@ export function FieldSelect({ ticketId, field, label, value, options, me, ownOnl
         items={options}
         onPick={(next) => next !== value && (!me || mayAssign(ownOnly, me, next, options)) && save(next)}
         disabled={busy}
-        className="flex items-center gap-2 rounded-control py-1 hover:bg-muted"
+        className="flex items-center gap-2 rounded-control py-1 hover:bg-tint"
         trigger={
           <>
             <span className="w-16 shrink-0 text-xs text-muted-foreground">{label}</span>
@@ -132,7 +132,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, ca
         panel="right-3 w-64"
         tip={assignee ? `Assigned to ${name}` : "Assign ticket"}
         tipSide="end"
-        className="flex h-8 items-center gap-2 rounded-full border border-border px-2 text-xs font-medium hover:bg-muted"
+        className="flex h-8 items-center gap-2 rounded-full border border-border px-2 text-xs font-medium hover:bg-tint"
         trigger={
           <>
             {assignee ? <Avatar name={name} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}

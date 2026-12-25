@@ -160,7 +160,7 @@ export function ForumFilters({ query, topics, children }: Props) {
       </div>
 
       {/* Dims only when the wait is long enough to notice, so quick results do not flicker. */}
-      <div aria-busy={pending} className={`transition-opacity duration-[160ms] ${pending ? "opacity-50 delay-200" : ""}`}>{children}</div>
+      <div aria-busy={pending} className={`transition-opacity duration-[120ms] ${pending ? "opacity-50 delay-200" : ""}`}>{children}</div>
     </>
   );
 }

@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { overline } from "@/components/ui/styles";
 
-/** Plain links; with script, the section being read is marked. */
-export function Toc({ items }: { items: { text: string; id: string }[] }) {
-  const nav = useRef<HTMLElement>(null);
+type Item = { text: string; id: string };
+
+/** The section being read, found with script. `offset` is the height of what sticks to the top of the window. */
+export function useCurrentSection(inside: RefObject<HTMLElement | null>, items: Item[], offset: number) {
   const [current, setCurrent] = useState("");
 
   useEffect(() => {
     // Looked up inside this guide: pages left earlier stay hidden in the document.
-    const article = nav.current?.closest("article");
+    const article = inside.current?.closest("article");
     if (!article) return;
     const seen = new Set<string>();
     const watcher = new IntersectionObserver(
@@ -21,19 +23,27 @@ export function Toc({ items }: { items: { text: string; id: string }[] }) {
         const first = items.find((item) => seen.has(item.id));
         if (first) setCurrent(first.id);
       },
-      // The top 64px are under the header.
-      { rootMargin: "-64px 0px -60% 0px" },
+      { rootMargin: `-${offset}px 0px -60% 0px` },
     );
     for (const item of items) {
       const heading = article.querySelector(`#${CSS.escape(item.id)}`);
       if (heading) watcher.observe(heading);
     }
     return () => watcher.disconnect();
-  }, [items]);
+  }, [inside, items, offset]);
+
+  return current;
+}
+
+/** Plain links; with script, the section being read is marked. */
+export function Toc({ items }: { items: Item[] }) {
+  const nav = useRef<HTMLElement>(null);
+  // The top 64px are under the header.
+  const current = useCurrentSection(nav, items, 64);
 
   return (
-    <nav ref={nav} aria-label="Contents" className="text-sm xl:sticky xl:top-22">
-      <p className="mb-2 font-semibold">On this page</p>
+    <nav ref={nav} aria-label="Contents" className="text-sm">
+      <p className={`mb-3 ${overline}`}>On this page</p>
       <ul className="border-l border-border">
         {items.map((item) => (
           <li key={item.id}>

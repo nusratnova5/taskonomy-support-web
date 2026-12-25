@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { pageTitle } from "@/components/ui/styles";
+import { AuthPanel } from "@/components/auth-panel";
+import { formLead, sectionTitle } from "@/components/ui/styles";
 import { getAgentRole } from "@/db/agents";
 import { getDb } from "@/db/client";
 import { requireUser } from "@/lib/auth/session";
-import { AccountPanels } from "./panels";
+import { PasswordForm } from "./forms";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
 export default function AccountPage() {
   return (
-    <section>
-      <h1 className={pageTitle}>Account</h1>
+    <AuthPanel title="Account">
       <Suspense fallback={<p className="mt-4 late">Loading…</p>}>
         <Account />
       </Suspense>
-    </section>
+    </AuthPanel>
   );
 }
 
@@ -26,9 +26,10 @@ async function Account() {
   if (await getAgentRole(getDb(), user.email)) redirect("/team/account");
   return (
     <>
-      <p className="mt-2 break-words text-muted-foreground">{user.email}</p>
-      <p className="mt-2 max-w-prose text-muted-foreground">This is your support account. A new password here does not change the one you use for Taskonomy itself.</p>
-      <AccountPanels user={user} />
+      <p className={`${formLead} break-words`}>{user.email}</p>
+      <p className={formLead}>This is your support account. A new password here does not change the one you use for Taskonomy itself.</p>
+      <h2 className={`mt-8 mb-4 ${sectionTitle}`}>Change password</h2>
+      <PasswordForm />
     </>
   );
 }

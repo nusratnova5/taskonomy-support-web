@@ -18,7 +18,7 @@ export function HideOnTeam({ children }: { children: ReactNode }) {
   );
 }
 
-const PUBLIC = "mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-16";
+const PUBLIC = "mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-16";
 
 function Current({ children }: { children: ReactNode }) {
   const path = usePathname();

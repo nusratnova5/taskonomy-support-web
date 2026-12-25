@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { FilePicker } from "@/components/file-picker";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
+import { formPanel } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { listTopics } from "@/db/topics";
 import { requireUser } from "@/lib/auth/session";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Get help", robots: { index: false } 
 
 export default function NewTicketPage({ searchParams }: PageProps<"/tickets/new">) {
   return (
-    <section className="mx-auto w-full max-w-160">
+    <section className={`${formPanel} max-w-lg`}>
       <Suspense fallback={<p className="late">Loading…</p>}>
         <NewTicket searchParams={searchParams} />
       </Suspense>

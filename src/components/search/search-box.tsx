@@ -146,7 +146,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
   return (
     <div className="relative text-left" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}>
       <Form action="/search" role="search" onSubmit={() => setOpen(false)}>
-        <div className="flex items-center gap-2 rounded-panel border border-input bg-surface py-2 pr-2 pl-4 transition duration-[160ms] hover:border-muted-foreground focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
+        <div className="flex items-center gap-2 rounded-panel border border-input bg-surface py-2 pr-2 pl-4 transition duration-[120ms] hover:border-muted-foreground focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
           <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -181,7 +181,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
       {shown && (
         <div className="search-results absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-panel border border-border bg-surface shadow-float">
           <div className="relative max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain">
-            <div ref={highlight} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bg-tint opacity-0 transition-[transform,height,opacity] duration-[160ms]" />
+            <div ref={highlight} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bg-tint opacity-0 transition-[transform,height,opacity] duration-[120ms]" />
             <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Results" className="relative">
               {hits.map((hit, index) => (
                 <li key={hit.href} id={`${id}-${index}`} role="option" aria-selected={index === active}>

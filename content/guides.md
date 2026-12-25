@@ -15,7 +15,7 @@ Sign in with your email and password, Google, or a passkey. New here? Create a f
 
 ![The form to create an account, with name, email and password](/guides/create-account.webp)
 
-1. Open [dash.taskonomy.app](https://dash.taskonomy.app/) and select **New here? Create an account**.
+1. Open the [Taskonomy app](https://dash.taskonomy.app/) and select **New here? Create an account**.
 2. Enter your **Full name**, **Email** and **Password**.
 3. Tick the box to agree to the terms, then select **Create account**.
 4. Open the email we send you and confirm your address.
@@ -1158,7 +1158,7 @@ Add Taskonomy to your home screen to open it like an app.
 
 #### iPhone and iPad
 
-1. Open [dash.taskonomy.app](https://dash.taskonomy.app/) in Safari.
+1. Open the [Taskonomy app](https://dash.taskonomy.app/) in Safari.
 2. Tap **Share**, then **Add to Home Screen**.
 3. Open Taskonomy from the new icon and sign in.
 
@@ -1166,7 +1166,7 @@ On an iPhone, you need to do this before you can get push notifications.
 
 #### Android
 
-1. Open [dash.taskonomy.app](https://dash.taskonomy.app/) in Chrome.
+1. Open the [Taskonomy app](https://dash.taskonomy.app/) in Chrome.
 2. Open the browser menu and tap **Add to Home screen** or **Install app**.
 3. Open Taskonomy from the new icon and sign in.
 

@@ -51,7 +51,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/team/reports">, "searc
         {facts.map(([name, value]) => (
           <Panel key={name}>
             <dt className="text-sm text-muted-foreground">{name}</dt>
-            <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+            <dd className="mt-1 text-xl font-semibold">{value}</dd>
           </Panel>
         ))}
       </dl>

@@ -11,8 +11,15 @@ export const overline = "text-xs font-semibold tracking-wide text-muted-foregrou
 export const formPanel = "mx-auto w-full rounded-panel border border-border bg-surface p-6 shadow-sm sm:p-8";
 /** The quiet line under a form title. */
 export const formLead = "mt-2 text-muted-foreground";
+/** A link inside a paragraph: the text keeps its colour and carries a thin line, so a sentence stays easy to read. On hover both turn brand green; the line a little paler, as thin text looks paler than a solid line of the same colour. */
+export const textLink = "underline decoration-input decoration-1 underline-offset-4 transition-colors duration-[120ms] hover:text-brand hover:decoration-brand/70";
+/** A key on the keyboard, in a sentence. */
+export const key = "rounded-control border border-border bg-muted px-1 font-mono text-sm";
 /** An inline link: brand coloured, underlined only on hover. */
 export const link = "font-medium text-brand underline-offset-4 hover:underline";
+
+/** A box that is a link: one hairline, and the line and a tint on hover. Give it its own padding. */
+export const cardLink = "rounded-panel border border-border transition-colors duration-[120ms] hover:border-input hover:bg-tint";
 
 /** A button that is only an icon. Give it `aria-label` and `data-tip`. */
 export const iconButton =

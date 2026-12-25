@@ -1,5 +1,6 @@
 /** Public reads. Every query here is limited to published content. */
 import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { intro } from "@/lib/content/intro";
 import type { Database } from "./client";
 import { articleRatings, articles, faqs, topics } from "./schema";
 
@@ -21,7 +22,7 @@ export async function navTopics(db: Database) {
 
 const guidesIn = (db: Database, topicId: number) =>
   db
-    .select({ slug: articles.slug, title: articles.title })
+    .select({ slug: articles.slug, title: articles.title, body: articles.body, updatedAt: articles.updatedAt })
     .from(articles)
     .where(and(eq(articles.topicId, topicId), published))
     .orderBy(asc(articles.position), asc(articles.title));
@@ -30,7 +31,14 @@ export async function getTopic(db: Database, slug: string) {
   const [topic] = await db.select().from(topics).where(eq(topics.slug, slug));
   if (!topic) return null;
   const list = await guidesIn(db, topic.id);
-  return list.length ? { slug: topic.slug, title: topic.title, articles: list } : null;
+  if (!list.length) return null;
+  return {
+    slug: topic.slug,
+    title: topic.title,
+    // The newest change to any guide in it.
+    updatedAt: new Date(Math.max(...list.map((guide) => guide.updatedAt.getTime()))),
+    articles: list.map(({ slug, title, body }) => ({ slug, title, about: intro(body) })),
+  };
 }
 
 export async function getArticle(db: Database, topicSlug: string, slug: string) {
@@ -53,7 +61,7 @@ export async function getArticle(db: Database, topicSlug: string, slug: string) 
     .from(articles)
     .where(and(eq(articles.topicId, row.topicId), ne(articles.id, row.id), published))
     .orderBy(asc(articles.position))
-    .limit(3);
+    .limit(5);
   return {
     id: row.id,
     title: row.title,

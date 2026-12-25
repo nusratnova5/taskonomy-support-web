@@ -12,10 +12,10 @@ it("gives the home page one link per topic and no guide list", () => {
   expect(html).not.toContain("Guide 0");
 });
 
-it("starts the breadcrumb at Guides", () => {
+it("starts the breadcrumb at Docs", () => {
   for (const page of ["src/app/docs/[topic]/page.tsx", "src/app/docs/[topic]/[guide]/page.tsx"]) {
     const source = readFileSync(page, "utf8");
-    expect(source).toContain('{ href: "/docs", label: "Guides" }');
+    expect(source).toContain('{ href: "/docs", label: "Docs" }');
     expect(source).not.toContain('label: "Support"');
   }
 });

@@ -42,7 +42,7 @@ export function ReplyBox({ ticketId, saved, isPublic, email }: { ticketId: numbe
               setKind(other);
               document.getElementById(`tab-${other}-${ticketId}`)?.focus();
             }}
-            className={`rounded-full px-3 py-1 font-semibold ${kind === name ? "bg-tint text-brand" : "text-muted-foreground hover:bg-muted"}`}
+            className={`rounded-full px-3 py-1 font-semibold ${kind === name ? "bg-tint text-brand" : "text-muted-foreground hover:bg-tint"}`}
           >
             {label}
           </button>

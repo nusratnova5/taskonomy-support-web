@@ -38,7 +38,7 @@ export default async function FaqPage() {
   const firstId = own[0]?.[1][0]?.id ?? single[0]?.id;
   const item = (faq: Faq, label?: string) => (
     <details key={faq.id} id={`faq-${faq.id}`} open={faq.id === firstId} className="fold group border-b border-border">
-      <summary className="flex cursor-pointer list-none items-center gap-3 py-4 text-base font-medium hover:text-brand [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 py-4 text-base font-semibold hover:text-brand [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           {label && <span className="mb-0.5 block text-xs font-normal text-muted-foreground">{label}</span>}
           {faq.question}
@@ -53,7 +53,7 @@ export default async function FaqPage() {
   return (
     <section>
       <OpenTarget />
-      <PageHeader titleClassName="lg:text-[2.5rem]" title="Frequently asked questions" description={<>Short answers to common questions. Select one to open it. Can’t find yours? <Link href={HELP} className="font-medium text-brand underline-offset-4 hover:underline">Get help</Link>.</>} />
+      <PageHeader titleClassName="lg:text-[2.5rem]" descriptionClassName="max-w-3xl sm:text-lg" title="Frequently asked questions" description={<>Short answers to common questions. Select one to open it. Can’t find yours? <Link href={HELP} className="font-medium text-brand underline-offset-4 hover:underline">Get help</Link>.</>} />
       <div className="mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
         {topics.length > 1 && <TopicNav topics={topics} />}
         <div className="min-w-0">

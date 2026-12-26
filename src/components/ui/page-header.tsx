@@ -9,9 +9,11 @@ type Props = {
   actions?: ReactNode;
   /** Added to the title, for a page that needs it larger. */
   titleClassName?: string;
+  /** Added to the line under the title. */
+  descriptionClassName?: string;
 };
 
-export function PageHeader({ title, description, crumbs, actions, titleClassName = "" }: Props) {
+export function PageHeader({ title, description, crumbs, actions, titleClassName = "", descriptionClassName = "" }: Props) {
   return (
     <header className="mb-6">
       {crumbs && (
@@ -28,7 +30,7 @@ export function PageHeader({ title, description, crumbs, actions, titleClassName
         <h1 className={`${pageTitle} ${titleClassName}`}>{title}</h1>
         {actions}
       </div>
-      {description && <p className="mt-2 text-muted-foreground">{description}</p>}
+      {description && <p className={`mt-2 text-muted-foreground ${descriptionClassName}`}>{description}</p>}
     </header>
   );
 }

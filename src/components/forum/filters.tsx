@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDown, ChevronDown, Search } from "lucide-react";
+import { ArrowUpDown, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useTransition, type ReactNode } from "react";
@@ -10,7 +10,6 @@ import { FORUM_SORTS, FORUM_SORT_LABEL, forumHref, type ForumQuery, type ForumSo
 
 /** Closed without an answer is rare, so it is only under All. */
 const TABS: (PublicStatus | undefined)[] = [undefined, "open", "answered", "solved"];
-const PAUSE = 350;
 
 const choice = "flex h-11 items-center gap-2 text-sm transition-colors duration-[120ms] hover:text-foreground";
 
@@ -21,30 +20,22 @@ type Props = {
   children: ReactNode;
 };
 
-/** Search, status, topic and sort. Every choice is also a link, and Enter searches, so it works without script. */
+/** Status, topic and sort. Every choice is also a link, so it works without script. Words to search for are found by the site search. */
 export function ForumFilters({ query, topics, children }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   // A choice shows as made at once, before its results arrive.
   const [shown, setShown] = useOptimistic(query);
-  const box = useRef<HTMLInputElement>(null);
   const tabs = useRef<HTMLElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Where the person is heading, so a second quick choice adds to the first.
   const wanted = useRef(query);
 
   useEffect(() => {
-    if (pending || timer.current !== undefined) return;
-    wanted.current = query;
-    // After Back, Forward or a link, the box follows the list. While someone types, it is left alone.
-    if (box.current && box.current.value.trim() !== query.q) box.current.value = query.q;
+    if (!pending) wanted.current = query;
   }, [query, pending]);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   function go(change: Partial<ForumQuery>, how: "push" | "replace" = "push") {
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    const next = { ...wanted.current, q: box.current?.value.trim() ?? "", ...change, page: 1 };
+    const next = { ...wanted.current, ...change, page: 1 };
     if (forumHref(next) === forumHref(wanted.current)) return;
     wanted.current = next;
     startTransition(() => {
@@ -53,13 +44,7 @@ export function ForumFilters({ query, topics, children }: Props) {
     });
   }
 
-  function typed() {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => go({}, "replace"), PAUSE);
-  }
-
   function clear() {
-    if (box.current) box.current.value = "";
     go({ q: "", topicId: undefined, status: undefined });
     // Clear goes away, so the focus moves to All. Not to the box: that would open a phone's keyboard.
     tabs.current?.querySelector("a")?.focus();
@@ -70,36 +55,7 @@ export function ForumFilters({ query, topics, children }: Props) {
 
   return (
     <>
-      <form
-        action="/community"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          go({});
-        }}
-        className="relative"
-      >
-        {shown.status && <input type="hidden" name="status" value={shown.status} />}
-        {shown.topicId && <input type="hidden" name="topic" value={shown.topicId} />}
-        {shown.sort !== "activity" && <input type="hidden" name="sort" value={shown.sort} />}
-        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          ref={box}
-          type="search"
-          name="q"
-          defaultValue={query.q}
-          maxLength={200}
-          autoComplete="off"
-          aria-label="Search questions"
-          placeholder="Search questions…"
-          // Half-composed text, as in Bangla or Japanese keyboards, is not searched for.
-          onChange={(event) => !(event.nativeEvent as InputEvent).isComposing && typed()}
-          onCompositionEnd={typed}
-          className="h-11 w-full rounded-field bg-muted pr-4 pl-8 placeholder:text-muted-foreground"
-        />
-      </form>
-
-      <div className="mt-2 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-b sm:border-border">
+      <div className="sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-b sm:border-border">
         <nav ref={tabs} aria-label="Status" className="flex gap-6 border-b border-border text-sm sm:border-0">
           {TABS.map((status) => {
             const current = shown.status === status;

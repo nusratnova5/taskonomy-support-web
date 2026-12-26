@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { ForumList } from "@/components/forum/card";
 import { ForumFilters } from "@/components/forum/filters";
 import { buttonClass } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
+import { pageTitle } from "@/components/ui/styles";
 import { getDb } from "@/db/client";
 import { listForum } from "@/db/forum";
 import { hit } from "@/db/rate-limit";
@@ -23,11 +23,25 @@ export async function generateMetadata({ searchParams }: PageProps<"/community">
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
 
+const ASK = "/tickets/new?visibility=public";
+
 export default function CommunityPage({ searchParams }: PageProps<"/community">) {
   return (
     <section>
-      <PageHeader title="Community" description={LEAD} actions={<Link href="/tickets/new?visibility=public" className={buttonClass()}>Ask the community</Link>} />
+      <header className="mb-10">
+        <div className="flex items-start justify-between gap-8">
+          <div>
+            <h1 className={`${pageTitle} lg:text-[2.5rem]`}>Community</h1>
+            <p className="mt-2 max-w-2xl text-muted-foreground sm:text-lg">{LEAD}</p>
+          </div>
+          <Link href={ASK} className={`${buttonClass()} mt-1 shrink-0 max-lg:hidden`}>Ask the community</Link>
+        </div>
+      </header>
       <List searchParams={searchParams} />
+      {/* Below the questions on a small or medium screen; from a large one it is beside the title. */}
+      <div className="mt-8 lg:hidden">
+        <Link href={ASK} className={`${buttonClass()} w-full sm:w-fit`}>Ask the community</Link>
+      </div>
     </section>
   );
 }
@@ -52,7 +66,7 @@ async function List({ searchParams }: Pick<PageProps<"/community">, "searchParam
       <p role="status" className={rows.length ? "sr-only" : "py-12 text-center text-muted-foreground"}>
         {rows.length ? `${rows.length}${more ? " or more" : ""} ${rows.length === 1 ? "question" : "questions"}` : empty}
       </p>
-      {rows.length > 0 && <ForumList rows={rows} now={new Date()} />}
+      {rows.length > 0 && <ForumList rows={rows} now={new Date()} rich />}
       {more && (
         <div className="mt-6 text-center">
           <Link href={forumHref({ ...query, page: query.page + 1 })} scroll={false} className={buttonClass("secondary")}>Load more</Link>

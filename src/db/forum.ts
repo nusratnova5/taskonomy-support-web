@@ -2,7 +2,7 @@
  * The public forum. Anyone can read what these return, so each one names its columns and starts
  * from `onForum()`. Never cached: a ticket made private must be gone at once.
  */
-import { and, desc, eq, exists, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, exists, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import { publicName, publicStatus, repliesClosed, type PublicStatus } from "@/lib/forum/public";
 import { FORUM_PAGE, type ForumQuery } from "@/lib/forum/query";
 import type { Database } from "./client";
@@ -22,6 +22,10 @@ export type ForumRow = {
   /** The latest reply from the team, and from a customer. */
   answered: Said;
   replied: Said;
+  /** Replies so far, not counting the question. */
+  replyCount: number;
+  /** The start of the question itself, as plain text. */
+  snippet: string;
 };
 
 /** The same split as `publicStatus`, as conditions. */
@@ -76,7 +80,8 @@ export async function listForum(db: Database, query: ForumQuery, size = FORUM_PA
     .orderBy(query.sort === "newest" ? desc(tickets.createdAt) : sql`(${lastActivity}) desc`, desc(tickets.id))
     .limit(limit + 1);
   const page = found.slice(0, limit);
-  const said = await latestReplies(db, page.map((row) => row.id));
+  const ids = page.map((row) => row.id);
+  const [said, extra] = await Promise.all([latestReplies(db, ids), counts(db, ids)]);
   return {
     rows: page.map((row) => ({
       id: row.id,
@@ -87,9 +92,41 @@ export async function listForum(db: Database, query: ForumQuery, size = FORUM_PA
       createdAt: row.createdAt,
       answered: said(row.id, true),
       replied: said(row.id, false),
+      replyCount: extra.get(row.id)?.replies ?? 0,
+      snippet: extra.get(row.id)?.snippet ?? "",
     })),
     more: found.length > limit,
   };
+}
+
+/** How many replies each question has, and how it begins. Only messages the public can read. */
+async function counts(db: Database, ids: number[]) {
+  const result = new Map<number, { replies: number; snippet: string }>();
+  if (!ids.length) return result;
+  const [totals, firsts] = await Promise.all([
+    db.select({ ticketId: ticketMessages.ticketId, n: count() }).from(ticketMessages).where(and(inArray(ticketMessages.ticketId, ids), shown())).groupBy(ticketMessages.ticketId),
+    db
+      .selectDistinctOn([ticketMessages.ticketId], { ticketId: ticketMessages.ticketId, body: sql<string>`left(${ticketMessages.body}, 400)` })
+      .from(ticketMessages)
+      .where(and(inArray(ticketMessages.ticketId, ids), shown()))
+      .orderBy(ticketMessages.ticketId, ticketMessages.id),
+  ]);
+  for (const id of ids) {
+    const total = totals.find((row) => row.ticketId === id)?.n ?? 0;
+    const body = firsts.find((row) => row.ticketId === id)?.body ?? "";
+    result.set(id, { replies: Math.max(total - 1, 0), snippet: plain(body) });
+  }
+  return result;
+}
+
+/** A line of plain text from a message that may hold links, lists and emphasis. */
+function plain(body: string) {
+  return body
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_>#~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
 }
 
 async function latestReplies(db: Database, ids: number[]) {

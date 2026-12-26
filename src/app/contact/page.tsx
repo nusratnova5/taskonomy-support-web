@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Clock, Mail, PenLine } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { formLead, formPanel, link, pageTitle, sectionTitle } from "@/components/ui/styles";
+import { SplitPage } from "@/components/split-page";
+import { formLead, link, sectionTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
@@ -12,6 +14,15 @@ import { topicOptions } from "@/lib/content/cached";
 import { submitContact } from "./actions";
 
 export const metadata: Metadata = { title: "Get help", description: "Write to the Taskonomy team, with or without an account." };
+
+const ASIDE = {
+  heading: "Tell us what is wrong",
+  points: [
+    { icon: PenLine, title: "Write it in your own words", text: "What you were trying to do, and what happened instead." },
+    { icon: Mail, title: "We reply by email", text: "A person from our team answers you there." },
+    { icon: Clock, title: "No account needed", text: "Sign in only if you want every answer in one place." },
+  ],
+};
 
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
@@ -23,8 +34,7 @@ export default async function ContactPage() {
   if (await getSessionUser()) redirect("/tickets/new");
   const topicList = await topicOptions();
   return (
-    <section className={`${formPanel} group max-w-lg`}>
-      <h1 className={pageTitle}>Get help</h1>
+    <SplitPage title="Get help" aside={ASIDE}>
       {/* Only for writing the message: once it is sent, the choice is made. */}
       <div className="group-has-[[data-sent]]:hidden">
         <p className={formLead}>Tell us what is wrong and a person from our team will reply by email.</p>
@@ -65,6 +75,6 @@ export default async function ContactPage() {
           <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
       </ActionForm>
-    </section>
+    </SplitPage>
   );
 }

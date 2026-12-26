@@ -3,8 +3,9 @@ import { preview, START, STOP, type Piece } from "@/lib/search/preview";
 import { asTitle, corrected, pagesFor, saysNothing, tsquery, wordsIn } from "@/lib/search/words";
 import type { Database } from "./client";
 import { searchLog } from "./schema";
+import { onForum, shown } from "./scope";
 
-export type Hit = { kind: "guide" | "faq" | "page"; title: string; href: string; topic: string; snippet: Piece[] };
+export type Hit = { kind: "guide" | "faq" | "question" | "page"; title: string; href: string; topic: string; snippet: Piece[] };
 
 const MAX_QUERY = 200;
 /** With only some of the words found, the first few are worth showing. */
@@ -71,6 +72,17 @@ async function find(db: Database, words: string[], join: "&" | "|"): Promise<Hit
       select 'faq', f.question, '/faq#faq-' || f.id, t.title, f.answer, ${rank(sql`f.search`)}, ${placed(sql`f.question`, sql`f.search`)}
       from faqs f join topics t on t.id = f.topic_id
       where f.status = 'published' and ${matches(sql`f.search`, sql`f.question || ' ' || f.answer`)}
+      union all
+      -- Questions on the public forum: the subject and every message the public can read. Nothing private gets in.
+      select 'question', tickets.subject, '/community/' || tickets.id, coalesce(qt.title, 'Community'), m.body, ${rank(sql`v.q`)}, ${placed(sql`tickets.subject`, sql`v.q`)}
+      from tickets
+      left join topics qt on qt.id = tickets.topic_id
+      cross join lateral (
+        select string_agg(ticket_messages.body, ' ' order by ticket_messages.id) as body
+        from ticket_messages where ticket_messages.ticket_id = tickets.id and ${shown()}
+      ) m
+      cross join lateral (select to_tsvector('english', tickets.subject || ' ' || coalesce(m.body, '')) as q) v
+      where ${onForum()} and m.body is not null and ${matches(sql`v.q`, sql`tickets.subject || ' ' || m.body`)}
       order by place, rank desc, title
       limit 20
     ) hits,

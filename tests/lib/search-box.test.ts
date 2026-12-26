@@ -11,9 +11,11 @@ it("moves through the results and back to the box", () => {
 
 it("chooses where Enter goes", () => {
   const hits = [{ href: "/docs/a/b" }];
-  expect(enterTarget({ query: "ti me", active: 0, hits, composing: false })).toBe("/docs/a/b");
-  expect(enterTarget({ query: " ti me ", active: -1, hits, composing: false })).toBe("/search?q=ti%20me");
-  expect(enterTarget({ query: "時間", active: 0, hits, composing: true })).toBeNull();
+  expect(enterTarget({ active: 0, hits, composing: false })).toBe("/docs/a/b");
+  // None chosen: the first result. No results: nowhere to go.
+  expect(enterTarget({ active: -1, hits: [{ href: "/docs/a/b" }, { href: "/docs/c/d" }], composing: false })).toBe("/docs/a/b");
+  expect(enterTarget({ active: -1, hits: [], composing: false })).toBeNull();
+  expect(enterTarget({ active: 0, hits, composing: true })).toBeNull();
 });
 
 it("ignores an answer for text no longer in the box", () => {

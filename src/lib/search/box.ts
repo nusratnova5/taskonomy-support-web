@@ -6,12 +6,13 @@ export function moveActive(active: number, key: "ArrowDown" | "ArrowUp", count: 
   return ((active + 1 + (key === "ArrowDown" ? 1 : -1) + places) % places) - 1;
 }
 
-type Enter = { query: string; active: number; hits: { href: string }[]; composing: boolean };
+type Enter = { active: number; hits: { href: string }[]; composing: boolean };
 
-export function enterTarget({ query, active, hits, composing }: Enter): string | null {
+/** The chosen result, or the first one when none is chosen. Nothing when there are no results. */
+export function enterTarget({ active, hits, composing }: Enter): string | null {
   // Enter while an input method is composing only picks the characters.
   if (composing) return null;
-  return hits[active]?.href ?? `/search?q=${encodeURIComponent(query.trim())}`;
+  return hits[active]?.href ?? hits[0]?.href ?? null;
 }
 
 export const isCurrent = (responseQuery: string, boxValue: string) => responseQuery === boxValue.trim();

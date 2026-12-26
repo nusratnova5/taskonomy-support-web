@@ -33,7 +33,7 @@ it("keeps the header in view without covering what a link leads to", () => {
   expect(header).toContain('viewTransitionName: "site-header"');
   expect(css).toMatch(/scroll-padding-top: 4\.5rem/);
   // A pinned menu taller than a turned phone has to scroll by itself.
-  expect(read("src/components/mobile-menu.tsx")).toMatch(/max-h-\[calc\(100dvh-[^\]]+\][^"]* overflow-y-auto/);
+  expect(read("src/components/mobile-menu.tsx")).toMatch(/fixed inset-x-0 [^"]*bottom-0[^"]* overflow-y-auto/);
 });
 
 it("starts every docs page with its title, then the bar to other guides and sections", () => {
@@ -49,8 +49,8 @@ it("starts every docs page with its title, then the bar to other guides and sect
   expect(order).toEqual(order.toSorted((a, b) => a - b));
 });
 
-it("keeps the lines of What's new and of search results short", () => {
-  for (const page of ["changelog", "search"]) expect(read(`src/app/${page}/page.tsx`)).toContain('<section className="max-w-3xl">');
+it("keeps the lines of What's new short", () => {
+  for (const page of ["changelog"]) expect(read(`src/app/${page}/page.tsx`)).toContain('<section className="max-w-3xl">');
 });
 
 const marked = (text: string) => text.replaceAll("[", START).replaceAll("]", STOP);

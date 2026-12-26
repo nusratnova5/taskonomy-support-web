@@ -1,6 +1,6 @@
 /** The type and control styles every page shares. See docs/design-system.md. */
 
-export const pageTitle = "text-title leading-tight font-bold tracking-tight text-balance break-words";
+export const pageTitle = "text-title leading-tight font-bold lg:text-[2.5rem] tracking-tight text-balance break-words";
 /** The space above each section of a page. */
 export const sectionGap = "mt-14 sm:mt-20";
 export const sectionTitle = "text-xl font-semibold tracking-tight sm:text-2xl";

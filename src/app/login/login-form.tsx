@@ -37,7 +37,7 @@ export function LoginForm({ next }: { next: string }) {
         </label>
         <button type="submit" disabled={busy} className={button}>Sign in</button>
       </form>
-      <p className="text-sm"><Link className={link} href="/forgot-password">Forgot password?</Link></p>
+      <p className="text-sm"><Link className={`${link} inline-block py-2`} href="/forgot-password">Forgot password?</Link></p>
       <p className="text-sm">No support account yet? <Link className={link} href="/signup">Create one</Link>.</p>
       <p className="text-sm">Cannot sign in? <Link className={link} href={HELP}>Get help without an account</Link>.</p>
     </div>

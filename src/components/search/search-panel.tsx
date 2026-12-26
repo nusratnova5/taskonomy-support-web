@@ -7,7 +7,7 @@ import { isMac, opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
 
 // An icon on small screens; from xl up a wide box that says what it does and which keys open it.
-const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-input px-3 max-lg:size-11 max-lg:border-transparent text-muted-foreground transition-colors duration-[120ms] hover:bg-tint xl:w-56 xl:justify-between";
+const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-input px-3 max-lg:size-11 lg:max-xl:size-10 max-xl:border-transparent max-xl:px-0 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint xl:w-56 xl:justify-between";
 const key = "hidden min-w-10 justify-center rounded-control border border-border bg-muted px-1 font-sans text-xs xl:inline-flex";
 
 /** The keys that open search on this computer. Empty until the page is in the browser, where it is known. */
@@ -47,8 +47,7 @@ function Panel() {
   return (
     <>
       {!home && (
-        // A plain link until the script has loaded.
-        <a href="/search" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={(event) => { event.preventDefault(); show(); }}>
+        <button type="button" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={show}>
           <span className="flex items-center gap-2">
             <Search aria-hidden className="size-4" />
             {/* The visible words are the name, so a voice command that says them works. Without them, the icon alone is named "Search". */}
@@ -56,7 +55,7 @@ function Panel() {
             <span className="sr-only xl:hidden">Search</span>
           </span>
           <kbd className={key}>{hint}</kbd>
-        </a>
+        </button>
       )}
       <dialog
         ref={dialog}

@@ -43,8 +43,29 @@ export function Markdown({ source }: { source: string }) {
             ) : (
               <a href={href} {...props}>{children}</a>
             ),
+          // A quote that begins with Tip, Note or Warning is a callout in its own colour.
+          blockquote: ({ node, ...props }) => {
+            const first = node?.children.find((child) => "tagName" in child && child.tagName === "p");
+            const word = first && "children" in first ? textOf(first as unknown as Node).trim().split(/[\s:]/)[0].toLowerCase() : "";
+            const kind = word === "warning" || word === "caution" ? "warning" : word === "note" || word === "important" ? "note" : word === "tip" ? "tip" : undefined;
+            return <blockquote data-callout={kind} {...props} />;
+          },
           // A paragraph that holds a picture becomes a plain block: the picture comes with a window that cannot sit inside a paragraph.
-          p: ({ node, ...props }) => (node?.children.some((child) => "tagName" in child && child.tagName === "img") ? <div {...props} /> : <p {...props} />),
+          p: ({ node, ...props }) => {
+            const picture = node?.children.find((child) => "tagName" in child && child.tagName === "img");
+            if (!picture) return <p {...props} />;
+            // A picture alone in its paragraph is a figure, captioned with its description.
+            const alone = node!.children.length === 1;
+            const alt = String((picture as { properties?: { alt?: unknown } }).properties?.alt ?? "");
+            return alone && alt ? (
+              <figure className="doc-figure">
+                <div {...props} />
+                <figcaption>{alt}</figcaption>
+              </figure>
+            ) : (
+              <div {...props} />
+            );
+          },
           // The node is left out, so it does not land on the page as an attribute. A picture can be opened larger.
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           img: ({ node: _node, ...props }) => <ZoomImage {...props} />,

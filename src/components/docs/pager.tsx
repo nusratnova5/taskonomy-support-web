@@ -10,11 +10,11 @@ function Side({ stop, label, next }: { stop: Stop; label: string; next?: boolean
     <Link
       href={stop.href}
       rel={next ? "next" : "prev"}
-      className={`group grid w-fit max-w-full items-center gap-x-1.5 gap-y-1 ${next ? "col-start-2 grid-cols-[1fr_auto] justify-self-end text-right" : "grid-cols-[auto_1fr]"}`}
+      className={`group grid w-full max-w-full items-center gap-x-2 gap-y-1 rounded-panel border border-border p-4 transition-colors duration-[120ms] hover:border-brand ${next ? "col-start-2 grid-cols-[1fr_auto] text-right" : "grid-cols-[auto_1fr]"}`}
     >
       <span className={`text-sm text-muted-foreground ${next ? "col-start-1" : "col-start-2"}`}>{label}</span>
-      <span title={stop.title} className={`row-start-2 truncate font-medium ${next ? "col-start-1" : "col-start-2"}`}>{stop.title}</span>
-      <Icon aria-hidden className={`row-start-2 size-4 shrink-0 self-center text-muted-foreground transition-colors group-hover:text-foreground ${next ? "col-start-2" : "col-start-1"}`} />
+      <span title={stop.title} className={`row-start-2 truncate font-medium transition-colors group-hover:text-brand ${next ? "col-start-1" : "col-start-2"}`}>{stop.title}</span>
+      <Icon aria-hidden className={`row-start-2 size-4 shrink-0 self-center text-muted-foreground transition-colors group-hover:text-brand ${next ? "col-start-2" : "col-start-1"}`} />
     </Link>
   );
 }
@@ -23,7 +23,7 @@ function Side({ stop, label, next }: { stop: Stop; label: string; next?: boolean
 export function Pager({ previous, next }: { previous?: Stop; next?: Stop }) {
   if (!previous && !next) return null;
   return (
-    <nav aria-label="Previous and next page" className="mt-8 grid grid-cols-2 gap-4 border-t border-border pt-6">
+    <nav aria-label="Previous and next page" className="mt-10 grid grid-cols-2 gap-4">
       {previous && <Side stop={previous} label="Previous" />}
       {next && <Side stop={next} label="Next" next />}
     </nav>

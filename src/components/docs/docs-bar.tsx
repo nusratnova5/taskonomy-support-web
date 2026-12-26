@@ -2,7 +2,6 @@
 
 import { ChevronDown, List } from "lucide-react";
 import { useRef } from "react";
-import { buttonClass } from "@/components/ui/button";
 import { closeDetails, dismiss } from "@/components/ui/details";
 import { overline } from "@/components/ui/styles";
 import { DRAWER } from "./sidebar";
@@ -19,17 +18,18 @@ export function DocsBar({ items = [] }: { items?: { text: string; id: string }[]
   const contents = items.length > 1;
   return (
     // 64px is the header; it covers the top of this bar, so the two never show a gap.
-    <div ref={bar} className={`docs-bar sticky top-16 z-10 mb-6 flex items-center gap-2 border-b border-border bg-background py-2 ${contents ? "xl:hidden" : "lg:hidden"}`}>
+    <div ref={bar} className={`docs-bar sticky top-16 z-10 mb-6 flex items-center gap-1 border-b border-border bg-background py-1 ${contents ? "xl:hidden" : "lg:hidden"}`}>
       <button
         type="button"
-        className={`${buttonClass("secondary")} shrink-0 lg:hidden`}
+        className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-control px-3 text-sm font-medium transition-colors duration-[120ms] hover:bg-tint lg:hidden"
         onClick={() => (document.getElementById(DRAWER) as HTMLDialogElement | null)?.showModal()}
       >
-        <List aria-hidden className="size-4" /> Browse guides
+        <List aria-hidden className="size-4 text-brand" /> Browse guides
       </button>
+      {contents && <span aria-hidden className="h-5 w-px shrink-0 bg-border lg:hidden" />}
       {contents && (
         <details className="pop group min-w-0 flex-1" {...dismiss}>
-          <summary className={`${buttonClass("secondary")} w-full cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`}>
+          <summary className="flex min-h-10 w-full cursor-pointer list-none items-center justify-between gap-2 rounded-control px-3 text-sm text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground [&::-webkit-details-marker]:hidden">
             <span className="truncate">{items.find((item) => item.id === current)?.text ?? "On this page"}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
           </summary>

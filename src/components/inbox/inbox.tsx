@@ -13,6 +13,7 @@ import type { Option } from "@/components/ui/select";
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
 import { BulkList } from "./bulk-list";
 import { Filters, type Choice } from "./filters";
+import { InboxPageLock } from "./page-lock";
 import { Shortcuts } from "./shortcuts";
 import { TicketPane } from "./ticket";
 import { Views } from "./views";
@@ -80,6 +81,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
 
   return (
     <div data-inbox-shell className="flex flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <InboxPageLock />
       <Shortcuts />
       {/* An open ticket brings its own heading. */}
       {!ticketId && <h1 className="sr-only">Team inbox</h1>}

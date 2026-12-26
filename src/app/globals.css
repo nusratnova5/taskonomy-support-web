@@ -79,7 +79,7 @@ body {
 
 /* On a wide screen the inbox fills the window and scrolls inside its own panes, so the page itself never scrolls into blank space. Other team pages scroll as usual. */
 @media (min-width: 64rem) {
-  html:has([data-inbox-shell]) { overflow: hidden; }
+  html[data-inbox] { overflow: hidden; }
 }
 
 /* The header stays in view (69px on phones), so whatever a link or the keyboard leads to stops below it. */
@@ -106,6 +106,15 @@ html { scroll-padding-top: 4.5rem; }
 .prose-content ul { list-style: disc; padding-left: 1.5rem; }
 .prose-content ol { list-style: decimal; padding-left: 1.5rem; }
 .prose-content li + li { margin-top: 0.25rem; }
+/* Steps and bullets carry the brand colour, so a list reads as a path. */
+.prose-content ol > li::marker { color: var(--brand); font-weight: 600; }
+.prose-content ul > li::marker { color: var(--brand); }
+/* A callout: a quote that starts with Tip, Note or Warning. Green by default; yellow for a note, red for a warning. */
+.prose-content blockquote { --callout: var(--brand); border-left: 3px solid var(--callout); background: color-mix(in srgb, var(--callout) 9%, transparent); border-radius: var(--radius-field); padding: 0.75rem 1rem; }
+.prose-content blockquote > * + * { margin-top: 0.5rem; }
+.prose-content blockquote[data-callout="note"] { --callout: var(--warning); }
+.prose-content blockquote[data-callout="warning"] { --callout: var(--danger); }
+.prose-content blockquote strong:first-child { color: var(--callout); }
 /* Keeps the text colour and carries a thin line, so a sentence stays easy to read. On hover both turn brand green. */
 .prose-content a { text-decoration: underline; text-decoration-color: var(--input); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 120ms, text-decoration-color 120ms; }
 .prose-content a:hover { color: var(--brand); text-decoration-color: color-mix(in srgb, var(--brand) 70%, transparent); }
@@ -121,9 +130,23 @@ html { scroll-padding-top: 4.5rem; }
 /* The text of a docs page, set like nextjs.org/docs: 28px lines, 20px between blocks, and headings in a lighter weight with room above. */
 .docs .prose-content { line-height: 1.75; }
 .docs .prose-content > * + * { margin-top: 1.25rem; }
-.docs .prose-content h2 { font-size: 1.5rem; line-height: 2rem; font-weight: 450; letter-spacing: -0.04em; margin-top: 3rem; }
+.docs .prose-content h2 { font-size: 1.5rem; line-height: 2rem; font-weight: 650; letter-spacing: -0.02em; margin-top: 3rem; }
 .docs .prose-content h2 + * { margin-top: 1.5rem; }
-.docs .prose-content h3 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 450; letter-spacing: -0.02em; margin-top: 2.5rem; }
+.docs .prose-content h3 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em; margin-top: 2.5rem; }
+/* The first paragraph is the opening line of the guide, so it reads as one. */
+.docs .prose-content > p:first-child { font-size: 1.125rem; line-height: 1.7; color: var(--muted-foreground); }
+/* A screenshot sits on a soft green ground with its description beneath, centred, so it never hangs off to one side. */
+.docs .prose-content .doc-figure { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.5rem 1rem 1rem; border-radius: var(--radius-panel); background: var(--tint); }
+.docs .prose-content .doc-figure figcaption { max-width: 36rem; text-align: center; font-size: 0.875rem; line-height: 1.5; color: var(--muted-foreground); }
+/* Steps: a numbered green circle for each, joined by a line, so a list of actions reads as a path. */
+.docs .prose-content ol { list-style: none; padding-left: 0; counter-reset: step; }
+.docs .prose-content ol > li { counter-increment: step; position: relative; padding-left: 2.75rem; min-height: 1.75rem; }
+.docs .prose-content ol > li + li { margin-top: 1rem; }
+.docs .prose-content ol > li::before { content: counter(step); position: absolute; left: 0; top: 0.0625rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px; background: var(--brand); color: var(--brand-foreground); font-size: 0.875rem; font-weight: 600; line-height: 1; }
+.docs .prose-content ol > li:not(:last-child)::after { content: ""; position: absolute; left: 0.8125rem; top: 2.0625rem; bottom: -0.9375rem; width: 2px; background: color-mix(in srgb, var(--brand) 25%, transparent); }
+/* The screenshots are light, so in the dark theme they are dimmed a little to cut the glare. */
+html:not(.light) .docs .prose-content img { filter: brightness(0.9); }
+.docs .prose-content img { box-shadow: 0 1px 2px oklch(0.2 0.02 155 / 0.06), 0 8px 24px oklch(0.2 0.02 155 / 0.08); }
 .docs .prose-content h3 + * { margin-top: 1rem; }
 /* Under a 17px title, so no larger than it. */
 :is(.changelog-entry, .fold) .prose-content h2 { font-size: 1.0625rem; line-height: 1.5rem; }

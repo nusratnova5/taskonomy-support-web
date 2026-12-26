@@ -31,7 +31,7 @@ export default function CommunityPage({ searchParams }: PageProps<"/community">)
       <header className="mb-10">
         <div className="flex items-start justify-between gap-8">
           <div>
-            <h1 className={`${pageTitle} lg:text-[2.5rem]`}>Community</h1>
+            <h1 className={pageTitle}>Community</h1>
             <p className="mt-2 max-w-2xl text-muted-foreground sm:text-lg">{LEAD}</p>
           </div>
           <Link href={ASK} className={`${buttonClass()} mt-1 shrink-0 max-lg:hidden`}>Ask the community</Link>

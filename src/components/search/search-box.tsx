@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, Search } from "lucide-react";
-import Form from "next/form";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
@@ -106,7 +105,11 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
     onDone?.();
     // The router does not announce a new "#" on the same page, so set it the browser's way.
     const [page, hash] = href.split("#");
-    if (hash && page === path) window.location.hash = hash;
+    if (hash && page === path) {
+      window.history.pushState(null, "", `#${hash}`);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      document.getElementById(hash)?.scrollIntoView();
+    }
   }
 
   function keys(event: KeyboardEvent<HTMLInputElement>) {
@@ -130,14 +133,17 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
       event.preventDefault();
       onDone();
     } else if (event.key === "Enter") {
-      const target = enterTarget({ query: value, active, hits, composing });
-      if (!target) return;
-      // Without a chosen row the form goes to the full search page by itself.
-      if (!hits[active]) return setOpen(false);
       event.preventDefault();
-      opened(target);
-      if (!target.includes("#") || target.split("#")[0] !== path) router.push(target);
+      go();
     }
+  }
+
+  /** Opens the chosen result, or the first when none is chosen. With no results there is nowhere to go. */
+  function go() {
+    const target = enterTarget({ active, hits, composing: false });
+    if (!target) return;
+    opened(target);
+    if (!target.includes("#") || target.split("#")[0] !== path) router.push(target);
   }
 
   const empty = latest?.state === "ok" && hits.length === 0;
@@ -145,7 +151,13 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
 
   return (
     <div className="relative text-left" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && close()}>
-      <Form action="/search" role="search" onSubmit={() => setOpen(false)}>
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          go();
+        }}
+      >
         <div className="flex items-center gap-2 rounded-panel border border-input bg-surface py-2 pr-2 pl-4 transition duration-[120ms] hover:border-muted-foreground focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-tint focus-within:shadow-float">
           <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
@@ -177,7 +189,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
             <span className="sr-only sm:not-sr-only">Search</span>
           </button>
         </div>
-      </Form>
+      </form>
       {shown && (
         <div className="search-results absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-panel border border-border bg-surface shadow-float">
           <div className="relative max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain">
@@ -204,7 +216,6 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
               {empty && <Link href={HELP} onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Get help from our team</Link>}
-              {latest?.state === "failed" && <Link href={`/search?q=${encodeURIComponent(typed)}`} onMouseDown={keepFocus} onClick={onDone} className="mt-1 inline-block text-brand underline">Use the full search page</Link>}
             </div>
           )}
         </div>

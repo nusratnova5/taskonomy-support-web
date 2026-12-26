@@ -1,6 +1,7 @@
 import { BookOpen, Inbox, Mail, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { pageTitle } from "@/components/ui/styles";
 
 type Point = { icon: LucideIcon; title: string; text: string };
 
@@ -41,7 +42,7 @@ export function SplitPage({ title, children, aside = SUPPORT }: { title: string;
       </aside>
       {/* `group`: the contact page hides its introduction once a message is sent. */}
       <section className="group mx-auto w-full max-w-md lg:mx-0 lg:max-w-lg">
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance break-words sm:text-4xl">{title}</h1>
+        <h1 className={pageTitle}>{title}</h1>
         {children}
       </section>
     </div>

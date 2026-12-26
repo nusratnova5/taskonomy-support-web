@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
+import { overline } from "@/components/ui/styles";
 import Link from "next/link";
 import { FeedbackDialog } from "./feedback-dialog";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -45,14 +46,14 @@ export function Toc({ items, ratedArticle }: { items: Item[]; ratedArticle?: num
 
   return (
     <nav ref={nav} aria-label="Contents" className="ml-0.5 text-sm">
-      <p className="mb-2 font-medium">On this page</p>
+      <p className={`${overline} mb-2`}>On this page</p>
       <ul className="ms-px py-3">
         {items.map((item) => (
           <li key={item.id} className="group/item">
             <a
               href={`#${item.id}`}
               aria-current={current === item.id ? "location" : undefined}
-              className={`block border-s py-1.5 pl-3.5 break-words transition-colors duration-[120ms] group-first/item:pt-0 group-last/item:pb-0 hover:text-foreground ${current === item.id ? "border-foreground text-foreground" : "border-foreground/10 text-muted-foreground"}`}
+              className={`block border-s-[3px] py-1.5 pl-3.5 break-words transition-colors duration-[120ms] group-first/item:pt-0 group-last/item:pb-0 hover:text-foreground ${current === item.id ? "border-brand font-semibold text-brand" : "border-foreground/10 text-muted-foreground"}`}
             >
               {item.text}
             </a>

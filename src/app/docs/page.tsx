@@ -1,11 +1,17 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { DocLayout } from "@/components/docs/doc-layout";
-import { TopicCard } from "@/components/topic-links";
-import { DocHeader } from "@/components/docs/doc-header";
-import { cardLink, overline, sectionGap, sectionTitle, textLink } from "@/components/ui/styles";
+import { DocCard, tile } from "@/components/docs/doc-card";
+import { DOC_LEAD, DOC_TITLE } from "@/components/docs/doc-header";
+import { StillStuck } from "@/components/still-stuck";
+import { TopicIcon } from "@/components/topic-icon";
+import { buttonClass } from "@/components/ui/button";
+import { sectionGap, sectionTitle } from "@/components/ui/styles";
 import { navTopics } from "@/lib/content/cached";
+import { groupTopics } from "@/lib/content/topic-groups";
+import { aboutTopic } from "@/lib/content/topics";
 
 const DESCRIPTION = "Guides for every part of Taskonomy, from signing in to sending your first invoice.";
 
@@ -21,32 +27,68 @@ const START = [
   { href: "/docs/getting-started/roles-permissions", title: "Roles and permissions", about: "Who can see and change what." },
 ];
 
-/** The topics in the menu, grouped by what people are doing. A topic the team adds later lands in "More". */
-const PARTS: { label: string; topics: string[] }[] = [
-  { label: "Start here", topics: ["getting-started", "account-and-security", "workspace"] },
-  { label: "Everyday work", topics: ["projects-and-tasks", "time-and-attendance", "people", "messages-and-docs", "apps-and-notifications"] },
-  { label: "Sales and money", topics: ["crm-and-meetings", "finance", "reports-and-notices", "settings-and-plans"] },
-];
-
 const CONTENTS = [
-  { id: "what", text: "What is Taskonomy?" },
   { id: "start", text: "Next steps" },
   { id: "topics", text: "Browse by topic" },
-  { id: "help", text: "Get help" },
+  { id: "what", text: "What is Taskonomy?" },
+  { id: "stuck", text: "Still stuck?" },
 ];
 
 export default async function DocsPage() {
   // Read for each visit (from cache), so the site builds without a database.
   await connection();
-  const topics = await navTopics();
-  const known = new Set(PARTS.flatMap((part) => part.topics));
-  const groups = [
-    ...PARTS.map((part) => ({ label: part.label, topics: part.topics.flatMap((slug) => topics.find((topic) => topic.slug === slug) ?? []) })),
-    { label: "More", topics: topics.filter((topic) => !known.has(topic.slug)) },
-  ].filter((group) => group.topics.length > 0);
+  const groups = groupTopics(await navTopics());
+  const header = (
+    <header className="mb-10 max-w-[45rem] rounded-panel bg-tint px-6 py-8 sm:px-10 sm:py-12">
+      <h1 className={DOC_TITLE}>Taskonomy Docs</h1>
+      <p className={`mt-3 ${DOC_LEAD}`}>{DESCRIPTION}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href={START[0].href} className={buttonClass()}>
+          Get started <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </div>
+    </header>
+  );
   return (
-    <DocLayout contents={CONTENTS} header={<DocHeader title="Taskonomy Docs" description={DESCRIPTION} />}>
-      <section aria-labelledby="what" className="max-w-3xl space-y-4 leading-relaxed">
+    <DocLayout contents={CONTENTS} header={header}>
+      <section aria-labelledby="start">
+        <h2 id="start" className={sectionTitle}>Next steps</h2>
+        <p className="mt-4 mb-6 max-w-3xl leading-relaxed">New here? These three get you going.</p>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {START.map((step, index) => (
+            <li key={step.href}>
+              <DocCard
+                href={step.href}
+                badge={<span className={`${tile} rounded-full bg-brand text-sm font-semibold text-brand-foreground`}>{index + 1}</span>}
+                title={step.title}
+                about={step.about}
+                foot="Read the guide"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="topics" className={sectionGap}>
+        <h2 id="topics" className={sectionTitle}>Browse by topic</h2>
+        {/* One grid in the order of the menu, so no row is left with a single card. */}
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+          {groups.flatMap((group) => group.topics).map((topic) => (
+            <li key={topic.slug}>
+              <DocCard
+                href={`/docs/${topic.slug}`}
+                badge={<TopicIcon slug={topic.slug} />}
+                title={topic.title}
+                about={aboutTopic(topic.slug)}
+                foot={`${topic.guides.length} ${topic.guides.length === 1 ? "guide" : "guides"}`}
+                compact
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="what" className={`${sectionGap} max-w-3xl space-y-4 leading-relaxed`}>
         <h2 id="what" className={sectionTitle}>What is Taskonomy?</h2>
         <p>
           Taskonomy is one workspace for the whole agency. Projects, tasks and time sit beside attendance and leave, and sales and finance
@@ -57,51 +99,7 @@ export default async function DocsPage() {
           In these guides, <strong>select</strong> means click or tap. Words in <strong>bold</strong> are the names you see on the screen, such as a button or a menu.
         </p>
       </section>
-
-      <section aria-labelledby="start" className={sectionGap}>
-        <h2 id="start" className={sectionTitle}>Next steps</h2>
-        <p className="mt-4 mb-6 max-w-3xl leading-relaxed">New here? These three get you going.</p>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {START.map((step) => (
-            <li key={step.href}>
-              <Link
-                href={step.href}
-                className={`${cardLink} flex h-full flex-col gap-2 p-4 sm:p-6`}
-              >
-                <span className="text-heading font-semibold">{step.title}</span>
-                <span className="text-sm text-muted-foreground">{step.about}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="topics" className={sectionGap}>
-        <h2 id="topics" className={sectionTitle}>Browse by topic</h2>
-        <div className="mt-6 space-y-8">
-          {groups.map((group) => (
-            <div key={group.label}>
-              <h3 className={`${overline} mb-3`}>{group.label}</h3>
-              <ul className="grid gap-4 md:grid-cols-2">
-                {group.topics.map((topic) => (
-                  <li key={topic.slug}>
-                    <TopicCard topic={topic} as="h4" />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="help" className={`${sectionGap} max-w-3xl space-y-4 leading-relaxed`}>
-        <h2 id="help" className={sectionTitle}>Get help</h2>
-        <p>
-          Can&rsquo;t find what you need? <Link href="/contact" className={textLink}>Write to our team</Link> and a person will help you. You can
-          also <Link href="/community" className={textLink}>see what other customers asked</Link>, or read the <Link href="/faq" className={textLink}>common questions</Link>.
-        </p>
-      </section>
-
+      <StillStuck />
     </DocLayout>
   );
 }

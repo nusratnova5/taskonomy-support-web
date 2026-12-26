@@ -53,8 +53,8 @@ export default async function FaqPage() {
   return (
     <section>
       <OpenTarget />
-      <PageHeader titleClassName="lg:text-[2.5rem]" descriptionClassName="max-w-3xl sm:text-lg" title="Frequently asked questions" description={<>Short answers to common questions. Select one to open it. Can’t find yours? <Link href={HELP} className="font-medium text-brand underline-offset-4 hover:underline">Get help</Link>.</>} />
-      <div className="mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+      <PageHeader descriptionClassName="max-w-3xl sm:text-lg" title="Frequently asked questions" description={<>Short answers to common questions. Select one to open it. Can’t find yours? <Link href={HELP} className="font-medium text-brand underline-offset-4 hover:underline">Get help</Link>.</>} />
+      <div className="mt-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
         {topics.length > 1 && <TopicNav topics={topics} />}
         <div className="min-w-0">
           {own.map(([topic, list]) => (

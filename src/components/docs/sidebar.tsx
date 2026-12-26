@@ -4,6 +4,9 @@ import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useId, useRef, useState } from "react";
+import { TopicGlyph } from "@/components/topic-icon";
+import { overline } from "@/components/ui/styles";
+import { groupTopics } from "@/lib/content/topic-groups";
 
 type Topic = { slug: string; title: string; guides: { slug: string; title: string }[] };
 
@@ -14,8 +17,12 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
   const [chosen, setChosen] = useState<{ path: string; open: Record<string, boolean> }>({ path, open: {} });
   if (chosen.path !== path) setChosen({ path, open: {} });
   return (
-    <ul>
-      {topics.map((topic) => {
+    <div className="space-y-5">
+      {groupTopics(topics).map((group) => (
+        <div key={group.label}>
+          <p className={`${overline} mb-1.5 px-2.5`}>{group.label}</p>
+          <ul>
+      {group.topics.map((topic) => {
         const here = path === `/docs/${topic.slug}` || path.startsWith(`/docs/${topic.slug}/`);
         const open = chosen.open[topic.slug] ?? here;
         const list = `${prefix}-guides-${topic.slug}`;
@@ -27,8 +34,9 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
               <Link
                 href={`/docs/${topic.slug}`}
                 aria-current={topicPage ? "page" : undefined}
-                className={`flex min-h-8 min-w-0 flex-1 items-center rounded-md py-1 pr-1 pl-2.5 break-words transition-colors duration-[120ms] hover:bg-muted ${topicPage ? "bg-muted" : ""}`}
+                className={`flex min-h-8 min-w-0 flex-1 items-center gap-2 py-1 pr-1 pl-3 break-words transition-colors duration-[120ms] hover:text-brand ${topicPage ? "font-semibold text-brand" : here ? "font-medium" : ""}`}
               >
+                <TopicGlyph slug={topic.slug} className="size-4 shrink-0 text-brand" />
                 {topic.title}
               </Link>
               <button
@@ -37,14 +45,14 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
                 aria-controls={list}
                 aria-label={`${topic.title} guides`}
                 onClick={() => setChosen({ path, open: { ...chosen.open, [topic.slug]: !open } })}
-                className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground"
+                className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[120ms] hover:text-brand"
               >
                 <ChevronDown aria-hidden className={`size-4 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
               </button>
             </div>
             <div id={list} data-closed={open ? undefined : ""} className="reveal">
               <div>
-                <ul className="ml-3">
+                <ul className="ml-4">
                   {topic.guides.map((guide) => {
                     const href = `/docs/${topic.slug}/${guide.slug}`;
                     return (
@@ -52,7 +60,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
                         <Link
                           href={href}
                           aria-current={path === href ? "page" : undefined}
-                          className={`flex min-h-8 items-center rounded-md py-1 pr-1 pl-2.5 transition-colors duration-[120ms] ${path === href ? "bg-muted" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                          className={`flex min-h-8 items-center border-s-[3px] py-1 pr-1 pl-3 transition-colors duration-[120ms] ${path === href ? "border-brand font-semibold text-brand" : "border-foreground/10 text-muted-foreground hover:text-foreground"}`}
                         >
                           {guide.title}
                         </Link>
@@ -65,7 +73,10 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
           </li>
         );
       })}
-    </ul>
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -91,7 +102,7 @@ export function Sidebar({ topics }: { topics: Topic[] }) {
   return (
     <>
       {/* Scrolls by itself when taller than the window. The padding leaves room for focus rings. */}
-      <div className="-m-1 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto p-1 lg:sticky lg:top-22 lg:block lg:pr-3">
+      <div className="-m-1 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto p-1 lg:sticky lg:top-22 lg:block lg:rounded-panel lg:bg-tint lg:p-3">
         <Nav topics={topics} />
       </div>
       {/* Beside the column, not inside it: hidden with it when a phone is turned, an open drawer would still block the page. */}

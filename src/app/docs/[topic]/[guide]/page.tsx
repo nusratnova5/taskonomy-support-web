@@ -1,4 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pager } from "@/components/docs/pager";
 import { DocLayout } from "@/components/docs/doc-layout";
@@ -10,7 +12,8 @@ import { sectionGap } from "@/components/ui/styles";
 import { article as getArticle, navTopics } from "@/lib/content/cached";
 import { day } from "@/lib/dates";
 import { headings } from "@/lib/content/headings";
-import { siteUrl } from "@/lib/site";
+import { buttonClass } from "@/components/ui/button";
+import { APP_URL, siteUrl } from "@/lib/site";
 import { intro } from "@/lib/content/intro";
 import { SEE_ALSO } from "@/lib/content/see-also";
 import { Rating } from "./rating";
@@ -36,6 +39,8 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   const article = await load(params);
   if (!article) notFound();
   const contents = headings(article.body);
+  // About 200 words a minute, and never less than one.
+  const minutes = Math.max(1, Math.round(article.body.split(/\s+/).length / 200));
   // Every guide in menu order, to find the one either side of this.
   const order = (await navTopics()).flatMap((topic) => topic.guides.map((guide) => ({ href: `/docs/${topic.slug}/${guide.slug}`, title: guide.title })));
   const here = `/docs/${article.topic.slug}/${(await params).guide}`;
@@ -77,6 +82,19 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
       header={
         <DocHeader
           title={article.title}
+          meta={
+            <>
+              <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-medium text-brand">{article.topic.title}</span>
+              <span>Updated {day(article.updatedAt)}</span>
+              <span>{minutes} min read</span>
+            </>
+          }
+          action={
+            <Link href={APP_URL} target="_blank" rel="noopener noreferrer" className={`${buttonClass()} w-full text-base sm:w-auto`}>
+              Open Taskonomy <ExternalLink aria-hidden className="size-4" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          }
           crumbs={[
             { href: "/docs", label: "Docs" },
             { href: `/docs/${article.topic.slug}`, label: article.topic.title },
@@ -86,7 +104,6 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(trail).replace(/</g, "\\u003c") }} />
       <Markdown source={article.body} />
-      <p className="mt-8 text-sm text-muted-foreground">Last updated {day(article.updatedAt)}</p>
       <Rating key={article.id} articleId={article.id} />
       {related.length > 0 && (
         <section aria-labelledby="related" className={sectionGap}>

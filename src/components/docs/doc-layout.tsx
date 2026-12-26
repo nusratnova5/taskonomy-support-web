@@ -14,7 +14,7 @@ export function DocLayout({ header, contents = [], ratedArticle, children }: { h
     <article className="docs grid min-w-0 items-start xl:grid-cols-[minmax(0,1fr)_15.5rem] xl:grid-rows-[auto_1fr] xl:gap-x-12">
       <div className="min-w-0 xl:col-start-1">{header}</div>
       <DocsBar items={contents} />
-      {contents.length > 1 && (
+      {contents.length > 0 && (
         <div className="hidden xl:sticky xl:top-22 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:block">
           <Toc items={contents} ratedArticle={ratedArticle} />
         </div>

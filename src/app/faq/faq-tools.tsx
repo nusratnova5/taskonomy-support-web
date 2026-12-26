@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { TopicGlyph } from "@/components/topic-icon";
+import { overline } from "@/components/ui/styles";
 
 export type FaqTopic = { id: string; label: string };
 
@@ -41,8 +43,9 @@ export function TopicNav({ topics }: { topics: FaqTopic[] }) {
   return (
     <nav
       aria-label="Topics"
-      className="-mx-4 mb-12 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:mx-0 lg:mb-0 lg:flex-col lg:gap-0 lg:self-start lg:overflow-visible lg:border-l lg:border-border lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+      className="-mx-4 mb-12 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:mx-0 lg:mb-0 lg:block lg:self-start lg:overflow-visible lg:rounded-panel lg:bg-tint lg:p-3 lg:pb-3 [&::-webkit-scrollbar]:hidden"
     >
+      <p className={`${overline} mb-1.5 px-2.5 max-lg:hidden`}>Topics</p>
       {topics.map((topic) => (
         <a
           key={topic.id}
@@ -59,17 +62,14 @@ export function TopicNav({ topics }: { topics: FaqTopic[] }) {
             window.history.replaceState(null, "", `#${topic.id}`);
           }}
           aria-current={active === topic.id ? "true" : undefined}
-          className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors duration-[120ms] lg:-ml-[2px] lg:block lg:min-h-0 lg:rounded-none lg:border-l-[3px] lg:py-1.5 lg:text-base lg:whitespace-normal ${
-            active === topic.id
-              ? "bg-tint text-brand lg:border-brand lg:bg-transparent lg:font-semibold lg:text-brand"
-              : "bg-muted text-muted-foreground hover:text-foreground lg:border-transparent lg:bg-transparent"
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap transition-colors duration-[120ms] lg:flex lg:min-h-8 lg:rounded-none lg:border-s-[3px] lg:bg-transparent lg:py-1 lg:pr-1 lg:pl-2.5 lg:text-base lg:whitespace-normal ${
+            active === topic.id ? "bg-brand/10 font-medium text-brand lg:border-brand lg:bg-transparent lg:font-semibold" : "bg-muted text-muted-foreground hover:text-foreground lg:border-foreground/10 lg:text-foreground lg:hover:text-brand"
           }`}
         >
+          <TopicGlyph slug={topic.id} className="size-4 shrink-0 text-brand max-lg:hidden" />
           {topic.label}
         </a>
       ))}
     </nav>
   );
 }
-
-/** Narrows the questions as you type. The questions are on the page already; this only hides the ones that do not match. */

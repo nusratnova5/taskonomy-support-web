@@ -18,6 +18,12 @@ const ICONS: Record<string, LucideIcon> = {
   "apps-and-notifications": Bell,
 };
 
+/** The bare icon, for a menu. */
+export function TopicGlyph({ slug, className }: { slug: string; className?: string }) {
+  const Icon = ICONS[slug] ?? BookOpen;
+  return <Icon aria-hidden className={className} />;
+}
+
 export function TopicIcon({ slug }: { slug: string }) {
   const Icon = ICONS[slug] ?? BookOpen;
   return (

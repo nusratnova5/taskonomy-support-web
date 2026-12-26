@@ -26,7 +26,7 @@ async function Known({ inline }: { inline: boolean }) {
 /** A visitor's links until we know who it is, so most people see nothing change. */
 function Person({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<><SignIn /><GetHelp full={inline} /></>}>
+    <Suspense fallback={<><SignIn inline={inline} /><GetHelp full={inline} /></>}>
       <Known inline={inline} />
     </Suspense>
   );
@@ -63,15 +63,15 @@ export function SiteHeader() {
           </div>
           <div className="lg:hidden">
             <MobileMenu>
-              <nav aria-label="Main" className="flex flex-col gap-1">
+              <nav aria-label="Main" className="flex flex-col [&_a]:h-14! [&_a]:rounded-none! [&_a]:border-b [&_a]:border-border [&_a]:px-1! [&_a]:text-lg [&_a]:font-medium [&_a:hover]:bg-transparent!">
                 <NavLink href="/docs">Docs</NavLink>
                 <NavLink href="/faq">FAQ</NavLink>
                 <NavLink href="/community">Community</NavLink>
               </nav>
-              <div className="flex flex-col gap-1 border-t border-border pt-2">
+              <div className="mt-auto flex flex-col gap-3 pt-6 [&_a]:min-h-12 [&_a]:text-base">
                 <Person inline />
               </div>
-              <div className="flex items-center justify-between border-t border-border pt-2 pl-3 text-muted-foreground">
+              <div className="flex items-center justify-between px-1 pt-2 text-sm text-muted-foreground">
                 Theme
                 <ThemeToggle />
               </div>

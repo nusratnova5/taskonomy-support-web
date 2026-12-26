@@ -7,7 +7,7 @@ import { isMac, opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
 
 // An icon on small screens; from xl up a wide box that says what it does and which keys open it.
-const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-input px-3 max-lg:size-11 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint xl:w-56 xl:justify-between";
+const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-input px-3 max-lg:size-11 max-lg:border-transparent text-muted-foreground transition-colors duration-[120ms] hover:bg-tint xl:w-56 xl:justify-between";
 const key = "hidden min-w-10 justify-center rounded-control border border-border bg-muted px-1 font-sans text-xs xl:inline-flex";
 
 /** The keys that open search on this computer. Empty until the page is in the browser, where it is known. */

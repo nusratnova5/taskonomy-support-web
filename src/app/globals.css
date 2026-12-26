@@ -84,6 +84,10 @@ body {
 
 /* The header stays in view (69px on phones), so whatever a link or the keyboard leads to stops below it. */
 html { scroll-padding-top: 4.5rem; }
+/* On large screens everything is rem-based, so raising the root size scales text, spacing and the page width together. */
+@media (width >= 96rem) { html { font-size: 112.5%; } }
+@media (width >= 120rem) { html { font-size: 125%; } }
+@media (width >= 160rem) { html { font-size: 150%; } }
 /* Where the docs bar is kept under the header, a link target also clears the bar. */
 @media (width < 80rem) { html:has(.docs-bar) { scroll-padding-top: 8rem; } }
 

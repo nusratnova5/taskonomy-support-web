@@ -9,12 +9,13 @@ import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { initials } from "@/lib/tickets/thread";
 
 /** A plain link: the one button in the header is "Get help". */
-export const SignIn = () => <NavLink href="/login">Sign in</NavLink>;
+export const SignIn = ({ inline = false }: { inline?: boolean } = {}) =>
+  inline ? <Link href="/login" className={buttonClass("secondary", true)}>Sign in</Link> : <NavLink href="/login">Sign in</NavLink>;
 
 /** `inline` lists the links flat, for the narrow-screen menu that is already a panel. */
 export async function AccountMenu({ inline = false }: { inline?: boolean } = {}) {
   const user = await getSessionUser();
-  if (!user) return <SignIn />;
+  if (!user) return <SignIn inline={inline} />;
   // The page itself still checks; this only decides whether to show the link.
   const role = await getSessionRole();
   // The team has no menu here: Account and Sign out live in the team area, so this is just the way back.

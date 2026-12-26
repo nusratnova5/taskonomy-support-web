@@ -7,9 +7,11 @@ type Props = {
   description?: ReactNode;
   crumbs?: { href: string; label: string }[];
   actions?: ReactNode;
+  /** Added to the title, for a page that needs it larger. */
+  titleClassName?: string;
 };
 
-export function PageHeader({ title, description, crumbs, actions }: Props) {
+export function PageHeader({ title, description, crumbs, actions, titleClassName = "" }: Props) {
   return (
     <header className="mb-6">
       {crumbs && (
@@ -23,7 +25,7 @@ export function PageHeader({ title, description, crumbs, actions }: Props) {
         </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className={pageTitle}>{title}</h1>
+        <h1 className={`${pageTitle} ${titleClassName}`}>{title}</h1>
         {actions}
       </div>
       {description && <p className="mt-2 text-muted-foreground">{description}</p>}

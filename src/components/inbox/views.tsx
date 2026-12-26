@@ -10,7 +10,7 @@ export function Views({ query, counts }: { query: InboxQuery; counts: Record<Vie
   return (
     <div className="relative flex items-center justify-between gap-2 px-3 pt-3">
       <Menu
-        label={`View: ${VIEW_LABEL[query.view]}, ${counts[query.view]} tickets`}
+        label={`View: ${VIEW_LABEL[query.view]}, ${counts[query.view]} ${counts[query.view] === 1 ? "ticket" : "tickets"}`}
         value={query.view}
         // A view starts clean: keeping filters would make its count look wrong.
         items={VIEWS.map((view) => ({ value: view, label: `${VIEW_LABEL[view]}  ·  ${counts[view]}`, href: inboxHref({ view, sort: query.sort }) }))}
@@ -18,6 +18,7 @@ export function Views({ query, counts }: { query: InboxQuery; counts: Record<Vie
         trigger={
           <>
             <span className="text-xl font-bold tracking-tight">{VIEW_LABEL[query.view]}</span>
+            {" "}
             <span className="text-sm text-muted-foreground tabular-nums">{counts[query.view]}</span>
             <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
           </>
@@ -25,10 +26,11 @@ export function Views({ query, counts }: { query: InboxQuery; counts: Record<Vie
       />
       <Link
         href={inboxHref({ view: unread ? "open" : "unread", sort: query.sort })}
-        aria-label={unread ? "Back to open tickets" : `Unread: ${counts.unread}`}
+        aria-label={unread ? "Show open tickets" : `Unread ${counts.unread}`}
         className={`${chip(unread || counts.unread > 0)} shrink-0`}
       >
         {unread ? "Show open" : "Unread"}
+        {!unread && counts.unread > 0 && " "}
         {!unread && counts.unread > 0 && <span className="font-bold tabular-nums">{counts.unread}</span>}
       </Link>
     </div>

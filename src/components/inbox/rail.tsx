@@ -84,6 +84,7 @@ function Column({ groups, path, unread, open }: Props & { open: boolean }) {
             <Link key={href} href={href} {...rest} aria-current={current ? "page" : undefined} className={`relative ${className} ${current ? "bg-brand/20 font-semibold text-white hover:bg-brand/20" : ""}`}>
               <Icon aria-hidden className="size-5 shrink-0" />
               {open && <Name>{label}</Name>}
+              {open && counted && " "}
               {counted && <Count unread={unread} className={`bg-white text-black ${open ? "ml-auto" : "absolute -top-1 -right-1"}`} />}
             </Link>
           );

@@ -65,12 +65,14 @@ async function SupportSite() {
 export function Topbar() {
   return (
     <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-3 text-sm sm:px-4">
-      <Link href="/team/inbox" className="flex items-center gap-2 rounded-control" aria-label="Team inbox">
+      <Link href="/team/inbox" className="flex items-center gap-2 rounded-control">
         <span className="flex size-7 items-center justify-center rounded-control bg-brand">
           <Image loading="eager" src="/brand/mark.webp" alt="" width={20} height={20} className="size-4 brightness-0 invert [html:not(.light)_&]:invert-0" />
         </span>
         <Image loading="eager" src="/brand/logo-black-sm.webp" alt="" width={116} height={28} className="hidden h-5 w-auto [.light_&]:block max-sm:[.light_&]:hidden" />
         <Image loading="eager" src="/brand/logo-light-sm.webp" alt="" width={116} height={28} className="h-5 w-auto max-sm:hidden [.light_&]:hidden" />
+        {/* The name is these words and then the role shown beside the logo, so it contains what is on screen. */}
+        <span className="sr-only">Team inbox</span>
         <Suspense fallback={null}>
           <Role />
         </Suspense>

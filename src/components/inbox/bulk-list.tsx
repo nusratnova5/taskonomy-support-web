@@ -116,7 +116,7 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
       {state.error && <p role="alert" className="px-3 text-sm text-danger">{state.error}</p>}
       {rows.length > 0 && (
         <div className="relative flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-6 cursor-pointer items-center gap-2">
             <input type="checkbox" className="size-4 accent-brand" checked={chosen.length >= all.length} onChange={(e) => setPicked(e.target.checked ? all : [])} />
             {chosen.length ? `${chosen.length} selected` : "Select all"}
           </label>

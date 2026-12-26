@@ -3,11 +3,13 @@
 import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useId, useRef, useState } from "react";
 
 type Topic = { slug: string; title: string; guides: { slug: string; title: string }[] };
 
 function Tree({ topics, path }: { topics: Topic[]; path: string }) {
+  // The menu is drawn twice, in the column and in the drawer, so each copy needs its own ids.
+  const prefix = useId();
   // What the person opened or closed by hand. Going to another page starts again from the topic they are in.
   const [chosen, setChosen] = useState<{ path: string; open: Record<string, boolean> }>({ path, open: {} });
   if (chosen.path !== path) setChosen({ path, open: {} });
@@ -16,7 +18,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
       {topics.map((topic) => {
         const here = path === `/docs/${topic.slug}` || path.startsWith(`/docs/${topic.slug}/`);
         const open = chosen.open[topic.slug] ?? here;
-        const list = `docs-guides-${topic.slug}`;
+        const list = `${prefix}-guides-${topic.slug}`;
         const topicPage = path === `/docs/${topic.slug}`;
         return (
           <li key={topic.slug}>

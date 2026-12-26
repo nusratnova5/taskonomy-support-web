@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { iconButton, quietField, toolButton } from "@/components/ui/styles";
 import { bulkChange, changeTicket, deleteTicket } from "@/app/team/actions";
 import { Avatar } from "@/components/ui/avatar";
+import { initials } from "@/lib/tickets/thread";
 import { Menu } from "@/components/ui/menu";
 import type { Option } from "@/components/ui/select";
 import { handOverQuestion, PRIORITY_OPTIONS, STATUS_OPTIONS } from "@/lib/tickets/rules";
@@ -124,7 +125,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, ca
       <span className="ml-auto" />
       {state.error && <p role="alert" className="text-xs text-danger">{state.error}</p>}
       <Menu
-        label={`Assignee: ${name}`}
+        label={assignee ? `${initials(name)} ${name}, assignee` : "Assign ticket"}
         value={assignee}
         items={people}
         onPick={(value) => value !== assignee && mayAssign(ownOnly, me, value, people) && save("assignee", value, assignee)}
@@ -136,6 +137,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, ca
         trigger={
           <>
             {assignee ? <Avatar name={name} className="size-5 text-2xs" /> : <UserPlus aria-hidden className="size-4" />}
+            {assignee && " "}
             <span className="max-w-24 truncate @max-lg:sr-only">{assignee ? name : "Assign"}</span>
           </>
         }

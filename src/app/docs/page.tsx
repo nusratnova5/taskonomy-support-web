@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { DocLayout } from "@/components/docs/doc-layout";
 import { TopicCard } from "@/components/topic-links";
-import { PageHeader } from "@/components/ui/page-header";
+import { DocHeader } from "@/components/docs/doc-header";
 import { cardLink, overline, sectionGap, sectionTitle, textLink } from "@/components/ui/styles";
 import { navTopics } from "@/lib/content/cached";
 
@@ -45,7 +45,7 @@ export default async function DocsPage() {
     { label: "More", topics: topics.filter((topic) => !known.has(topic.slug)) },
   ].filter((group) => group.topics.length > 0);
   return (
-    <DocLayout contents={CONTENTS} header={<PageHeader title="Taskonomy Docs" description={DESCRIPTION} />}>
+    <DocLayout contents={CONTENTS} header={<DocHeader title="Taskonomy Docs" description={DESCRIPTION} />}>
       <section aria-labelledby="what" className="max-w-3xl space-y-4 leading-relaxed">
         <h2 id="what" className={sectionTitle}>What is Taskonomy?</h2>
         <p>

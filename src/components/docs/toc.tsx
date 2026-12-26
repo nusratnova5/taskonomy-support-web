@@ -1,7 +1,9 @@
 "use client";
 
+import { MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { FeedbackDialog } from "./feedback-dialog";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { overline } from "@/components/ui/styles";
 
 type Item = { text: string; id: string };
 
@@ -36,27 +38,34 @@ export function useCurrentSection(inside: RefObject<HTMLElement | null>, items: 
 }
 
 /** Plain links; with script, the section being read is marked. */
-export function Toc({ items }: { items: Item[] }) {
+export function Toc({ items, ratedArticle }: { items: Item[]; ratedArticle?: number }) {
   const nav = useRef<HTMLElement>(null);
   // The top 64px are under the header.
   const current = useCurrentSection(nav, items, 64);
 
   return (
-    <nav ref={nav} aria-label="Contents" className="text-sm">
-      <p className={`mb-3 ${overline}`}>On this page</p>
-      <ul className="border-l border-border">
+    <nav ref={nav} aria-label="Contents" className="ml-0.5 text-sm">
+      <p className="mb-2 font-medium">On this page</p>
+      <ul className="ms-px py-3">
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="group/item">
             <a
               href={`#${item.id}`}
               aria-current={current === item.id ? "location" : undefined}
-              className={`-ml-px block border-l-2 py-1 pl-3 break-words hover:text-brand ${current === item.id ? "border-brand text-brand" : "border-transparent text-muted-foreground"}`}
+              className={`block border-s py-1.5 pl-3.5 break-words transition-colors duration-[120ms] group-first/item:pt-0 group-last/item:pb-0 hover:text-foreground ${current === item.id ? "border-foreground text-foreground" : "border-foreground/10 text-muted-foreground"}`}
             >
               {item.text}
             </a>
           </li>
         ))}
       </ul>
+      <div className="mt-4 border-t border-border pt-4">
+        {/* Only on a guide, which has something to rate. */}
+        {ratedArticle !== undefined && <FeedbackDialog articleId={ratedArticle} />}
+        <Link href="/contact" className="flex min-h-8 items-center gap-2 text-muted-foreground transition-colors duration-[120ms] hover:text-foreground">
+          <MessageCircle aria-hidden className="size-4" /> Ask the support team
+        </Link>
+      </div>
     </nav>
   );
 }

@@ -4,7 +4,7 @@ import { Pager } from "@/components/docs/pager";
 import { DocLayout } from "@/components/docs/doc-layout";
 import { Markdown } from "@/components/markdown";
 import { StillStuck } from "@/components/still-stuck";
-import { PageHeader } from "@/components/ui/page-header";
+import { DocHeader } from "@/components/docs/doc-header";
 import { RowLink } from "@/components/ui/row-link";
 import { sectionGap } from "@/components/ui/styles";
 import { article as getArticle, navTopics } from "@/lib/content/cached";
@@ -73,8 +73,9 @@ export default async function GuidePage({ params }: Pick<Props, "params">) {
   return (
     <DocLayout
       contents={contents}
+      ratedArticle={article.id}
       header={
-        <PageHeader
+        <DocHeader
           title={article.title}
           crumbs={[
             { href: "/docs", label: "Docs" },

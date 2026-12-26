@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   // A self-contained server for the Docker image.
   output: "standalone",
   // Lets other devices on the network use the dev server, at the address in NEXT_PUBLIC_SITE_URL.
-  allowedDevOrigins: process.env.NEXT_PUBLIC_SITE_URL ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname] : [],
+  // Any address on a home or office network (192.168.x.x) is allowed too, so a phone on the same Wi-Fi works as the address changes.
+  allowedDevOrigins: [...(process.env.NEXT_PUBLIC_SITE_URL ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname] : []), "192.168.*.*"],
   // The team area used to live at /admin.
   redirects: async () => [
     { source: "/admin/team", destination: "/team/members", permanent: true },

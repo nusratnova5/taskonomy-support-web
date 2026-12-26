@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pager } from "@/components/docs/pager";
 import { DocLayout } from "@/components/docs/doc-layout";
-import { PageHeader } from "@/components/ui/page-header";
+import { DocHeader } from "@/components/docs/doc-header";
 import { cardLink, sectionTitle } from "@/components/ui/styles";
 import { beforeTopic, introTopic } from "@/lib/content/topics";
 import { navTopics, topic as getTopic } from "@/lib/content/cached";
@@ -28,7 +28,7 @@ export default async function TopicPage({ params }: Pick<PageProps<"/docs/[topic
   const note = beforeTopic(topic.slug);
   const contents = note ? [{ id: "before", text: "Before you start" }, { id: "guides", text: "Guides in this section" }] : [];
   return (
-    <DocLayout contents={contents} header={<PageHeader title={topic.title} description={introTopic(topic.slug)} crumbs={[{ href: "/docs", label: "Docs" }]} />}>
+    <DocLayout contents={contents} header={<DocHeader title={topic.title} description={introTopic(topic.slug)} crumbs={[{ href: "/docs", label: "Docs" }]} />}>
       {note && (
         <section aria-labelledby="before" className="mb-8 max-w-3xl space-y-4 leading-relaxed">
           <h2 id="before" className={sectionTitle}>Before you start</h2>

@@ -10,7 +10,8 @@ import { explain, rate } from "./actions";
 
 const FAILED = "We could not save that. Please try again.";
 
-export function Rating({ articleId }: { articleId: number }) {
+/** `popup`: shown inside a dialog, so it has no rule above it and is not the target of the "Give feedback" link. */
+export function Rating({ articleId, popup = false }: { articleId: number; popup?: boolean }) {
   const [message, setMessage] = useState("");
   /** Asked after a "No", until it is answered. */
   const [asking, setAsking] = useState(false);
@@ -37,7 +38,7 @@ export function Rating({ articleId }: { articleId: number }) {
   }
 
   return (
-    <div className="mt-8 border-t border-border pt-6">
+    <div {...(popup ? {} : { id: "feedback" })} className={popup ? "" : "mt-8 scroll-mt-24 border-t border-border pt-6"}>
       <div className="flex flex-wrap items-center gap-3">
         <p className="font-semibold">Was this helpful?</p>
         {[true, false].map((helpful) => (

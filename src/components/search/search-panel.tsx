@@ -48,10 +48,12 @@ function Panel() {
     <>
       {!home && (
         // A plain link until the script has loaded.
-        <a href="/search" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={(event) => { event.preventDefault(); show(); }}>
+        <a href="/search" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={(event) => { event.preventDefault(); show(); }}>
           <span className="flex items-center gap-2">
             <Search aria-hidden className="size-4" />
+            {/* The visible words are the name, so a voice command that says them works. Without them, the icon alone is named "Search". */}
             <span className="hidden xl:inline">Search…</span>
+            <span className="sr-only xl:hidden">Search</span>
           </span>
           <kbd className={key}>{hint}</kbd>
         </a>

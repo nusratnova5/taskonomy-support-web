@@ -200,7 +200,7 @@ function AccessForm({ editing }: { editing?: Member }) {
           <p className="mt-1 text-sm text-muted-foreground">Everyone can use the inbox. Admins can open every page.</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {TEAM_PAGES.map((page) => (
-              <label key={page.key} className="flex items-center gap-2 text-sm">
+              <label key={page.key} className="flex min-h-6 cursor-pointer items-center gap-2 text-sm">
                 <input type="checkbox" name="pages" value={page.key} defaultChecked={editing?.pages.includes(page.key)} className="size-4" />
                 {page.label}
               </label>

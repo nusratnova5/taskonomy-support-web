@@ -28,6 +28,12 @@ function Current({ children }: { children: ReactNode }) {
     const frame = requestAnimationFrame(() => setSettled(path));
     return () => cancelAnimationFrame(frame);
   }, [path]);
+  // A safety net for scrolling: on a new page, nothing left over from the last one may hold the page still.
+  // An open dialog in a page already left would keep the whole document blocked, and the inbox's lock must not outlive the inbox.
+  useEffect(() => {
+    for (const dialog of document.querySelectorAll("dialog[open]")) (dialog as HTMLDialogElement).close();
+    if (!isTeam(path)) document.documentElement.removeAttribute("data-inbox");
+  }, [path]);
   return (
     <main id="main" className={isTeam(path) ? "flex w-full flex-1 flex-col" : PUBLIC}>
       {/* A short crossfade to another page; header and footer stay still. A change within a page, such as a filter or a like, must not fade all of it. */}

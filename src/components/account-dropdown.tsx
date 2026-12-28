@@ -17,7 +17,7 @@ export function AccountDropdown({ initials, children }: { initials: string; chil
       <div
         tabIndex={-1}
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest("a,button")) closeDetails(event.currentTarget);
+          if ((event.target as HTMLElement).closest("a,button:not([aria-pressed])")) closeDetails(event.currentTarget);
         }}
         className="absolute right-0 top-full z-20 mt-2 w-60 rounded-field border border-border bg-surface p-1 text-sm text-foreground shadow-float"
       >

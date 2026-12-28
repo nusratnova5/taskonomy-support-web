@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { AccountDropdown } from "@/components/account-dropdown";
 import { NavLink } from "@/components/nav-link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { menuItem } from "@/components/ui/styles";
 import { signOut } from "@/lib/auth/actions";
@@ -42,6 +43,10 @@ export async function AccountMenu({ inline = false }: { inline?: boolean } = {})
     <AccountDropdown initials={initials(name)}>
       <div className="mb-1 truncate border-b border-border px-3 py-2 text-muted-foreground">{user.email}</div>
       {links}
+      <div className="mt-1 flex items-center justify-between border-t border-border px-3 pt-2 pb-1 text-muted-foreground">
+        Theme
+        <ThemeToggle />
+      </div>
     </AccountDropdown>
   );
 }

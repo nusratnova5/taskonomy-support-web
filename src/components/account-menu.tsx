@@ -9,7 +9,7 @@ import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { initials } from "@/lib/tickets/thread";
 
-/** A plain link: the one button in the header is "Contact us". */
+/** A plain link: the one button in the header is "Contact". */
 export const SignIn = ({ inline = false }: { inline?: boolean } = {}) =>
   inline ? <Link href="/login" className={buttonClass("secondary", true)}>Sign in</Link> : <NavLink href="/login">Sign in</NavLink>;
 

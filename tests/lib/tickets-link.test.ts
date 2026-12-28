@@ -30,7 +30,7 @@ describe("the link beside the way back to the team area", () => {
   });
 });
 
-describe("Contact us", () => {
+describe("Contact", () => {
   it("is there for visitors and customers", async () => {
     expect(await HelpLink({})).not.toBeNull();
     state.user = null;

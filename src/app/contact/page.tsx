@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Clock, Mail, PenLine } from "lucide-react";
-import { buttonClass } from "@/components/ui/button";
-import { SplitPage } from "@/components/split-page";
-import { formLead, link, sectionTitle } from "@/components/ui/styles";
+import { formLead, link, pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
@@ -14,15 +11,6 @@ import { topicOptions } from "@/lib/content/cached";
 import { submitContact } from "./actions";
 
 export const metadata: Metadata = { title: "Contact us", description: "Write to the Taskonomy team, with or without an account." };
-
-const ASIDE = {
-  heading: "Tell us what is wrong",
-  points: [
-    { icon: PenLine, title: "Write it in your own words", text: "What you were trying to do, and what happened instead." },
-    { icon: Mail, title: "We reply by email", text: "A person from our team answers you there." },
-    { icon: Clock, title: "No account needed", text: "Sign in only if you want every answer in one place." },
-  ],
-};
 
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
@@ -34,15 +22,14 @@ export default async function ContactPage() {
   if (await getSessionUser()) redirect("/tickets/new");
   const topicList = await topicOptions();
   return (
-    <SplitPage title="Contact us" aside={ASIDE}>
-      {/* Only for writing the message: once it is sent, the choice is made. */}
+    // `group`: the introduction is hidden once a message is sent.
+    <section className="group mx-auto w-full max-w-md py-6 sm:py-12">
+      <h1 className={pageTitle}>Contact us</h1>
       <div className="group-has-[[data-sent]]:hidden">
-        <p className={formLead}>Tell us what is wrong and a person from our team will reply by email.</p>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-field bg-tint p-4">
-          <p className="min-w-0 flex-1 basis-56 text-sm"><span className="font-medium">Do you have a support account?</span> Sign in to see all your questions and answers in one place.</p>
-          <Link href="/login?next=/tickets/new" className={buttonClass("secondary")}>Sign in</Link>
-        </div>
-        <h2 className={`mt-8 mb-4 ${sectionTitle}`}>No account? Write to us here</h2>
+        <p className={formLead}>Tell us what went wrong. A person from our team replies by email, and you do not need an account.</p>
+        <p className="mt-2 mb-8 text-sm text-muted-foreground">
+          Already have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions in one place.
+        </p>
       </div>
       <ActionForm
         action={submitContact}
@@ -55,17 +42,19 @@ export default async function ContactPage() {
           </>
         }
       >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            Name
+            <input name="name" required maxLength={100} autoComplete="name" className={field} />
+          </label>
+          <label className="block">
+            Email
+            <input type="email" name="email" required maxLength={200} autoComplete="email" className={field} />
+          </label>
+        </div>
         <label className="block">
-          Your name
-          <input name="name" required maxLength={100} autoComplete="name" className={field} />
-        </label>
-        <label className="block">
-          Your email, so we can reply
-          <input type="email" name="email" required maxLength={200} autoComplete="email" className={field} />
-        </label>
-        <label className="block">
-          What do you need help with?
-          <textarea name="message" required rows={6} maxLength={5000} placeholder="What were you trying to do? What happened instead?" className={field} />
+          How can we help?
+          <textarea name="message" required rows={5} maxLength={5000} placeholder="What were you trying to do? What happened instead?" className={field} />
         </label>
         <label className="block">
           Topic (optional)
@@ -75,6 +64,6 @@ export default async function ContactPage() {
           <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
       </ActionForm>
-    </SplitPage>
+    </section>
   );
 }

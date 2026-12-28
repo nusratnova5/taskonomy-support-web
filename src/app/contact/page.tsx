@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { SplitPage } from "@/components/split-page";
 import { link } from "@/components/ui/styles";
@@ -26,8 +25,8 @@ export const instant = false;
 export default async function ContactPage() {
   // Read for each visit (from cache), so the site builds without a database.
   await connection();
-  // Someone who is signed in follows the answer on the site, so they need not fill in who they are.
-  if (await getSessionUser()) redirect("/tickets/new");
+  // Someone who is signed in still gets the contact form, with who they are filled in.
+  const user = await getSessionUser();
   const topicList = await topicOptions();
   return (
     <SplitPage
@@ -49,11 +48,11 @@ export default async function ContactPage() {
       >
         <label className="block">
           Name
-          <input name="name" required maxLength={100} autoComplete="name" className={field} />
+          <input name="name" required maxLength={100} autoComplete="name" defaultValue={user?.name ?? ""} className={field} />
         </label>
         <label className="block">
           Email
-          <input type="email" name="email" required maxLength={200} autoComplete="email" className={field} />
+          <input type="email" name="email" required maxLength={200} autoComplete="email" defaultValue={user?.email ?? ""} className={field} />
         </label>
         <label className="block">
           How can we help?

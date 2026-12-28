@@ -34,7 +34,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
               <Link
                 href={`/docs/${topic.slug}`}
                 aria-current={topicPage ? "page" : undefined}
-                className={`flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-control py-1 pr-2 pl-3 break-words transition-colors duration-[120ms] hover:bg-brand/10 hover:text-brand ${topicPage ? "font-semibold text-brand" : here ? "font-medium" : ""}`}
+                className={`flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-control py-1 pr-2 pl-3 break-words transition-colors duration-[120ms] hover:bg-border hover:text-brand ${topicPage ? "font-semibold text-brand" : here ? "font-medium" : ""}`}
               >
                 <TopicGlyph slug={topic.slug} className="size-4 shrink-0 text-brand" />
                 {topic.title}
@@ -45,7 +45,7 @@ function Tree({ topics, path }: { topics: Topic[]; path: string }) {
                 aria-controls={list}
                 aria-label={`${topic.title} guides`}
                 onClick={() => setChosen({ path, open: { ...chosen.open, [topic.slug]: !open } })}
-                className="flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-brand/10 hover:text-brand"
+                className="flex size-8 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-border hover:text-brand"
               >
                 <ChevronDown aria-hidden className={`size-4 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
               </button>

@@ -2,6 +2,7 @@
 
 import { Globe, Lock } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { chip } from "@/components/ui/styles";
 import { SplitPage, type Fact } from "@/components/split-page";
 import type { Visibility } from "@/lib/tickets/rules";
 
@@ -47,7 +48,7 @@ export function Audience({ postedAs }: { postedAs: string }) {
   return (
     <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <input type="hidden" name="visibility" value={visibility} />
-      <span className="inline-flex items-center gap-2 rounded-full bg-warning/10 px-3 py-1 font-medium">
+      <span className={`${chip(false, false, true)} gap-2`}>
         <Globe aria-hidden className="size-4 shrink-0 text-warning" />
         Public
       </span>

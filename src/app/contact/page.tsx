@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { formLead, formPanel, link, pageTitle } from "@/components/ui/styles";
+import { heroTitle, link } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
@@ -11,6 +11,14 @@ import { topicOptions } from "@/lib/content/cached";
 import { submitContact } from "./actions";
 
 export const metadata: Metadata = { title: "Contact us", description: "Write to the Taskonomy team, with or without an account." };
+
+/** What a visitor may want to know before writing. The first two come from the Taskonomy website. */
+const FACTS = [
+  { name: "One workspace", text: "Projects, time, attendance, leave, sales and finance, across 18 modules." },
+  { name: "Free to start", text: "Free for up to 5 people. Paid plans start with a 7-day free trial, and guests are free." },
+  { name: "Guides first", text: "Step-by-step help for every module. Many answers are already there." },
+  { name: "Replies by email", text: "A person from our team writes back to you." },
+];
 
 // Rendered in full on the server, so it reads without JavaScript.
 export const instant = false;
@@ -23,15 +31,23 @@ export default async function ContactPage() {
   const topicList = await topicOptions();
   return (
     // `group`: the introduction is hidden once a message is sent.
-    <section className="group mx-auto grid w-full max-w-5xl items-start gap-8 py-6 lg:grid-cols-2 lg:gap-16 lg:py-12">
-      <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-24">
-        <h1 className={pageTitle}>Contact us</h1>
-        <p className={`${formLead} max-w-sm`}>Tell us what went wrong. A person from our team replies by email, and you do not need an account.</p>
-        <p className="mt-6 text-sm text-muted-foreground">
+    <section className="group grid w-full items-start gap-12 py-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-12">
+      <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-22">
+        <h1 className={heroTitle}>Talk to the Taskonomy team</h1>
+        <p className="mt-4 max-w-lg text-heading text-muted-foreground">Questions about projects, time, attendance, leave, sales or finance? Write to us and a person replies by email. You do not need an account.</p>
+        <dl className="mt-12 hidden max-w-xl lg:block divide-y divide-border border-y border-border">
+          {FACTS.map(({ name, text }) => (
+            <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt className="font-medium">{name}</dt>
+              <dd className="text-muted-foreground">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm text-muted-foreground lg:mt-6">
           Already have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions in one place.
         </p>
       </div>
-      <div className={`${formPanel} max-w-lg lg:mx-0 lg:justify-self-end`}>
+      <div className="w-full max-w-lg lg:max-w-none">
       <ActionForm
         action={submitContact}
         submit="Send"

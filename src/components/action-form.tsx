@@ -23,6 +23,8 @@ type Props = {
   saved?: boolean | string;
   /** Takes the place of the form once it is sent, under the message. */
   after?: ReactNode;
+  /** The button spans the form's width. */
+  full?: boolean;
   /** How tall the button of an `inline` form is. */
   size?: "sm" | "md";
   children: ReactNode;
@@ -37,7 +39,7 @@ export function ActionForm(props: Props) {
 /** Outside the component, so it runs once, not on every draw. */
 const focus = (box: HTMLElement | null) => box?.focus();
 
-function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved, after, size = "sm", children }: Props) {
+function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved, after, full, size = "sm", children }: Props) {
   const { state, busy, waiting, form } = useFormAction(action, confirm);
 
   if (after && state.sent) {
@@ -63,7 +65,7 @@ function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved,
           <span className="sr-only"> {submit.split(" ").slice(1).join(" ")}</span>
         </button>
       ) : (
-        <button type="submit" disabled={busy} className={inline ? buttonClass("secondary", false, size) : buttonClass()}>
+        <button type="submit" disabled={busy} className={inline ? buttonClass("secondary", false, size) : buttonClass("primary", full)}>
           {busy ? "Sending…" : submit}
         </button>
       )}

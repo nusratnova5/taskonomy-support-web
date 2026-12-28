@@ -32,7 +32,7 @@ export default async function ContactPage() {
     // `group`: the introduction is hidden once a message is sent.
     <section className="group grid w-full items-start gap-12 py-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-12">
       <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-22">
-        <h1 className={heroTitle}>Talk to the Taskonomy team</h1>
+        <h1 className={`${heroTitle} lg:-mt-2`}>Talk to the Taskonomy team</h1>
         <p className="mt-4 max-w-lg text-heading text-muted-foreground">Write to us and a person replies by email. No account needed.</p>
         <dl className="mt-12 hidden max-w-xl lg:block divide-y divide-border border-y border-border">
           {FACTS.map(({ name, text }) => (
@@ -50,6 +50,7 @@ export default async function ContactPage() {
       <ActionForm
         action={submitContact}
         submit="Send"
+        full
         done="Thank you. We got your message."
         after={
           <>
@@ -70,7 +71,7 @@ export default async function ContactPage() {
         </div>
         <label className="block">
           How can we help?
-          <textarea name="message" required rows={5} maxLength={5000} placeholder="What were you trying to do? What happened instead?" className={field} />
+          <textarea name="message" required rows={4} maxLength={5000} placeholder="What were you trying to do? What happened instead?" className={field} />
         </label>
         <label className="block">
           Topic (optional)

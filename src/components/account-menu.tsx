@@ -30,6 +30,7 @@ export async function AccountMenu({ inline = false }: { inline?: boolean } = {})
   const name = user.name ?? user.email;
   const links = (
     <>
+      <Link href="/tickets" className={menuItem}>My tickets</Link>
       <Link href="/account" className={menuItem}>Account</Link>
       <form action={signOut}>
         <button type="submit" className={`${menuItem} text-muted-foreground`}>Sign out</button>

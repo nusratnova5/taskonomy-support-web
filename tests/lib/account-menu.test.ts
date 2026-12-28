@@ -27,7 +27,7 @@ describe("account menu", () => {
     expect(await menu()).toEqual(["/team/inbox"]);
   });
   it("does not offer it to customers", async () => expect(await menu()).not.toContain("/team/inbox"));
-  it("does not repeat My tickets, which is in the main menu", async () => expect(await menu()).toEqual(["/account"]));
+  it("lists My tickets and Account", async () => expect(await menu()).toEqual(["/tickets", "/account"]));
   it("offers only sign-in to visitors", async () => {
     state.user = null;
     expect(renderToStaticMarkup((await AccountMenu()) as ReactNode)).toMatch(/<a[^>]*href="\/login"[^>]*>Sign in<\/a>/);

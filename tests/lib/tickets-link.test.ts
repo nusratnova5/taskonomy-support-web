@@ -14,17 +14,17 @@ async function link() {
 
 beforeEach(() => Object.assign(state, { user: { id: "1", email: "a@x.com", name: "A" }, role: null }));
 
-describe("the link beside the account", () => {
+describe("the link beside the way back to the team area", () => {
   it("shows a visitor nothing, as they have no tickets", async () => {
     state.user = null;
     expect(await link()).toBeNull();
   });
-  it("shows a customer their tickets", async () => expect(await link()).toEqual(["/tickets", "My tickets"]));
+  it("leaves a customer's tickets to the account menu", async () => expect(await link()).toBeNull());
   it("shows an agent their tickets", async () => {
     state.role = "agent";
     expect(await link()).toEqual(["/tickets", "My tickets"]);
   });
-  it("shows an admin neither", async () => {
+  it("shows an admin nothing", async () => {
     state.role = "admin";
     expect(await link()).toBeNull();
   });

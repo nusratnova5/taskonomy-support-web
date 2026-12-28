@@ -2,16 +2,12 @@
 
 import { Search } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { isMac, opensSearch } from "@/lib/search/box";
 import { SearchBox } from "./search-box";
 
-// An icon on small screens; from xl up a wide box that says what it does and which keys open it.
-const trigger = "flex h-10 items-center justify-center gap-2 rounded-field border border-input px-3 max-lg:size-11 lg:max-xl:size-10 max-xl:border-transparent max-xl:px-0 text-muted-foreground transition-colors duration-[120ms] hover:bg-tint xl:w-56 xl:justify-between";
-const key = "hidden min-w-10 justify-center rounded-control border border-border bg-muted px-1 font-sans text-xs xl:inline-flex";
-
-/** The keys that open search on this computer. Empty until the page is in the browser, where it is known. */
-const useKeysHint = () => useSyncExternalStore(() => () => {}, () => (isMac() ? "⌘K" : "Ctrl K"), () => "");
+// Always an icon: search opens as a panel, so the bar stays quiet. ⌘K or Ctrl K still opens it.
+const trigger = "flex size-10 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground max-lg:size-11";
 
 function Panel() {
   // A new box each time it opens. The last one stays while the panel fades out.
@@ -19,7 +15,6 @@ function Panel() {
   const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const home = path === "/";
-  const hint = useKeysHint();
 
   function show() {
     // The home page already has the box in view.
@@ -47,14 +42,8 @@ function Panel() {
   return (
     <>
       {!home && (
-        <button type="button" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={show}>
-          <span className="flex items-center gap-2">
-            <Search aria-hidden className="size-4" />
-            {/* The visible words are the name, so a voice command that says them works. Without them, the icon alone is named "Search". */}
-            <span className="hidden xl:inline">Search…</span>
-            <span className="sr-only xl:hidden">Search</span>
-          </span>
-          <kbd className={key}>{hint}</kbd>
+        <button type="button" aria-label="Search" data-tip="Search (Ctrl or ⌘ K)" aria-keyshortcuts="Meta+K Control+K" className={trigger} onClick={show}>
+          <Search aria-hidden className="size-4" />
         </button>
       )}
       <dialog

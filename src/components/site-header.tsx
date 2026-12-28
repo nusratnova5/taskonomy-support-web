@@ -10,15 +10,15 @@ import { SearchPanel } from "@/components/search/search-panel";
 import { ThemeButton, ThemeToggle } from "@/components/theme-toggle";
 import { HelpLink, TicketsLink } from "@/components/tickets-link";
 
-/** Set apart from the links to read: who is here, and how to reach us. */
+/** Set apart from the links to read: how to reach us, then who is here. */
 async function Known({ inline }: { inline: boolean }) {
   // Without this, Next also looks up the person while it prepares the page ahead of a visit.
   await connection();
   return (
     <>
       <TicketsLink />
-      <AccountMenu inline={inline} />
       <HelpLink inline={inline} />
+      <AccountMenu inline={inline} />
     </>
   );
 }
@@ -26,13 +26,13 @@ async function Known({ inline }: { inline: boolean }) {
 /** A visitor's links until we know who it is, so most people see nothing change. */
 function Person({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<><SignIn inline={inline} /><ContactUs full={inline} /></>}>
+    <Suspense fallback={<><ContactUs full={inline} /><SignIn inline={inline} /></>}>
       <Known inline={inline} />
     </Suspense>
   );
 }
 
-/** Left: the logo. Middle: what to read. Right: search, then the person. See docs/design-system.md. */
+/** Left: the logo. Middle: what to read. Right: search and theme, then Contact us and the account. See docs/design-system.md. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background text-sm" style={{ viewTransitionName: "site-header" }}>
@@ -55,10 +55,15 @@ export function SiteHeader() {
           <NavLink href="/faq">FAQ</NavLink>
           <NavLink href="/community">Community</NavLink>
         </nav>
-        <div className="flex items-center justify-end gap-2 lg:flex-1">
-          <SearchPanel />
-          <div className="hidden items-center gap-2 lg:flex">
-            <ThemeButton />
+        <div className="flex items-center justify-end gap-6 lg:flex-1">
+          {/* Two quiet tools, then the person: the button and the account. */}
+          <div className="flex items-center gap-1">
+            <SearchPanel />
+            <div className="hidden lg:block">
+              <ThemeButton />
+            </div>
+          </div>
+          <div className="hidden items-center gap-3 lg:flex">
             <Person />
           </div>
           <div className="lg:hidden">

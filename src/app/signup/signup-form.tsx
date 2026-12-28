@@ -36,7 +36,7 @@ function CheckEmail({ email }: { email: string }) {
           <button type="submit" disabled={busy} className={buttonClass("secondary")}>{busy ? "Sending…" : "Send it again"}</button>
         </form>
       ) : (
-        <p className="text-sm">Still nothing? <Link className={link} href={HELP}>Get help</Link>.</p>
+        <p className="text-sm">Still nothing? <Link className={link} href={HELP}>Contact us</Link>.</p>
       )}
     </div>
   );

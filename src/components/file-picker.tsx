@@ -69,11 +69,7 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-3 rounded-field border border-dashed border-input p-4">
-      <p className="text-sm font-medium">
-        Pictures or PDFs (optional)
-        <span className="mt-1 block text-sm font-normal text-muted-foreground">A picture of the problem helps. Up to {MAX_FILES} files, 10 MB each.</span>
-      </p>
+    <div className="flex flex-col items-start gap-3">
       {/* The browser's own control says "No file chosen" after each upload, as if it had failed. This lists what was added. */}
       {files.length > 0 && (
         <ul className="space-y-2 text-sm">
@@ -91,10 +87,11 @@ export function FilePicker({ compact = false }: { compact?: boolean }) {
       )}
       {files.length < MAX_FILES && (
         <label className={`${buttonClass("secondary", false, "sm")} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}>
-          <Paperclip aria-hidden className="size-4" /> {files.length ? "Add another file" : "Choose files"}
+          <Paperclip aria-hidden className="size-4" /> {files.length ? "Add another file" : "Attach pictures or PDFs"}
           <input type="file" multiple accept={ACCEPT} disabled={busy} onChange={add} className="sr-only" />
         </label>
       )}
+      {files.length === 0 && <p className="-mt-2 text-sm text-muted-foreground">Optional. Up to {MAX_FILES} files, 10 MB each.</p>}
       <p role="status" className="text-sm text-muted-foreground empty:hidden">{busy ? "Uploading…" : ""}</p>
       {/* The form refuses to send while this is here. */}
       {busy && <span data-uploading hidden />}

@@ -23,7 +23,7 @@ it("keeps each customer to their own tickets", async () => {
   const id = await open();
   expect((await mine.getMyTicket(db, ann.id, id))?.subject).toBe(input.subject);
   expect(await mine.getMyTicket(db, bob.id, id)).toBeNull();
-  expect(await mine.listMyTickets(db, bob.id)).toEqual([]);
+  expect(await mine.listMyTickets(db, bob.id, 1)).toEqual({ active: [], done: [], more: false });
   expect(await mine.replyAsCustomer(db, bob, id, "hi", [])).toBeNull();
   expect(await solveMyTicket(db, bob.id, id)).toBe(false);
   expect(await mine.rateMyTicket(db, bob.id, id, 5, "")).toBe(false);
@@ -126,4 +126,24 @@ it("keeps the solve date when a finished ticket is edited", async () => {
   expect((await team.getTicket(db, id, agent))!.solvedAt).toEqual(solvedAt);
   await set("open");
   expect((await team.getTicket(db, id, agent))!.solvedAt).toBeNull();
+});
+
+it("shows a page of tickets at a time with the ones that need someone first", async () => {
+  const waiting = await open();
+  const total = mine.MY_TICKETS_PAGE + 3;
+  for (let i = 0; i < total; i++) await db.update(tickets).set({ status: "solved" }).where(eq(tickets.id, await open()));
+  const first = await mine.listMyTickets(db, ann.id, 1);
+  expect(first.active.map((t) => t.id)).toEqual([waiting]);
+  expect(first.active.length + first.done.length).toBe(mine.MY_TICKETS_PAGE);
+  expect(first.more).toBe(true);
+  const second = await mine.listMyTickets(db, ann.id, 2);
+  expect(second.active.length + second.done.length).toBe(total + 1);
+  expect(second.more).toBe(false);
+});
+
+it("caps open tickets too, so a long list stays short", async () => {
+  for (let i = 0; i < mine.MY_TICKETS_PAGE + 5; i++) await open();
+  const first = await mine.listMyTickets(db, ann.id, 1);
+  expect(first.active).toHaveLength(mine.MY_TICKETS_PAGE);
+  expect(first.more).toBe(true);
 });

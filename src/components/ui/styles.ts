@@ -36,5 +36,5 @@ export const menuItem = "block w-full whitespace-nowrap rounded-control px-3 py-
 export const quietField = "w-full min-w-0 rounded-field bg-muted px-3 py-2 text-sm";
 
 /** A small rounded choice: a filter, a tag, a quick action. */
-export const chip = (active = false, large = false) =>
-  `inline-flex items-center gap-1 rounded-full px-3 py-1 font-medium ${large ? "min-h-10 px-4 text-sm sm:min-h-9 sm:px-3 sm:text-[0.8125rem]" : "min-h-8 text-xs"} ${active ? "bg-tint text-brand" : "bg-muted text-muted-foreground"}`;
+export const chip = (active = false, large = false, warn = false) =>
+  `inline-flex items-center gap-1 rounded-full px-3 py-1 font-medium ${large ? "min-h-10 px-4 text-sm sm:min-h-9 sm:px-3 sm:text-[0.8125rem]" : "min-h-8 text-xs"} ${warn ? "bg-warning/10 text-foreground" : active ? "bg-tint text-brand" : "bg-muted text-muted-foreground"}`;

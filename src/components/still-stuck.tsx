@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GetHelp } from "@/components/get-help";
+import { ContactUs } from "@/components/contact-us";
 import { link, sectionGap, sectionTitle } from "@/components/ui/styles";
 
 /** The way to a person, at the end of every page people read to find an answer. */
@@ -12,7 +12,7 @@ export function StillStuck() {
           Write to our team and a person will help you. You can also <Link href="/community" className={link}>see what other customers asked</Link>.
         </p>
       </div>
-      <GetHelp />
+      <ContactUs />
     </section>
   );
 }

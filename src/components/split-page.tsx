@@ -1,50 +1,54 @@
-import { BookOpen, Inbox, Mail, type LucideIcon } from "lucide-react";
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { pageTitle } from "@/components/ui/styles";
+import { formLead, pageTitle } from "@/components/ui/styles";
 
-type Point = { icon: LucideIcon; title: string; text: string };
+export type Fact = { name: string; text: string };
 
-const SUPPORT: { heading: string; points: Point[] } = {
-  heading: "Help from the Taskonomy team",
-  points: [
-    { icon: BookOpen, title: "Guides first", text: "Step-by-step guides for every part of Taskonomy." },
-    { icon: Inbox, title: "One place for your questions", text: "Follow every question and answer after you sign in." },
-    { icon: Mail, title: "Replies by email", text: "A person from our team writes back to you." },
-  ],
+const SUPPORT: Fact[] = [
+  { name: "Guides first", text: "Step-by-step help for every module." },
+  { name: "One place", text: "Follow every question and answer." },
+  { name: "Replies by email", text: "A person writes back to you." },
+];
+
+type Props = {
+  title: string;
+  /** The line or lines under the title. */
+  lead?: ReactNode;
+  /** Short rows under the lead, shown on wide screens only. */
+  facts?: Fact[];
+  /** A small line under the rows. */
+  note?: ReactNode;
+  /** The title and what is beside it go once the form has been sent. */
+  hideWhenSent?: boolean;
+  children: ReactNode;
 };
 
 /**
- * The page for signing in, signing up, getting help and the other account steps: a short panel about the support site on wide
- * screens, and the form beside it. On a phone only the form shows. The title is the page's one heading.
+ * The page for signing in, signing up, contacting us and the other account steps: the title at the top left, as on other pages, a few short facts at the foot of that column,
+ * the form on the right. On a phone the title comes first, then the form. The title is the page's one heading.
  */
-export function SplitPage({ title, children, aside = SUPPORT }: { title: string; children: ReactNode; aside?: typeof SUPPORT }) {
+export function SplitPage({ title, lead, facts = SUPPORT, note, hideWhenSent = false, children }: Props) {
   return (
-    <div className="mx-auto grid w-full max-w-5xl items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-6">
-      <aside aria-label="About support" className="hidden flex-col gap-12 rounded-panel bg-tint p-10 lg:sticky lg:top-24 lg:flex">
+    // `group`: a page that hides its introduction once a message is sent looks for what marks it as sent.
+    <section className="group grid w-full items-start gap-12 lg:grid-cols-2 lg:items-stretch lg:gap-x-0">
+      <div className={`lg:flex lg:flex-col lg:justify-between lg:gap-12 lg:pr-12 ${hideWhenSent ? "group-has-[[data-sent]]:hidden" : ""}`}>
         <div>
-          <span className="flex size-10 items-center justify-center rounded-control bg-brand">
-            <Image src="/brand/mark.webp" alt="" width={24} height={24} className="size-6 brightness-0 invert [html:not(.light)_&]:invert-0" />
-          </span>
-          <p className="mt-8 text-3xl leading-tight font-semibold tracking-tight text-balance">{aside.heading}</p>
+          <h1 className={pageTitle}>{title}</h1>
+          {lead && <div className="max-w-lg">{typeof lead === "string" ? <p className={formLead}>{lead}</p> : lead}</div>}
         </div>
-        <ul className="space-y-6">
-          {aside.points.map(({ icon: Icon, title: name, text }) => (
-            <li key={name} className="flex gap-4">
-              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
-              <div>
-                <p className="font-medium">{name}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-              </div>
-            </li>
+        <div className="max-lg:contents">
+        <dl className="hidden divide-y divide-border border-y border-border lg:block">
+          {facts.map(({ name, text }) => (
+            <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt className="font-medium">{name}</dt>
+              <dd className="text-muted-foreground">{text}</dd>
+            </div>
           ))}
-        </ul>
-      </aside>
-      {/* `group`: the contact page hides its introduction once a message is sent. */}
-      <section className="group mx-auto w-full max-w-md lg:mx-0 lg:max-w-lg">
-        <h1 className={pageTitle}>{title}</h1>
-        {children}
-      </section>
-    </div>
+        </dl>
+        {note && <p className="mt-4 text-sm text-muted-foreground lg:mt-6">{note}</p>}
+        </div>
+      </div>
+      {/* A short line between the two sides, in the middle. It goes with the left side once that is hidden. */}
+      <div className={`w-full max-w-lg lg:relative lg:max-w-none lg:pl-12 lg:before:absolute lg:before:top-1/2 lg:before:left-0 lg:before:h-4/5 lg:before:w-px lg:before:-translate-y-1/2 lg:before:bg-border ${hideWhenSent ? "lg:group-has-[[data-sent]]:before:hidden lg:group-has-[[data-sent]]:pl-0" : ""}`}>{children}</div>
+    </section>
   );
 }

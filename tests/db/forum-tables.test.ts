@@ -22,7 +22,7 @@ it("is private unless told otherwise", async () => {
   expect((await mine.createTicket(db, ann, input)).visibility).toBe("private");
   expect((await mine.createTicket(db, ann, { ...input, visibility: "public" })).visibility).toBe("public");
   expect((await mine.createGuestTicket(db, { name: "V", email: "v@x.com", body: "B" })).visibility).toBe("private");
-  expect((await mine.listMyTickets(db, ann.id)).map((t) => t.visibility).sort()).toEqual(["private", "public"]);
+  expect((await mine.listMyTickets(db, ann.id, 1)).active.map((t) => t.visibility).sort()).toEqual(["private", "public"]);
 });
 
 it("refuses a public ticket without an account", async () => {

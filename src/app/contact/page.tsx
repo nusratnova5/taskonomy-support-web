@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { heroTitle, link } from "@/components/ui/styles";
+import { formLead, link, pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
@@ -30,10 +30,10 @@ export default async function ContactPage() {
   const topicList = await topicOptions();
   return (
     // `group`: the introduction is hidden once a message is sent.
-    <section className="group grid w-full items-start gap-12 py-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-12">
+    <section className="group grid w-full items-start gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
       <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-22">
-        <h1 className={`${heroTitle} lg:-mt-2`}>Talk to the Taskonomy team</h1>
-        <p className="mt-4 max-w-lg text-heading text-muted-foreground">Write to us and a person replies by email. No account needed.</p>
+        <h1 className={pageTitle}>Talk to the Taskonomy team</h1>
+        <p className={`${formLead} max-w-lg`}>Write to us and a person replies by email. No account needed.</p>
         <dl className="mt-12 hidden max-w-xl lg:block divide-y divide-border border-y border-border">
           {FACTS.map(({ name, text }) => (
             <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
@@ -50,7 +50,6 @@ export default async function ContactPage() {
       <ActionForm
         action={submitContact}
         submit="Send"
-        full
         done="Thank you. We got your message."
         after={
           <>

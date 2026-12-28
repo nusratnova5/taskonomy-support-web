@@ -1,7 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { AccountDropdown } from "@/components/account-dropdown";
-import { NavLink } from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { menuItem } from "@/components/ui/styles";
@@ -9,9 +8,9 @@ import { signOut } from "@/lib/auth/actions";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { initials } from "@/lib/tickets/thread";
 
-/** A plain link: the one button in the header is "Contact". */
+/** An outlined button beside the solid "Contact": same height, corners and text. */
 export const SignIn = ({ inline = false }: { inline?: boolean } = {}) =>
-  inline ? <Link href="/login" className={buttonClass("secondary", true)}>Sign in</Link> : <NavLink href="/login">Sign in</NavLink>;
+  <Link href="/login" className={`${buttonClass("secondary", inline)} whitespace-nowrap`}>Sign in</Link>;
 
 /** `inline` lists the links flat, for the narrow-screen menu that is already a panel. */
 export async function AccountMenu({ inline = false }: { inline?: boolean } = {}) {

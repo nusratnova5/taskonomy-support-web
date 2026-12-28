@@ -18,7 +18,7 @@ export function ThemeButton() {
       aria-label="Switch theme"
       data-tip="Switch theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="flex size-10 items-center justify-center rounded-control text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground"
+      className="flex size-10 items-center justify-center rounded-field border border-input text-muted-foreground transition-colors duration-[120ms] hover:bg-tint hover:text-foreground"
     >
       {/* Chosen by the page's own class, so the right one shows before the script has loaded. */}
       <Moon aria-hidden className="hidden size-4 [.light_&]:block" />

@@ -48,16 +48,14 @@ export default async function ContactPage() {
           </>
         }
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            Name
-            <input name="name" required maxLength={100} autoComplete="name" className={field} />
-          </label>
-          <label className="block">
-            Email
-            <input type="email" name="email" required maxLength={200} autoComplete="email" className={field} />
-          </label>
-        </div>
+        <label className="block">
+          Name
+          <input name="name" required maxLength={100} autoComplete="name" className={field} />
+        </label>
+        <label className="block">
+          Email
+          <input type="email" name="email" required maxLength={200} autoComplete="email" className={field} />
+        </label>
         <label className="block">
           How can we help?
           <textarea name="message" required rows={4} maxLength={5000} placeholder="What were you trying to do? What happened instead?" className={field} />

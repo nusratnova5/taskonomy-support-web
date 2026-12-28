@@ -15,7 +15,7 @@ export function DocCard({ href, badge, title, about, foot, compact = false }: { 
     <Link href={href} className={`${cardLink} group flex h-full flex-col gap-3 p-4 hover:border-brand sm:p-5`}>
       <span className="flex items-center justify-between">
         {badge}
-        <ArrowRight aria-hidden className="size-4 text-brand opacity-0 transition-all duration-[120ms] group-hover:translate-x-1 group-hover:opacity-100 max-sm:hidden" />
+        <ArrowRight aria-hidden className="size-4 text-brand opacity-0 transition-[opacity,translate] duration-[120ms] group-hover:translate-x-1 group-hover:opacity-100 max-sm:hidden" />
       </span>
       <span className="font-semibold break-words transition-colors duration-[120ms] group-hover:text-brand">{title}</span>
       {about && <span className={`line-clamp-3 text-sm text-muted-foreground ${compact ? "max-sm:hidden" : ""}`}>{about}</span>}

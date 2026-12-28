@@ -47,7 +47,7 @@ export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
-  const { busy, error, submit } = useSubmit(async () => {
+  const { busy, error, errorId, described, submit } = useSubmit(async () => {
     const { error } = await authClient.signUp.email({ name, email, password });
     if (error) return error.message ?? "Sign-up failed.";
     setSent(true);
@@ -57,19 +57,19 @@ export function SignupForm() {
   if (sent) return <CheckEmail email={email} />;
   return (
     <div className="mt-6 space-y-4">
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && <p id={errorId} role="alert" className="text-danger">{error}</p>}
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
           Name
-          <input required maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
+          <input required maxLength={100} autoComplete="name" aria-describedby={described} value={name} onChange={(e) => setName(e.target.value)} className={field} />
         </label>
         <label className="block">
           Email
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+          <input type="email" required autoComplete="email" aria-describedby={described} value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
         </label>
         <label className="block">
           Choose a password (at least {MIN_PASSWORD} characters)
-          <input type="password" required minLength={MIN_PASSWORD} maxLength={MAX_PASSWORD} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+          <input type="password" required minLength={MIN_PASSWORD} maxLength={MAX_PASSWORD} autoComplete="new-password" aria-describedby={described} value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
         </label>
         <button type="submit" disabled={busy} className={button}>Create account</button>
       </form>

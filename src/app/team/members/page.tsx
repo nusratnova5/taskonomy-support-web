@@ -183,7 +183,7 @@ function AccessForm({ editing }: { editing?: Member }) {
         <label className="block">
           Email
           {/* Read-only while changing: the same save updates whoever has this address. */}
-          <input type="email" name="email" required maxLength={200} defaultValue={editing?.email} readOnly={Boolean(editing)} className={field} />
+          <input type="email" name="email" autoComplete="off" required maxLength={200} defaultValue={editing?.email} readOnly={Boolean(editing)} className={field} />
           {!editing && <span className="mt-2 block text-sm text-muted-foreground">They need a support account with this email. If they do not have one, ask them to create it on the support site.</span>}
         </label>
         <label className="block">

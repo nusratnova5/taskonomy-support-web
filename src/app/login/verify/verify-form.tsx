@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth/client";
 export function VerifyForm({ next }: { next: string }) {
   const [code, setCode] = useState("");
   const [backup, setBackup] = useState(false);
-  const { busy, error, submit } = useSubmit(async () => {
+  const { busy, error, errorId, described, submit } = useSubmit(async () => {
     const value = code.trim();
     const { error } = backup
       ? await authClient.twoFactor.verifyBackupCode({ code: value })
@@ -24,11 +24,11 @@ export function VerifyForm({ next }: { next: string }) {
       <p className="text-muted-foreground">
         {backup ? "Enter one of your backup codes." : "Enter the code from your authenticator app."}
       </p>
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && <p id={errorId} role="alert" className="text-danger">{error}</p>}
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
           {backup ? "Backup code" : "6-digit code"}
-          <input inputMode={backup ? "text" : "numeric"} autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} className={field} />
+          <input inputMode={backup ? "text" : "numeric"} autoComplete="one-time-code" aria-describedby={described} required value={code} onChange={(e) => setCode(e.target.value)} className={field} />
         </label>
         <button type="submit" disabled={busy} className={button}>Verify</button>
       </form>

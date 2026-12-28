@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { HideOnTeam, Main } from "@/components/site-chrome";
@@ -16,6 +16,14 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Taskonomy Support", type: "website" },
   title: { default: "Taskonomy Support", template: "%s | Taskonomy Support" },
   description: "Guides, answers and help from the Taskonomy team.",
+};
+
+// The browser's address bar takes the page colour. Written out because the tokens do not reach the document head.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9fbf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e0c" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

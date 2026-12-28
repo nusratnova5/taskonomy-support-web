@@ -9,11 +9,11 @@ import { useSubmit } from "@/components/use-submit";
 import { authClient } from "@/lib/auth/client";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/auth/password";
 
-function Password({ label, value, onChange, fresh }: { label: string; value: string; onChange: (value: string) => void; fresh?: boolean }) {
+function Password({ label, value, onChange, fresh, described }: { label: string; value: string; onChange: (value: string) => void; fresh?: boolean; described?: string }) {
   return (
     <label className="block">
       {label}
-      <input type="password" required minLength={fresh ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={fresh ? "new-password" : "current-password"} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
+      <input type="password" required minLength={fresh ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={fresh ? "new-password" : "current-password"} aria-describedby={described} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
     </label>
   );
 }
@@ -22,7 +22,7 @@ export function PasswordForm() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [done, setDone] = useState(false);
-  const { busy, error, submit } = useSubmit(async () => {
+  const { busy, error, errorId, described, submit } = useSubmit(async () => {
     setDone(false);
     const { error } = await authClient.changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
     if (error) return error.message ?? "That did not work. Please try again.";
@@ -34,10 +34,10 @@ export function PasswordForm() {
 
   return (
     <form onSubmit={submit} className="mt-3 space-y-4">
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && <p id={errorId} role="alert" className="text-danger">{error}</p>}
       <p role="status" className="empty:m-0">{done && "Password changed. Other devices are signed out."}</p>
-      <Password label="Current password" value={current} onChange={setCurrent} />
-      <Password label={`New password (at least ${MIN_PASSWORD} characters)`} value={next} onChange={setNext} fresh />
+      <Password label="Current password" value={current} onChange={setCurrent} described={described} />
+      <Password label={`New password (at least ${MIN_PASSWORD} characters)`} value={next} onChange={setNext} fresh described={described} />
       <button type="submit" disabled={busy} className={button}>Change password</button>
     </form>
   );
@@ -51,7 +51,7 @@ export function SecondStep({ enabled }: { enabled: boolean }) {
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<Setup | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
-  const { busy, error, submit } = useSubmit(async () => {
+  const { busy, error, errorId, described, submit } = useSubmit(async () => {
     const failed = "That did not work. Please try again.";
     if (setup) {
       const { error } = await authClient.twoFactor.verifyTotp({ code: code.replaceAll(" ", "") });
@@ -85,7 +85,7 @@ export function SecondStep({ enabled }: { enabled: boolean }) {
           </ul>
         </div>
       )}
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && <p id={errorId} role="alert" className="text-danger">{error}</p>}
       <form onSubmit={submit} className="space-y-4">
         {setup ? (
           <>
@@ -94,13 +94,13 @@ export function SecondStep({ enabled }: { enabled: boolean }) {
             <p className="text-sm break-all">Or type this key: <span className="font-mono">{setup.key}</span></p>
             <label className="block">
               6-digit code
-              <input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} className={field} />
+              <input inputMode="numeric" autoComplete="one-time-code" aria-describedby={described} required value={code} onChange={(e) => setCode(e.target.value)} className={field} />
             </label>
           </>
         ) : (
           <>
             <p className="text-muted-foreground">{enabled ? "On. Enter your password to turn it off." : "Off. Enter your password to set it up."}</p>
-            <Password label="Password" value={password} onChange={setPassword} />
+            <Password label="Password" value={password} onChange={setPassword} described={described} />
           </>
         )}
         <button type="submit" disabled={busy} className={button}>

@@ -1,4 +1,4 @@
-import { Ticket as TicketIcon } from "lucide-react";
+import { Plus, Ticket as TicketIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -34,7 +34,7 @@ async function Tickets({ searchParams }: Pick<PageProps<"/tickets">, "searchPara
   const count = active.length + done.length;
   return (
     <section>
-      <PageHeader title="My tickets" description={count > 0 && "Questions you sent us. Open one to read our answer or add something."} actions={count > 0 && <Link href="/tickets/new" className={buttonClass()}>Get help</Link>} />
+      <PageHeader title="My tickets" description={count > 0 && "Questions you sent us. Open one to read our answer or add something."} actions={count > 0 && <NewTicket />} />
       {count === 0 && (
         <div className="flex flex-col items-center rounded-panel border border-border bg-surface px-6 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-tint text-brand">
@@ -43,7 +43,7 @@ async function Tickets({ searchParams }: Pick<PageProps<"/tickets">, "searchPara
           <h2 className={`mt-4 ${sectionTitle}`}>No tickets yet</h2>
           <p className="mt-1 max-w-md text-balance text-muted-foreground">A ticket is a question you send to our team. You can read our answers here. Many answers are already in the guides.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/tickets/new" className={buttonClass()}>Get help</Link>
+            <NewTicket />
             <Link href="/docs" className={buttonClass("secondary")}>Browse guides</Link>
           </div>
         </div>
@@ -83,5 +83,14 @@ function TicketList({ list }: { list: Awaited<ReturnType<typeof listMyTickets>>[
         </li>
       ))}
     </ul>
+  );
+}
+
+function NewTicket() {
+  return (
+    <Link href="/tickets/new" className={buttonClass()}>
+      <Plus aria-hidden className="size-4" />
+      New ticket
+    </Link>
   );
 }

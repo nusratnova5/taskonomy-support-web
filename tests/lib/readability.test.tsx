@@ -40,7 +40,8 @@ it("starts every docs page with its title, then the bar to other guides and sect
   for (const page of ["page.tsx", "[topic]/page.tsx", "[topic]/[guide]/page.tsx"]) {
     const source = read(`src/app/docs/${page}`);
     expect(source).toContain("<DocLayout");
-    expect(source).toContain("<PageHeader");
+    // The landing page draws its own header from the shared title style; the others use DocHeader.
+    expect(source).toMatch(/<DocHeader|DOC_TITLE/);
   }
   // The frame puts the title first, then the bar, then the contents list, then the text.
   const frame = read("src/components/docs/doc-layout.tsx");

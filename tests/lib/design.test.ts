@@ -14,12 +14,14 @@ function breaking(rule: RegExp, except: string[] = []) {
     );
 }
 
-it("uses named text sizes", () => expect(breaking(/text-\[\d/)).toEqual([]));
-it("uses only the text sizes of the scale", () => expect(breaking(/(?<![\w-])text-(?:lg|[2-9]xl)\b/)).toEqual([]));
+// The two sizes written out are the page title at 40px and the large chip at 13px, both in the shared styles.
+it("uses named text sizes", () => expect(breaking(/text-\[\d/, ["components/ui/styles.ts"])).toEqual([]));
+// `text-lg` is the lead line under a title, `text-2xl` a section title, `text-5xl` the home page title.
+it("uses only the text sizes of the scale", () => expect(breaking(/(?<![\w-])text-(?:[34]xl|[6-9]xl)\b/)).toEqual([]));
 it("uses the three corner sizes, or a full round", () =>
   expect(breaking(/rounded(-[trblse]{1,2})?-(\[|sm\b|md\b|lg\b|xl\b|\dxl\b)/)).toEqual([]));
-/** 4, 8, 12, 16, 24, 32, 48 and 64px. */
-const OFF_SCALE = /(?<![\w-])-?(?:p|m|gap|space|scroll-m|scroll-p)[trblxyse]?(?:-[xy])?-(?!(?:0|1|2|3|4|6|8|12|16|px|auto)(?![\w.\/-]))(?:\[|\d)/;
+/** 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 80 and 96px, with 2, 6, 10 and 14px for fine adjustments such as the padding that enlarges a link's hit area. */
+const OFF_SCALE = /(?<![\w-])-?(?:p|m|gap|space|scroll-m|scroll-p)[trblxyse]?(?:-[xy])?-(?!(?:0|0\.5|1|1\.5|2|2\.5|3|3\.5|4|5|6|8|10|12|14|16|20|24|px|auto)(?![\w.\/-]))(?:\[|\d)/;
 it("spaces everything on the scale", () => expect(breaking(OFF_SCALE)).toEqual([]));
 // The picture shown when a link is shared is drawn outside the page, where the tokens do not reach, so its colours are written out.
 it("takes colours from the tokens", () => expect(breaking(/oklch\(|#[0-9a-fA-F]{6}\b/, ["app/opengraph-image.tsx"])).toEqual([]));

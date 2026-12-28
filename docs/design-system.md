@@ -3,8 +3,8 @@
 | What | Where | Rule |
 |---|---|---|
 | Colours | tokens in `src/app/globals.css` | Never write a colour value in a component. |
-| Text sizes | `text-2xs`, `xs`, `sm`, `base`, `heading`, `xl`, `title`, `display` | No sizes in square brackets. Section headings inside a guide are 22px (`.prose-content h2`). |
-| Spacing | `1` `2` `3` `4` `6` `8` `12` `16`: 4, 8, 12, 16, 24, 32, 48, 64px | No other margin, padding or gap (`0`, `px` and `auto` are fine). 24px under a page title. 48px between page sections (`sectionGap`). 64px above the footer. Header controls 40px, fields 44px, links in mobile menus 44px. |
+| Text sizes | `text-2xs`, `xs`, `sm`, `base`, `heading`, `xl`, `title`, `display`; also `text-lg` for the line under a title, `text-2xl` for a section title from `sm` up and `text-5xl` for the home page title from `lg` up | No other sizes. Square brackets only in `src/components/ui/styles.ts`: the page title is 40px from `lg` up and a large chip is 13px. Section headings inside a guide are 22px (`.prose-content h2`). |
+| Spacing | `1` `2` `3` `4` `5` `6` `8` `10` `12` `14` `16` `20` `24`: 4 to 96px, plus the half steps `0.5` `1.5` `2.5` `3.5` for fine adjustments | No other margin, padding or gap (`0`, `px` and `auto` are fine). Negative margin with matching padding (`-my-2.5 py-2.5`) enlarges a link's hit area without moving it. 24px under a page title. 56px between page sections, 80px from `sm` up (`sectionGap`). 64px above the footer. Header controls 40px, fields 44px, links in mobile menus 44px. |
 | Corners | `rounded-control` (8px), `rounded-field` (12px), `rounded-panel` (16px), `rounded-full` | No other corner sizes. |
 | Titles | `pageTitle`, `sectionTitle`, `overline` in `src/components/ui/styles.ts` | |
 | Buttons | `buttonClass(variant, full, size)`; `iconButton` for an icon alone; `toolButton` for an icon with its name | An icon button has `aria-label` and `data-tip`. On phones a `toolButton` shows its name, not its icon. |

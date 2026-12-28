@@ -34,7 +34,7 @@ export function ask(question: string, { yes = "Confirm", danger = false }: Optio
     const row = document.createElement("div");
     row.className = "mt-6 flex flex-wrap justify-end gap-3";
     const cancel = button("Cancel", buttonClass("secondary"));
-    const go = button(yes, danger ? `${buttonClass("primary")} bg-danger! text-white` : buttonClass("primary"));
+    const go = button(yes, danger ? `${buttonClass("primary")} bg-danger! text-danger-foreground` : buttonClass("primary"));
     row.append(cancel, go);
     dialog.append(text, row);
 

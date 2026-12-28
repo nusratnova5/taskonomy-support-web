@@ -14,6 +14,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-tint: var(--tint);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-warning: var(--warning);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --color-rail: var(--rail);
@@ -51,6 +52,7 @@
   --input: oklch(0.55 0.012 150);
   --ring: oklch(0.72 0.13 155);
   --danger: oklch(0.68 0.17 25);
+  --danger-foreground: oklch(0.16 0.01 25);
   --warning: oklch(0.78 0.12 80);
   --float: 0 12px 32px oklch(0 0 0 / 0.45);
 }
@@ -69,6 +71,8 @@
   --input: oklch(0.6 0.012 150);
   --ring: oklch(0.42 0.11 155);
   --danger: oklch(0.5 0.18 25);
+  --danger-foreground: oklch(1 0 0);
+  --warning: oklch(0.55 0.12 75);
   --float: 0 12px 32px oklch(0.2 0.02 155 / 0.12);
 }
 

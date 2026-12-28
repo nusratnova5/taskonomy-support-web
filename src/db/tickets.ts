@@ -9,7 +9,7 @@ import { addMessage, addReply, TopicGone, type Saved, type Ticket } from "./conv
 import { normalizeEmail } from "./email";
 import { guestLinks, tickets, topics } from "./schema";
 
-export const MY_TICKETS_PAGE = 20;
+export const MY_TICKETS_PAGE = 10;
 
 type Person = { id: string; email: string; name: string | null };
 

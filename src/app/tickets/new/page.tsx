@@ -14,7 +14,7 @@ import { submitTicket } from "../actions";
 import { Audience } from "./audience";
 import { Subject } from "./subject";
 
-export const metadata: Metadata = { title: "Contact us", robots: { index: false } };
+export const metadata: Metadata = { title: "New ticket", robots: { index: false } };
 
 export default function NewTicketPage({ searchParams }: PageProps<"/tickets/new">) {
   return (

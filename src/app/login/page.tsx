@@ -11,11 +11,17 @@ export const metadata: Metadata = { title: "Sign in to support", robots: { index
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <AuthPanel title="Sign in to support">
-      <Suspense>
-        <Reason searchParams={searchParams} />
-      </Suspense>
-      <WhichAccount />
+    <AuthPanel
+      title="Sign in to support"
+      lead={
+        <>
+          <Suspense>
+            <Reason searchParams={searchParams} />
+          </Suspense>
+          <WhichAccount />
+        </>
+      }
+    >
       <Suspense fallback={<p className="mt-6 late">Loading…</p>}>
         <Login searchParams={searchParams} />
       </Suspense>

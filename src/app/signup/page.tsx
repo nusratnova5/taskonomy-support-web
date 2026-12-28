@@ -7,8 +7,7 @@ export const metadata: Metadata = { title: "Create a support account", robots: {
 
 export default function SignupPage() {
   return (
-    <AuthPanel title="Create a support account">
-      <WhichAccount />
+    <AuthPanel title="Create a support account" lead={<WhichAccount />}>
       <SignupForm />
     </AuthPanel>
   );

@@ -21,5 +21,5 @@ it("titles the page by who will read the question, in the shared two-column layo
   expect(privateTicket).toContain("Private by default");
   const publicTicket = render("public");
   expect(publicTicket).toContain(">Ask the community</h1>");
-  expect(publicTicket).toContain("Everyone can see this");
+  expect(publicTicket).toContain("Anyone can read it");
 });

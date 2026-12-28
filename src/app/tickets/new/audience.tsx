@@ -45,20 +45,14 @@ export function Audience({ postedAs }: { postedAs: string }) {
     );
   }
   return (
-    <div>
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
       <input type="hidden" name="visibility" value={visibility} />
-      <div className="rounded-panel border border-warning bg-warning/10 p-4">
-        <div role="status" className="flex items-start gap-3">
-          <Globe aria-hidden className="mt-1 size-4 shrink-0 text-warning" />
-          <div className="min-w-0">
-            <p className="font-medium">Everyone can see this</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Anyone on the internet can read it, with the name &ldquo;{postedAs}&rdquo; beside it, and search engines can find it. Leave out passwords, payment details and anything private.
-            </p>
-          </div>
-        </div>
-        <div className="mt-2">{toggle}</div>
-      </div>
+      <span className="inline-flex items-center gap-2 rounded-full bg-warning/10 px-3 py-1 font-medium">
+        <Globe aria-hidden className="size-4 shrink-0 text-warning" />
+        Public, shown as &ldquo;{postedAs}&rdquo;
+      </span>
+      {toggle}
+      <span className="basis-full text-muted-foreground">Anyone can read it. Leave out passwords and private details.</span>
     </div>
   );
 }

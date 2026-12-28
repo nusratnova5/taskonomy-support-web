@@ -15,7 +15,7 @@ const [desktop, phone] = page.split('aria-label="Menu"');
 const hrefs = (html: string) => [...html.matchAll(/<a[^>]*href="([^"]*)"/g)].map((match) => match[1]);
 
 it("goes from the logo to what to read, search, then the way to reach us and to sign in", () => {
-  const order = [">Support<", ">Docs<", ">FAQ<", ">Community<", 'aria-label="Search"', ">Contact<", ">Sign in<", 'aria-label="More options"'];
+  const order = [">Support<", ">Docs<", ">FAQ<", ">Community<", 'aria-label="Search"', 'aria-label="Switch theme"', ">Contact<", ">Sign in<"];
   const places = order.map((part) => desktop.indexOf(part));
   expect(places).not.toContain(-1);
   expect(places).toEqual(places.toSorted((a, b) => a - b));

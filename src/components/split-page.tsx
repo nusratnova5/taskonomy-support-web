@@ -23,20 +23,20 @@ type Props = {
 };
 
 /**
- * The page for signing in, signing up, contacting us and the other account steps: the title at the top left, as on other pages, a few short facts at the foot of that column,
+ * The page for signing in, signing up, contacting us and the other account steps: the title at the top left, as on other pages, a few short facts right under it,
  * the form on the right. On a phone the title comes first, then the form. The title is the page's one heading.
  */
 export function SplitPage({ title, lead, facts = SUPPORT, note, hideWhenSent = false, children }: Props) {
   return (
     // `group`: a page that hides its introduction once a message is sent looks for what marks it as sent.
-    <section className="group grid w-full items-start gap-12 lg:grid-cols-2 lg:items-stretch lg:gap-x-0">
-      <div className={`lg:flex lg:flex-col lg:justify-between lg:gap-12 lg:pr-12 ${hideWhenSent ? "group-has-[[data-sent]]:hidden" : ""}`}>
+    <section className="group grid w-full items-start gap-12 lg:grid-cols-2 lg:gap-x-0">
+      <div className={`lg:pr-12 ${hideWhenSent ? "group-has-[[data-sent]]:hidden" : ""}`}>
         <div>
           <h1 className={pageTitle}>{title}</h1>
           {lead && <div className="max-w-lg">{typeof lead === "string" ? <p className={formLead}>{lead}</p> : lead}</div>}
         </div>
         <div className="max-lg:contents">
-        <dl className="hidden divide-y divide-border border-y border-border lg:block">
+        <dl className="mt-12 hidden divide-y divide-border border-y border-border lg:block">
           {facts.map(({ name, text }) => (
             <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
               <dt className="font-medium">{name}</dt>

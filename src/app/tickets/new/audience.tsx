@@ -49,10 +49,10 @@ export function Audience({ postedAs }: { postedAs: string }) {
       <input type="hidden" name="visibility" value={visibility} />
       <span className="inline-flex items-center gap-2 rounded-full bg-warning/10 px-3 py-1 font-medium">
         <Globe aria-hidden className="size-4 shrink-0 text-warning" />
-        Public, shown as &ldquo;{postedAs}&rdquo;
+        Public
       </span>
       {toggle}
-      <span className="basis-full text-muted-foreground">Anyone can read it. Leave out passwords and private details.</span>
+      <span className="basis-full text-muted-foreground">Anyone can read it, posted as &ldquo;{postedAs}&rdquo;. Leave out passwords and private details.</span>
     </div>
   );
 }

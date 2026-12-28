@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, type ReactNode, type Ref } from "react";
 import { dismiss } from "@/components/ui/details";
@@ -17,7 +17,8 @@ function Details({ ref, children }: { ref?: Ref<HTMLDetailsElement>; children: R
       }}
     >
       <summary aria-label="Menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-control hover:bg-tint [&::-webkit-details-marker]:hidden">
-        <Menu aria-hidden className="size-5" />
+        <Menu aria-hidden className="size-5 group-open:hidden" />
+        <X aria-hidden className="hidden size-5 group-open:block" />
       </summary>
       <div className="fixed inset-x-0 top-[69px] bottom-0 z-20 flex flex-col gap-2 overflow-y-auto overscroll-contain border-t border-border bg-surface p-4">
         {children}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/ui/ask";
 import { Check, ChevronDown, CircleDot, PanelRight, RotateCcw, Trash2, UserPlus, X, Zap } from "lucide-react";
 import { startTransition, useActionState, useId, useState, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
@@ -18,8 +19,8 @@ const formOf = (values: Record<string, string>) => {
 };
 
 /** True when nothing is lost, or they agree to lose it: for `ownOnly` people, one given away is gone. */
-const mayAssign = (ownOnly: boolean, me: string, value: string, people: Option[]) =>
-  !ownOnly || value === me || window.confirm(handOverQuestion(1, value ? (people.find((person) => person.value === value)?.label ?? value) : null));
+const mayAssign = async (ownOnly: boolean, me: string, value: string, people: Option[]) =>
+  !ownOnly || value === me || (await ask(handOverQuestion(1, value ? (people.find((person) => person.value === value)?.label ?? value) : null), { yes: "Hand over" }));
 
 type FieldProps = {
   ticketId: number;
@@ -43,7 +44,7 @@ export function FieldSelect({ ticketId, field, label, value, options, me, ownOnl
         label={`${label}: ${shown}`}
         value={value}
         items={options}
-        onPick={(next) => next !== value && (!me || mayAssign(ownOnly, me, next, options)) && save(next)}
+        onPick={async (next) => next !== value && (!me || (await mayAssign(ownOnly, me, next, options))) && save(next)}
         disabled={busy}
         className="flex items-center gap-2 rounded-control py-1 hover:bg-tint"
         trigger={
@@ -128,7 +129,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, ca
         label={assignee ? `${initials(name)} ${name}, assignee` : "Assign ticket"}
         value={assignee}
         items={people}
-        onPick={(value) => value !== assignee && mayAssign(ownOnly, me, value, people) && save("assignee", value, assignee)}
+        onPick={async (value) => value !== assignee && (await mayAssign(ownOnly, me, value, people)) && save("assignee", value, assignee)}
         disabled={busy}
         panel="right-3 w-64"
         tip={assignee ? `Assigned to ${name}` : "Assign ticket"}
@@ -149,7 +150,7 @@ function Toolbar({ ticketId, status, priority, assignee, me, ownOnly, people, ca
           aria-label="Delete ticket"
           data-tip="Delete ticket"
           data-tip-side="end"
-          onClick={() => window.confirm(`Delete ticket #${ticketId} for good? Its messages, files and notes are removed for everyone, and this cannot be undone.`) && startTransition(() => remove(formOf({ id: String(ticketId) })))}
+          onClick={async () => (await ask(`Delete ticket #${ticketId} for good? Its messages, files and notes are removed for everyone, and this cannot be undone.`, { yes: "Delete", danger: true })) && startTransition(() => remove(formOf({ id: String(ticketId) })))}
           className={`${iconButton} hover:bg-danger/10 hover:text-danger`}
         >
           <Trash2 aria-hidden className="size-4.5" />

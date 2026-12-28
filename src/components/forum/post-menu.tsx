@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/ui/ask";
 import { Ellipsis } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import { removeMyReply } from "@/app/community/actions";
@@ -22,7 +23,7 @@ export function PostMenu({ messageId, name, href, removable }: Props) {
       }
       return;
     }
-    if (!window.confirm("Remove your reply? This cannot be undone.")) return;
+    if (!(await ask("Remove your reply? This cannot be undone.", { yes: "Remove", danger: true }))) return;
     const data = new FormData();
     data.set("messageId", String(messageId));
     startTransition(() => run(data));

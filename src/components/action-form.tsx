@@ -38,7 +38,7 @@ export function ActionForm(props: Props) {
 const focus = (box: HTMLElement | null) => box?.focus();
 
 function Form({ action, submit, done, fieldsKey, inline, danger, confirm, saved, after, size = "sm", children }: Props) {
-  const { state, busy, waiting, form } = useFormAction(action, confirm);
+  const { state, busy, waiting, form } = useFormAction(action, confirm && { question: confirm, yes: danger ? submit.split(" ")[0] : submit, danger });
 
   if (after && state.sent) {
     return (

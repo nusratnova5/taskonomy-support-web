@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/ui/ask";
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
 import { Zap } from "lucide-react";
@@ -55,12 +56,12 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
   // Only what is still on screen: a changed ticket can leave the view.
   const chosen = picked.filter((id) => rows.some((row) => row.id === id));
 
-  function apply(field: string, value: string) {
+  async function apply(field: string, value: string) {
     // Solving emails each customer, so a slip across many tickets cannot be taken back.
     const last = field === "status" && (value === "solved" || value === "closed");
-    if (last && !window.confirm(`Set ${chosen.length} ${chosen.length === 1 ? "ticket" : "tickets"} to ${TEAM_STATUS_LABEL[value as Status]}?`)) return;
+    if (last && !(await ask(`Set ${chosen.length} ${chosen.length === 1 ? "ticket" : "tickets"} to ${TEAM_STATUS_LABEL[value as Status]}?`, { yes: TEAM_STATUS_LABEL[value as Status] }))) return;
     const to = people.find((person) => person.value === value)?.label ?? null;
-    if (ownOnly && field === "assignee" && value !== me && !window.confirm(handOverQuestion(chosen.length, to))) return;
+    if (ownOnly && field === "assignee" && value !== me && !(await ask(handOverQuestion(chosen.length, to), { yes: "Hand over" }))) return;
     const data = new FormData();
     chosen.forEach((id) => data.append("id", String(id)));
     data.set("field", field);

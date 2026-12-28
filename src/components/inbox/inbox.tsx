@@ -42,7 +42,7 @@ export async function Inbox({ searchParams, ticketId }: Props) {
     name,
     label,
     value: String(query[key] ?? ""),
-    active: key === "sort" ? query.sort !== "queue" : query[key] !== undefined,
+    active: key === "sort" ? query.sort !== "activity" : query[key] !== undefined,
     items: options.map(({ value, label }) => ({
       value,
       label,

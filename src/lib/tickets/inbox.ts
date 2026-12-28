@@ -45,14 +45,14 @@ export function parseInbox(params: Params): InboxQuery {
     assignee: text("assignee") || undefined,
     tagId: number("tag"),
     visibility: oneOf(VISIBILITIES, "visibility"),
-    sort: oneOf(SORTS, "sort") ?? "queue",
+    sort: oneOf(SORTS, "sort") ?? "activity",
     page: Math.min(number("page") ?? 1, 100),
   };
   // Unset filters are left out altogether.
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined)) as InboxQuery;
 }
 
-const DEFAULTS: Record<string, unknown> = { view: "open", q: "", sort: "queue", page: 1 };
+const DEFAULTS: Record<string, unknown> = { view: "open", q: "", sort: "activity", page: 1 };
 const NAMES: Record<string, string> = { topicId: "topic", tagId: "tag" };
 
 export function inboxHref(query: Partial<InboxQuery>, ticketId?: number) {

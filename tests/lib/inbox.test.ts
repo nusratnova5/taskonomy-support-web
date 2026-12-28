@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { filterGroups, inboxHref, parseInbox } from "@/lib/tickets/inbox";
 
-const plain = { view: "open", q: "", sort: "queue", page: 1 };
+const plain = { view: "open", q: "", sort: "activity", page: 1 };
 
 it("falls back to the default view for a junk address", () => {
   expect(parseInbox({})).toEqual(plain);

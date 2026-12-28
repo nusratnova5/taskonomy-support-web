@@ -36,8 +36,8 @@ it("shows each view, with counts that match the list", async () => {
   await make("waiting-mine", { status: "waiting", assignee: ME, updatedAt: day(3) });
   await make("solved-mine", { status: "solved", assignee: ME, updatedAt: day(4) });
   await make("closed", { status: "closed", updatedAt: day(5) });
-  expect(await list()).toEqual(["open-none", "open-mine"]);
-  expect(await list({ view: "mine" })).toEqual(["open-mine", "waiting-mine"]);
+  expect(await list()).toEqual(["open-mine", "open-none"]);
+  expect(await list({ view: "mine" })).toEqual(["waiting-mine", "open-mine"]);
   expect(await list({ view: "unassigned" })).toEqual(["open-none"]);
   expect(await list({ view: "waiting" })).toEqual(["waiting-mine"]);
   expect(await list({ view: "solved" })).toEqual(["solved-mine"]);
@@ -78,13 +78,13 @@ it("narrows by every filter", async () => {
   expect(row).toMatchObject({ topic: "Finance", tags: [{ name: "billing" }] });
 });
 
-it("sorts by queue, latest activity or newest", async () => {
+it("sorts by latest activity (the default), queue or newest", async () => {
   await make("low-old", { priority: "low", updatedAt: day(1), createdAt: day(1) });
   await make("normal-new", { updatedAt: day(3), createdAt: day(2) });
   await make("urgent", { priority: "urgent", updatedAt: day(2), createdAt: day(3) });
   await make("normal-old", { updatedAt: day(2), createdAt: day(4) });
-  expect(await list()).toEqual(["urgent", "normal-old", "normal-new", "low-old"]);
-  expect((await list({ sort: "activity" }))[0]).toBe("normal-new");
+  expect(await list()).toEqual(["normal-new", "normal-old", "urgent", "low-old"]);
+  expect(await list({ sort: "queue" })).toEqual(["urgent", "normal-old", "normal-new", "low-old"]);
   expect((await list({ sort: "newest" }))[0]).toBe("normal-old");
 });
 
@@ -148,7 +148,7 @@ it("marks what this person has not read, and keeps the open ticket in the unread
   await markRead(db, me, read, 2_000_000_000);
   const rows = async (openId?: number) => (await listInbox(db, parseInbox({ view: "unread" }), me, openId)).rows.map((r) => [r.subject, r.unread]);
   expect(await rows()).toEqual([["fresh", true]]);
-  expect(await rows(read)).toEqual([["read", false], ["fresh", true]]);
+  expect(await rows(read)).toEqual([["fresh", true], ["read", false]]);
   expect((await viewCounts(db, me)).unread).toBe(1);
-  expect((await listInbox(db, parseInbox({}), me)).rows.map((r) => [r.id, r.unread])).toEqual([[read, false], [fresh, true]]);
+  expect((await listInbox(db, parseInbox({}), me)).rows.map((r) => [r.id, r.unread])).toEqual([[fresh, true], [read, false]]);
 });

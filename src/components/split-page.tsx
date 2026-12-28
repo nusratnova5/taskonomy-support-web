@@ -29,11 +29,11 @@ type Props = {
 export function SplitPage({ title, lead, facts = SUPPORT, note, hideWhenSent = false, children }: Props) {
   return (
     // `group`: a page that hides its introduction once a message is sent looks for what marks it as sent.
-    <section className="group grid w-full items-start gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-0">
-      <div className={`lg:sticky lg:top-22 lg:pr-16 ${hideWhenSent ? "group-has-[[data-sent]]:hidden" : ""}`}>
+    <section className="group grid w-full items-start gap-12 lg:grid-cols-2 lg:gap-x-0">
+      <div className={`lg:sticky lg:top-22 lg:pr-12 ${hideWhenSent ? "group-has-[[data-sent]]:hidden" : ""}`}>
         <h1 className={pageTitle}>{title}</h1>
         {lead && <div className="max-w-lg">{typeof lead === "string" ? <p className={formLead}>{lead}</p> : lead}</div>}
-        <dl className="mt-12 hidden max-w-xl divide-y divide-border border-y border-border lg:block">
+        <dl className="mt-12 hidden divide-y divide-border border-y border-border lg:block">
           {facts.map(({ name, text }) => (
             <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
               <dt className="font-medium">{name}</dt>
@@ -44,7 +44,7 @@ export function SplitPage({ title, lead, facts = SUPPORT, note, hideWhenSent = f
         {note && <p className="mt-4 text-sm text-muted-foreground lg:mt-6">{note}</p>}
       </div>
       {/* A line between the two sides. It goes with the left side once that is hidden. */}
-      <div className={`w-full max-w-lg lg:max-w-none lg:self-stretch lg:border-l lg:border-border lg:pl-16 ${hideWhenSent ? "lg:group-has-[[data-sent]]:border-l-0 lg:group-has-[[data-sent]]:pl-0" : ""}`}>{children}</div>
+      <div className={`w-full max-w-lg lg:max-w-none lg:self-stretch lg:border-l lg:border-border lg:pl-12 ${hideWhenSent ? "lg:group-has-[[data-sent]]:border-l-0 lg:group-has-[[data-sent]]:pl-0" : ""}`}>{children}</div>
     </section>
   );
 }

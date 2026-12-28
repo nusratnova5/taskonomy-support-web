@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Contact us", description: "Write to 
 /** What a visitor may want to know before writing. The first two come from the Taskonomy website. */
 const FACTS = [
   { name: "One workspace", text: "Projects, time, leave, sales and finance." },
-  { name: "Free to start", text: "Free for 5 people, with a 7-day trial on paid plans." },
+  { name: "Free to start", text: "Free for 5 people. 7-day trial on paid plans." },
   { name: "Guides first", text: "Many answers are already in the guides." },
 ];
 
@@ -31,7 +31,7 @@ export default async function ContactPage() {
   const topicList = await topicOptions();
   return (
     <SplitPage
-      title="Talk to the Taskonomy team"
+      title="Talk to our team"
       lead="Write to us and a person replies by email. No account needed."
       facts={FACTS}
       note={<>Have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions.</>}

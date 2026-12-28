@@ -14,10 +14,9 @@ export const metadata: Metadata = { title: "Contact us", description: "Write to 
 
 /** What a visitor may want to know before writing. The first two come from the Taskonomy website. */
 const FACTS = [
-  { name: "One workspace", text: "Projects, time, attendance, leave, sales and finance, across 18 modules." },
-  { name: "Free to start", text: "Free for up to 5 people. Paid plans start with a 7-day free trial, and guests are free." },
-  { name: "Guides first", text: "Step-by-step help for every module. Many answers are already there." },
-  { name: "Replies by email", text: "A person from our team writes back to you." },
+  { name: "One workspace", text: "Projects, time, leave, sales and finance." },
+  { name: "Free to start", text: "Free for 5 people, with a 7-day trial on paid plans." },
+  { name: "Guides first", text: "Many answers are already in the guides." },
 ];
 
 // Rendered in full on the server, so it reads without JavaScript.
@@ -34,7 +33,7 @@ export default async function ContactPage() {
     <section className="group grid w-full items-start gap-12 py-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:py-12">
       <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-22">
         <h1 className={heroTitle}>Talk to the Taskonomy team</h1>
-        <p className="mt-4 max-w-lg text-heading text-muted-foreground">Questions about projects, time, attendance, leave, sales or finance? Write to us and a person replies by email. You do not need an account.</p>
+        <p className="mt-4 max-w-lg text-heading text-muted-foreground">Write to us and a person replies by email. No account needed.</p>
         <dl className="mt-12 hidden max-w-xl lg:block divide-y divide-border border-y border-border">
           {FACTS.map(({ name, text }) => (
             <div key={name} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
@@ -44,7 +43,7 @@ export default async function ContactPage() {
           ))}
         </dl>
         <p className="mt-4 text-sm text-muted-foreground lg:mt-6">
-          Already have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions in one place.
+          Have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions.
         </p>
       </div>
       <div className="w-full max-w-lg lg:max-w-none">

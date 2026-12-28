@@ -59,7 +59,7 @@ export function SiteHeader() {
           <NavLink href="/faq">FAQ</NavLink>
           <NavLink href="/community">Community</NavLink>
         </nav>
-        <div className="flex items-center justify-end gap-6 lg:flex-1">
+        <div className="flex items-center justify-end gap-3 lg:flex-1">
           
           <SearchPanel />
           <div className="hidden items-center gap-3 lg:flex">

@@ -29,25 +29,35 @@ export function NewTicketLayout({ start, children }: { start: Visibility; childr
 export function Audience({ postedAs }: { postedAs: string }) {
   const [visibility, setVisibility] = useContext(Choice);
   const everyone = visibility === "public";
-  const Icon = everyone ? Globe : Lock;
+  const toggle = (
+    <button type="button" onClick={() => setVisibility(everyone ? "private" : "public")} className="rounded-control text-left text-sm font-medium text-brand underline-offset-4 hover:underline">
+      {everyone ? "Send it privately to our team instead" : "Ask the community instead"}
+    </button>
+  );
+  if (!everyone) {
+    return (
+      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <input type="hidden" name="visibility" value={visibility} />
+        <Lock aria-hidden className="size-4 shrink-0" />
+        <span>Only you and our team can see this</span>
+        {toggle}
+      </div>
+    );
+  }
   return (
     <div>
       <input type="hidden" name="visibility" value={visibility} />
-      <div className={`rounded-panel border p-4 ${everyone ? "border-warning bg-warning/10" : "border-border bg-surface"}`}>
+      <div className="rounded-panel border border-warning bg-warning/10 p-4">
         <div role="status" className="flex items-start gap-3">
-          <Icon aria-hidden className={`mt-1 size-4 shrink-0 ${everyone ? "text-warning" : "text-muted-foreground"}`} />
+          <Globe aria-hidden className="mt-1 size-4 shrink-0 text-warning" />
           <div className="min-w-0">
-            <p className="font-medium">{everyone ? "Everyone can see this" : "Only you and our team can see this"}</p>
-            {everyone && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                Anyone on the internet can read it, with the name &ldquo;{postedAs}&rdquo; beside it, and search engines can find it. Leave out passwords, payment details and anything private.
-              </p>
-            )}
+            <p className="font-medium">Everyone can see this</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Anyone on the internet can read it, with the name &ldquo;{postedAs}&rdquo; beside it, and search engines can find it. Leave out passwords, payment details and anything private.
+            </p>
           </div>
         </div>
-        <button type="button" onClick={() => setVisibility(everyone ? "private" : "public")} className="mt-2 rounded-control text-left text-sm font-medium text-brand underline-offset-4 hover:underline">
-          {everyone ? "Send it privately to our team instead" : "Ask the community instead"}
-        </button>
+        <div className="mt-2">{toggle}</div>
       </div>
     </div>
   );

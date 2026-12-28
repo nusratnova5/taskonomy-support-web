@@ -34,7 +34,7 @@ async function NewTicket({ searchParams }: Pick<PageProps<"/tickets/new">, "sear
         <Subject />
         <label className="block">
           Tell us more
-          <textarea name="body" required rows={6} maxLength={10000} placeholder="What were you trying to do? What happened instead?" className={field} />
+          <textarea name="body" required rows={5} maxLength={10000} placeholder="What were you trying to do? What happened instead?" className={field} />
         </label>
         <FilePicker />
         <label className="block">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { formLead, link, pageTitle } from "@/components/ui/styles";
+import { formLead, formPanel, link, pageTitle } from "@/components/ui/styles";
 import { ActionForm } from "@/components/action-form";
 import { field } from "@/components/form-styles";
 import { Select } from "@/components/ui/select";
@@ -23,14 +23,15 @@ export default async function ContactPage() {
   const topicList = await topicOptions();
   return (
     // `group`: the introduction is hidden once a message is sent.
-    <section className="group mx-auto w-full max-w-md py-6 sm:py-12">
-      <h1 className={pageTitle}>Contact us</h1>
-      <div className="group-has-[[data-sent]]:hidden">
-        <p className={formLead}>Tell us what went wrong. A person from our team replies by email, and you do not need an account.</p>
-        <p className="mt-2 mb-8 text-sm text-muted-foreground">
+    <section className="group mx-auto grid w-full max-w-5xl items-start gap-8 py-6 lg:grid-cols-2 lg:gap-16 lg:py-12">
+      <div className="group-has-[[data-sent]]:hidden lg:sticky lg:top-24">
+        <h1 className={pageTitle}>Contact us</h1>
+        <p className={`${formLead} max-w-sm`}>Tell us what went wrong. A person from our team replies by email, and you do not need an account.</p>
+        <p className="mt-6 text-sm text-muted-foreground">
           Already have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions in one place.
         </p>
       </div>
+      <div className={`${formPanel} max-w-lg lg:mx-0 lg:justify-self-end`}>
       <ActionForm
         action={submitContact}
         submit="Send"
@@ -64,6 +65,7 @@ export default async function ContactPage() {
           <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
       </ActionForm>
+      </div>
     </section>
   );
 }

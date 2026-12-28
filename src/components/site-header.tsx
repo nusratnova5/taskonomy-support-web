@@ -8,7 +8,8 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 import { SearchPanel } from "@/components/search/search-panel";
-import { ThemeButton, ThemeToggle } from "@/components/theme-toggle";
+import { MoreMenu } from "@/components/more-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { HelpLink, TicketsLink } from "@/components/tickets-link";
 
 /** Set apart from the links to read: how to reach us, then who is here. */
@@ -19,10 +20,10 @@ async function Known({ inline }: { inline: boolean }) {
   const hasMenu = (await getSessionUser()) && !(await getSessionRole());
   return (
     <>
-      {!inline && !hasMenu && <ThemeButton />}
       <TicketsLink />
       <HelpLink inline={inline} />
       <AccountMenu inline={inline} />
+      {!inline && !hasMenu && <MoreMenu />}
     </>
   );
 }
@@ -30,7 +31,7 @@ async function Known({ inline }: { inline: boolean }) {
 /** A visitor's links until we know who it is, so most people see nothing change. */
 function Person({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<>{!inline && <ThemeButton />}<ContactUs full={inline} /><SignIn inline={inline} /></>}>
+    <Suspense fallback={<><ContactUs full={inline} /><SignIn inline={inline} />{!inline && <MoreMenu />}</>}>
       <Known inline={inline} />
     </Suspense>
   );

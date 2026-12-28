@@ -34,7 +34,6 @@ export default async function ContactPage() {
       title="Talk to our team"
       lead="Write to us and a person replies by email. No account needed."
       facts={FACTS}
-      note={<>Have an account? <Link href="/login?next=/tickets/new" className={link}>Sign in</Link> to follow your questions.</>}
       hideWhenSent
     >
       <ActionForm

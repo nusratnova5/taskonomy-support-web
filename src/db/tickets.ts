@@ -1,6 +1,6 @@
 /** Customer and visitor access. Every query names the owner or the link. */
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import { DAY } from "@/lib/dates";
 import { clip } from "@/lib/text";
 import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Visibility } from "@/lib/tickets/rules";
@@ -59,18 +59,21 @@ export async function createTicket(
 
 const MY_TICKET_COLUMNS = { id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility, updatedAt: tickets.updatedAt };
 
-/** Tickets that still need someone, all of them, then finished ones a page at a time. */
+/** A page at a time, newest first. Tickets that still need someone come before finished ones. */
 export async function listMyTickets(db: Database, userId: string, page: number) {
-  const mine = eq(tickets.requesterId, userId);
-  const newest = [desc(tickets.updatedAt), desc(tickets.id)] as const;
-  const active = await db.select(MY_TICKET_COLUMNS).from(tickets).where(and(mine, inArray(tickets.status, ["open", "waiting"]))).orderBy(...newest);
-  const done = await db
+  const size = page * MY_TICKETS_PAGE;
+  const found = await db
     .select(MY_TICKET_COLUMNS)
     .from(tickets)
-    .where(and(mine, inArray(tickets.status, ["solved", "closed"])))
-    .orderBy(...newest)
-    .limit(page * MY_TICKETS_PAGE + 1);
-  return { active, done: done.slice(0, page * MY_TICKETS_PAGE), more: done.length > page * MY_TICKETS_PAGE };
+    .where(eq(tickets.requesterId, userId))
+    .orderBy(sql`(${tickets.status} in ('open', 'waiting')) desc`, desc(tickets.updatedAt), desc(tickets.id))
+    .limit(size + 1);
+  const shown = found.slice(0, size);
+  return {
+    active: shown.filter((ticket) => ticket.status === "open" || ticket.status === "waiting"),
+    done: shown.filter((ticket) => ticket.status === "solved" || ticket.status === "closed"),
+    more: found.length > size,
+  };
 }
 
 export async function getMyTicket(db: Database, userId: string, id: number) {

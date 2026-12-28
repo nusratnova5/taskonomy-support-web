@@ -9,6 +9,8 @@ import { addMessage, addReply, TopicGone, type Saved, type Ticket } from "./conv
 import { normalizeEmail } from "./email";
 import { guestLinks, tickets, topics } from "./schema";
 
+export const MY_TICKETS_PAGE = 20;
+
 type Person = { id: string; email: string; name: string | null };
 
 const owned = (userId: string, id: number) => and(eq(tickets.id, id), eq(tickets.requesterId, userId));
@@ -55,12 +57,20 @@ export async function createTicket(
   });
 }
 
-export async function listMyTickets(db: Database, userId: string) {
-  return db
-    .select({ id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility, updatedAt: tickets.updatedAt })
+const MY_TICKET_COLUMNS = { id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility, updatedAt: tickets.updatedAt };
+
+/** Tickets that still need someone, all of them, then finished ones a page at a time. */
+export async function listMyTickets(db: Database, userId: string, page: number) {
+  const mine = eq(tickets.requesterId, userId);
+  const newest = [desc(tickets.updatedAt), desc(tickets.id)] as const;
+  const active = await db.select(MY_TICKET_COLUMNS).from(tickets).where(and(mine, inArray(tickets.status, ["open", "waiting"]))).orderBy(...newest);
+  const done = await db
+    .select(MY_TICKET_COLUMNS)
     .from(tickets)
-    .where(eq(tickets.requesterId, userId))
-    .orderBy(desc(tickets.updatedAt));
+    .where(and(mine, inArray(tickets.status, ["solved", "closed"])))
+    .orderBy(...newest)
+    .limit(page * MY_TICKETS_PAGE + 1);
+  return { active, done: done.slice(0, page * MY_TICKETS_PAGE), more: done.length > page * MY_TICKETS_PAGE };
 }
 
 export async function getMyTicket(db: Database, userId: string, id: number) {

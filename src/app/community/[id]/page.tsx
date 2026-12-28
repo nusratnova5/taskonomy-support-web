@@ -72,7 +72,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
         forum={{ signIn: user ? null : `/login?next=${encodeURIComponent(path)}`, closed }}
         reply={user && !agent && !closed ? { action: postReply, hidden: { id: String(id) }, files: mine, note: "Everyone can see your reply." } : null}
         notice={
-          closed ? <p>This question is closed, so it takes no more replies. <Link href={HELP} className="underline">Get help</Link> if you need it.</p>
+          closed ? <p>This question is closed, so it takes no more replies. <Link href={HELP} className="underline">Contact us</Link> if you need it.</p>
           : mine && finished ? <p>{SOLVED_NOTE}</p>
           : inInbox ? <Link href={`/team/inbox/${id}`} className={buttonClass("secondary", false, "sm")}>Open in the team inbox</Link>
           : null

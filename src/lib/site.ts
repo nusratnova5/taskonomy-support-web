@@ -4,5 +4,5 @@ export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localh
 /** The Taskonomy app itself, where the guides send people to do the thing. */
 export const APP_URL = "https://dash.taskonomy.app/";
 
-/** Where "Get help" goes. Someone who is signed in is sent on to the form for a new ticket. */
+/** Where "Contact us" goes. Someone who is signed in is sent on to the form for a new ticket. */
 export const HELP = "/contact";

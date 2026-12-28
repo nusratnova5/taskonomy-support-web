@@ -12,7 +12,7 @@ export function Audience({ start, postedAs }: { start: Visibility; postedAs: str
   const Icon = everyone ? Globe : Lock;
   return (
     <div>
-      <PageHeader title={everyone ? "Ask the community" : "Get help"} />
+      <PageHeader title={everyone ? "Ask the community" : "Contact us"} />
       <input type="hidden" name="visibility" value={visibility} />
       <div className={`rounded-panel border p-4 ${everyone ? "border-warning bg-warning/10" : "border-border bg-surface"}`}>
         <div role="status" className="flex items-start gap-3">

@@ -215,7 +215,7 @@ export function SearchBox({ query = "", autoFocus, onDone }: Props) {
           {note && (
             <div className="px-4 py-4 text-muted-foreground">
               <p>{note}</p>
-              {empty && <Link href={HELP} onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Get help from our team</Link>}
+              {empty && <Link href={HELP} onMouseDown={keepFocus} onClick={() => { record(); onDone?.(); }} className="mt-1 inline-block text-brand underline">Contact our team</Link>}
             </div>
           )}
         </div>

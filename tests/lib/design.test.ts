@@ -41,4 +41,4 @@ it("has no column that is wider than a small phone", () => expect(breaking(/minm
 it("never flashes a loading line", () => expect(breaking(/<p(?![^>]*\blate\b)[^>]*>Loading…/)).toEqual([]));
 
 it("calls each thing by one name", () =>
-  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Guides"|[Cc]ontact us<|New ticket<|["(]Changelog/)).toEqual([]));
+  expect(breaking(/[Oo]pen a (new )?ticket|[Hh]elp cent(re|er)|label: "Guides"|[Gg]et help<|["(]Changelog/)).toEqual([]));

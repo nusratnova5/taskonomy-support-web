@@ -139,7 +139,7 @@ export function corrected(words: string[], known: string[]): string[] | null {
 
 /** Pages people look for by typing. They hold no text to search, so they are found by these words. */
 const PAGES = [
-  { title: "Get help from our team", href: "/contact", topic: "Write to us", about: "Send us a message and a person will reply by email.", words: /\b(contact|support|human|(real|live|actual) person|agent|call you|phone number|email address|speak|talk to|customer service|help ?desk|(not|isn.?t|stopped) working|broken)\b|^\s*help( me)?( please)?\W*$/i },
+  { title: "Contact our team", href: "/contact", topic: "Write to us", about: "Send us a message and a person will reply by email.", words: /\b(contact|support|human|(real|live|actual) person|agent|call you|phone number|email address|speak|talk to|customer service|help ?desk|(not|isn.?t|stopped) working|broken)\b|^\s*help( me)?( please)?\W*$/i },
   { title: "My tickets", href: "/tickets", topic: "Your questions", about: "See the questions you sent us, and our answers.", words: /\b(my|where).*\b(tickets?|requests?|questions?|repl(y|ies))\b|\btickets?\b/i },
   { title: "All guides", href: "/docs", topic: "Guides", about: "Step-by-step help for every part of Taskonomy. New here? Begin with Getting started.", words: /\b(get(ting)? started|how (to|do i|do you|does one) use taskonomy|new here|beginners?|tutorials?)\b/i },
 ] as const;

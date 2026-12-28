@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountMenu, SignIn } from "@/components/account-menu";
-import { GetHelp } from "@/components/get-help";
+import { ContactUs } from "@/components/contact-us";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLink } from "@/components/nav-link";
 import { SearchPanel } from "@/components/search/search-panel";
@@ -26,7 +26,7 @@ async function Known({ inline }: { inline: boolean }) {
 /** A visitor's links until we know who it is, so most people see nothing change. */
 function Person({ inline = false }: { inline?: boolean }) {
   return (
-    <Suspense fallback={<><SignIn inline={inline} /><GetHelp full={inline} /></>}>
+    <Suspense fallback={<><SignIn inline={inline} /><ContactUs full={inline} /></>}>
       <Known inline={inline} />
     </Suspense>
   );

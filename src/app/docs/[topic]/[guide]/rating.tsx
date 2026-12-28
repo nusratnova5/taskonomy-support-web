@@ -62,7 +62,7 @@ export function Rating({ articleId, popup = false }: { articleId: number; popup?
           </label>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" disabled={busy} className={buttonClass("secondary")}>Send feedback</button>
-            <p className="text-sm text-muted-foreground">We cannot reply to this. Need an answer? <Link href={HELP} className={link}>Get help</Link>.</p>
+            <p className="text-sm text-muted-foreground">We cannot reply to this. Need an answer? <Link href={HELP} className={link}>Contact us</Link>.</p>
           </div>
         </form>
       )}

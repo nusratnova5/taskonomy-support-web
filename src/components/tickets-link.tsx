@@ -1,4 +1,4 @@
-import { GetHelp } from "@/components/get-help";
+import { ContactUs } from "@/components/contact-us";
 import { NavLink } from "@/components/nav-link";
 import { getSessionRole, getSessionUser } from "@/lib/auth/session";
 
@@ -9,7 +9,7 @@ export async function TicketsLink() {
   return <NavLink href="/tickets">My tickets</NavLink>;
 }
 
-/** "Get help" in the header, for everyone but the team, who give the help. */
+/** "Contact us" in the header, for everyone but the team, who give the help. */
 export async function HelpLink({ inline = false }: { inline?: boolean }) {
-  return (await getSessionRole()) ? null : <GetHelp full={inline} />;
+  return (await getSessionRole()) ? null : <ContactUs full={inline} />;
 }

@@ -14,7 +14,7 @@ export function LoginForm({ next }: { next: string }) {
   const { busy, error, submit } = useSubmit(async () => {
     const { data, error } = await authClient.signIn.email({ email, password });
     // Trying to sign in sends the link again, up to three an hour, so this does not promise a new one.
-    if (error?.code === "EMAIL_NOT_VERIFIED") return "Confirm your email first. Look for our newest email in your inbox and your spam folder. If nothing arrives in a few minutes, get help below.";
+    if (error?.code === "EMAIL_NOT_VERIFIED") return "Confirm your email first. Look for our newest email in your inbox and your spam folder. If nothing arrives in a few minutes, contact us below.";
     if (error?.code === "INVALID_EMAIL_OR_PASSWORD") return "That email and password do not match a support account. Your Taskonomy app password does not work here. Reset your support password, or create a support account below.";
     if (error) return error.message ?? "Sign-in failed.";
     // A full page load, so the server sees the new session cookie.
@@ -39,7 +39,7 @@ export function LoginForm({ next }: { next: string }) {
       </form>
       <p className="text-sm"><Link className={`${link} inline-block py-2`} href="/forgot-password">Forgot password?</Link></p>
       <p className="text-sm">No support account yet? <Link className={link} href="/signup">Create one</Link>.</p>
-      <p className="text-sm">Cannot sign in? <Link className={link} href={HELP}>Get help without an account</Link>.</p>
+      <p className="text-sm">Cannot sign in? <Link className={link} href={HELP}>Contact us without an account</Link>.</p>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { topicOptions } from "@/lib/content/cached";
 import { submitContact } from "./actions";
 
-export const metadata: Metadata = { title: "Get help", description: "Write to the Taskonomy team, with or without an account." };
+export const metadata: Metadata = { title: "Contact us", description: "Write to the Taskonomy team, with or without an account." };
 
 const ASIDE = {
   heading: "Tell us what is wrong",
@@ -34,7 +34,7 @@ export default async function ContactPage() {
   if (await getSessionUser()) redirect("/tickets/new");
   const topicList = await topicOptions();
   return (
-    <SplitPage title="Get help" aside={ASIDE}>
+    <SplitPage title="Contact us" aside={ASIDE}>
       {/* Only for writing the message: once it is sent, the choice is made. */}
       <div className="group-has-[[data-sent]]:hidden">
         <p className={formLead}>Tell us what is wrong and a person from our team will reply by email.</p>

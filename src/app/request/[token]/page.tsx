@@ -29,7 +29,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
     return (
       <AuthPanel title="This link has expired">
         <p className={formLead}>For your safety, links stop working after 30 days. Send us a new message and we will pick it up from there.</p>
-        <Link href="/contact" className={`${buttonClass()} mt-6`}>Get help</Link>
+        <Link href="/contact" className={`${buttonClass()} mt-6`}>Contact us</Link>
       </AuthPanel>
     );
   }

@@ -11,7 +11,7 @@ export const TOPICS = [
   { heading: "Finance", slug: "finance", title: "Finance" },
   { heading: "Reports & notices", slug: "reports-and-notices", title: "Reports and notices" },
   { heading: "Settings & plans", slug: "settings-and-plans", title: "Settings and plans" },
-  { heading: "PWA & notifications", slug: "apps-and-notifications", title: "Apps and notifications" },
+  { heading: "Notifications", slug: "apps-and-notifications", title: "Notifications" },
 ];
 
 const ABOUT: Record<string, string> = {
@@ -26,7 +26,7 @@ const ABOUT: Record<string, string> = {
   finance: "Send invoices, and see money coming in and going out.",
   "reports-and-notices": "See how work is going, and share news with everyone.",
   "settings-and-plans": "Set up your workspace, and choose or cancel your plan.",
-  "apps-and-notifications": "Use Taskonomy on your phone, and choose your alerts.",
+  "apps-and-notifications": "Use Taskonomy in your browser, and choose your alerts.",
 };
 
 /** What a topic is about, in plain words. Nothing for a topic the team added later. */
@@ -44,7 +44,7 @@ const INTRO: Record<string, string> = {
   finance: "See what the business earned and spent, bill clients from their projects, and show your team their payslips.",
   "reports-and-notices": "See how work is going in numbers, and post news that everyone in the workspace can read.",
   "settings-and-plans": "Set up your workspace, then choose, change or cancel your plan. Most of this is for owners and admins.",
-  "apps-and-notifications": "Put Taskonomy on your phone, keep working when the signal drops, and choose which alerts you get.",
+  "apps-and-notifications": "Use Taskonomy in your browser, keep working when the signal drops, and choose which alerts you get.",
 };
 
 /** A topic's opening paragraph, a little longer than `aboutTopic`. Falls back to that for a topic the team added later. */

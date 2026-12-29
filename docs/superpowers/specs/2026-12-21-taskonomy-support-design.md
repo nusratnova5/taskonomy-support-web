@@ -45,7 +45,7 @@ Give Taskonomy customers one place, `support.taskonomy.app`, to:
 ### 4.1 Help centre (public)
 
 - Home page with a large search box, topic cards and popular guides.
-- Topics taken from your current guides: Getting started, Account and security, Workspace, Projects and tasks, Time and attendance, People, CRM and meetings, Messages and docs, Finance, Reports and notices, Settings and plans, Apps and notifications.
+- Topics taken from your current guides: Getting started, Account and security, Workspace, Projects and tasks, Time and attendance, People, CRM and meetings, Messages and docs, Finance, Reports and notices, Settings and plans, Notifications.
 - One page per guide with its own address, table of contents, last-updated date, related guides and "Was this helpful?".
 - Search across guides and FAQs.
 - FAQ page grouped by topic.

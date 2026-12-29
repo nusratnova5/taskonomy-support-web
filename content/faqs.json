@@ -92,11 +92,11 @@
   {
     "topic": "apps-and-notifications",
     "question": "Do messages reach my phone?",
-    "answer": "Yes. Install Taskonomy from your phone's browser, allow notifications, and messages, mentions and incoming calls arrive as push notifications."
+    "answer": "Messages and mentions arrive in your Taskonomy inbox, and you can also get them by email. Open Taskonomy in your phone's browser to read them."
   },
   {
     "topic": "apps-and-notifications",
     "question": "How do I get fewer notifications?",
-    "answer": "Open **Settings > Notifications** and untick **Email** or **Push** for anything you do not need. **One email a day** puts everything unread into a single email."
+    "answer": "Open **Settings > Notifications** and untick **Email** for anything you do not need. **One email a day** puts everything unread into a single email."
   }
 ]

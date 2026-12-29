@@ -342,7 +342,7 @@ Taskonomy support may temporarily view your workspace to help with a problem. Th
 Taskonomy works in your web browser, on a computer or a phone. A few things you may look for are not part of it.
 
 - **Mac and Windows apps.** Open Taskonomy in your browser instead.
-- **iPhone and Android apps.** Open Taskonomy in your phone's browser. You can [add it to your home screen](/docs/apps-and-notifications/pwa-install) and get notifications.
+- **iPhone and Android apps.** Open Taskonomy in your phone's browser. You can get notifications there too.
 - **One page for all your files.** Add files to projects, tasks and messages, and find them there.
 
 ## Projects & tasks
@@ -378,7 +378,7 @@ Guests always need to be added. To add people, open the project and use **Access
 - Select **New folder** to group tasks.
 - Switch between **List** and **Board**.
 - Add files under **Attachments**, up to 100 MB each.
-- Use **Mute for me** to stop email and phone or computer alerts (push) from one project. Your inbox still gets them.
+- Use **Mute for me** to stop email from one project. Your inbox still gets them.
 
 #### Finish or delete a project
 
@@ -1211,37 +1211,11 @@ On the same page, select **Payment method and billing details**.
 | You see the plans but cannot choose one | You are not an owner. Ask an owner of your workspace. |
 | You want a refund | Read the [Refund Policy](https://taskonomy.app/refund), or [contact us](/contact). |
 
-## PWA & notifications
-
-### Install Taskonomy on your phone
-
-<!-- id: pwa-install -->
-
-Add Taskonomy to your home screen to open it like an app.
-
-#### iPhone and iPad
-
-1. Open the [Taskonomy app](https://dash.taskonomy.app/) in Safari.
-2. Tap **Share**, then **Add to Home Screen**.
-3. Open Taskonomy from the new icon and sign in.
-
-On an iPhone, you need to do this before you can get push notifications.
-
-#### Android
-
-1. Open the [Taskonomy app](https://dash.taskonomy.app/) in Chrome.
-2. Open the browser menu and tap **Add to Home screen** or **Install app**.
-3. Open Taskonomy from the new icon and sign in.
-
-The exact words depend on your phone and browser.
-
-#### Turn on notifications
-
-Open [**Settings > Notifications**](https://dash.taskonomy.app/settings?tab=notifications) on your phone and select **Turn on** next to **Push on this device**.
+## Notifications
 
 ### When you are offline
 
-<!-- id: pwa-offline-updates -->
+<!-- id: offline-updates -->
 
 Taskonomy needs an internet connection. If yours drops, it reconnects by itself when you are back.
 
@@ -1268,26 +1242,19 @@ Select the bell at the top to see what is new, or open **Inbox** for the full li
 
 In the inbox you can filter by **Mentions**, **Assignments** and **Comments**, or select **Remind me** to see something again later.
 
-#### Choose email and push
-
-**Push** means an alert on your phone or computer, even when Taskonomy is closed.
+#### Choose email
 
 1. Open [**Settings > Notifications**](https://dash.taskonomy.app/settings?tab=notifications).
-2. Tick **Email** or **Push** for each kind of notification.
-3. To get push, select **Turn on** next to **Push on this device**. Do this on each device.
-
-![Settings > Notifications, with Push on this device, One email a day and Quiet hours](/guides/settings-notifications.webp)
+2. Tick **Email** for each kind of notification.
 
 #### Get fewer notifications
 
 - **One email a day** puts unread notifications in one email at 8:00.
-- **Quiet hours** hold back email, push and calls while you rest.
-- **Mute for me** in a project stops email and push from that project.
+- **Quiet hours** hold back email and calls while you rest.
+- **Mute for me** in a project stops email from that project.
 
 #### If something goes wrong
 
 | Problem | What to do |
 | --- | --- |
-| "Notifications are blocked for this site." | Allow notifications for Taskonomy in your browser settings, then come back. |
-| "This browser cannot receive push notifications." | On an iPhone, add Taskonomy to your home screen first. |
 | Emails do not arrive | Check spam, and that **One email a day** and **Quiet hours** are set as you want. |

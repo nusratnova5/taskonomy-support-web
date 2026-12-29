@@ -31,7 +31,6 @@ export const SEE_ALSO: Record<string, string[]> = {
   "reports-and-notices/notices": ["messages-and-docs/messages"],
   "settings-and-plans/organization-settings": ["getting-started/roles-permissions", "settings-and-plans/plans-billing"],
   "settings-and-plans/plans-billing": ["workspace/modules-unavailable", "workspace/support-mode"],
-  "apps-and-notifications/pwa-install": ["apps-and-notifications/notifications"],
-  "apps-and-notifications/pwa-offline-updates": ["apps-and-notifications/pwa-install"],
+  "apps-and-notifications/offline-updates": ["apps-and-notifications/notifications"],
   "apps-and-notifications/notifications": ["account-and-security/profile-appearance", "messages-and-docs/messages"],
 };

@@ -320,6 +320,69 @@ Owners, admins and managers also see this month's totals for the workspace, such
 
 To start on a different page, change **Start page** in [**Settings > Preferences**](https://dash.taskonomy.app/settings?tab=preferences).
 
+### Overview and Timeline
+
+<!-- id: overview-timeline -->
+
+See how all your projects are doing, and when each one starts and ends.
+
+#### Overview
+
+Open [**Overview**](https://dash.taskonomy.app/overview) to see the whole workspace at a glance.
+
+- **Projects, Tasks, Completion and Members:** how many projects are open, how many tasks are open, how much of the work is done, and how many people and teams you have.
+- **Portfolio:** your open projects.
+- **Tasks by status:** how many tasks are in each status, such as **To Do**, **In Progress**, **In Review** and **Done**.
+- **Due in the next two weeks:** the tasks that need attention soon.
+
+Select **Timeline** at the top to see the same projects on a line.
+
+#### Timeline
+
+Open [**Timeline**](https://dash.taskonomy.app/timeline) to see where each open project sits between its start and due date.
+
+1. Find the project's bar. Its two ends are the start and due dates.
+2. Look at the mark for today to see what is running now.
+3. Select a project to see its tasks that have dates.
+
+Use it to spot projects that overlap before you promise a new date to a client.
+
+#### If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| "No open projects." | Both pages show open projects only. Create a project first. See [Projects](/docs/projects-and-tasks/projects). |
+
+### Activity and Favorites
+
+<!-- id: activity-favorites -->
+
+Follow what changed, and keep the projects and tasks you use most one click away.
+
+#### Activity
+
+Open [**Activity**](https://dash.taskonomy.app/activity) to see everything that changed in the workspace, newest first.
+
+1. Under **All projects**, choose one project to see only its changes.
+2. Under **Everyone**, choose one person to see only what they did.
+
+Use it to find out who changed a task, or what happened on a project while you were away.
+
+#### Favorites
+
+Star a project or a task to keep it close. Only you see your stars.
+
+1. Select the star on a project or a task.
+2. Open [**Favorites**](https://dash.taskonomy.app/favorites) to see everything you starred.
+3. Select the star again to remove it.
+
+#### If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| "Nothing has happened yet." | Activity fills up as people work. Change the filters if you expect to see more. |
+| "No favorites yet" | Star a project or task and it will appear here. |
+
 ### When a workspace is read-only
 
 <!-- id: support-mode -->

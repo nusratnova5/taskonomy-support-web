@@ -10,6 +10,8 @@ export const SEE_ALSO: Record<string, string[]> = {
   "account-and-security/account-security": ["getting-started/sign-in"],
   "workspace/navigation-search": ["workspace/dashboard", "apps-and-notifications/notifications"],
   "workspace/dashboard": ["projects-and-tasks/tasks", "time-and-attendance/attendance"],
+  "workspace/overview-timeline": ["projects-and-tasks/projects", "projects-and-tasks/tasks"],
+  "workspace/activity-favorites": ["projects-and-tasks/projects", "workspace/dashboard"],
   "projects-and-tasks/projects": ["time-and-attendance/time-module", "finance/invoices"],
   "projects-and-tasks/tasks": ["messages-and-docs/messages", "time-and-attendance/time-module"],
   "projects-and-tasks/timers": ["time-and-attendance/time-module", "time-and-attendance/attendance"],

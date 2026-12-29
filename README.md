@@ -22,8 +22,8 @@ Fill in `.env.local`:
 | `AUTH_SECRET` | a long random value: `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
 
-Email and file storage settings are explained in `.env.example`. Set `SMTP_URL` and
-`MAIL_FROM` before launch: without them nobody can confirm a new account or reset a
+Email and file storage settings are explained in `.env.example`. Set the email settings
+(`SMTP_HOST`, `SMTP_PASSWORD`, `MAIL_FROM`) before launch: without them nobody can confirm a new account or reset a
 password, nobody is told about replies, and the contact form cannot send its private
 link. In development the email is printed in the terminal instead.
 

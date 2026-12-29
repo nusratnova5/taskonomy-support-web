@@ -15,7 +15,7 @@ import { closeStale } from "@/db/tickets";
 import { markRead } from "@/db/unread";
 import { requireAdmin, requireAgent, requirePage } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
-import { tellCustomer, tellReply } from "@/lib/mail/notify";
+import { tellAssignee, tellCustomer, tellPreviousAssignee, tellReply } from "@/lib/mail/notify";
 import { PRIORITIES, STATUSES, type Priority, type Status } from "@/lib/tickets/rules";
 
 // Every action checks the team member itself; a page check does not protect an action.
@@ -97,6 +97,17 @@ function leaveIfGivenAway(agent: Reach, field: string, value: string) {
   redirect("/team/inbox", "replace");
 }
 
+/** Tells each person a change concerns, never the one who made it. */
+function announce(result: Exclude<Awaited<ReturnType<typeof team.updateTicket>>, null | { stale: true }>, by: string) {
+  if (result.becameSolved) tellCustomer("solved", result.ticket);
+  if (result.reopened) tellCustomer("reopened", result.ticket);
+  if (result.becameClosed) tellCustomer("closed", result.ticket);
+  if (result.assigneeChanged) {
+    tellAssignee(result.ticket, by);
+    tellPreviousAssignee(result.ticket, result.previousAssignee, by);
+  }
+}
+
 export async function changeTicket(state: FormState, data: FormData): Promise<FormState> {
   const agent = await requireAgent();
   const parsed = z
@@ -114,7 +125,7 @@ export async function changeTicket(state: FormState, data: FormData): Promise<Fo
     refresh();
     return { error: "This ticket changed while you were looking at it. Check it and change it again." };
   }
-  if (result.becameSolved) tellCustomer("solved", result.ticket);
+  announce(result, agent.email);
   leaveIfGivenAway(agent, field, value);
   return succeed(state);
 }
@@ -148,7 +159,7 @@ export async function bulkChange(state: FormState, data: FormData): Promise<Form
       const result = await team.updateTicket(db, agent, id, { [field]: wanted.value });
       if (!result || "stale" in result) continue;
       if (result.changed) count++;
-      if (result.becameSolved) tellCustomer("solved", result.ticket);
+      announce(result, agent.email);
     }
   }
   if (open && ids.includes(open)) leaveIfGivenAway(agent, field, value);

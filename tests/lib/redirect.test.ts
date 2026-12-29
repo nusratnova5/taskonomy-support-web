@@ -34,3 +34,11 @@ describe("why someone is asked to sign in", () => {
     for (const next of [null, "/account", "/team/inbox", "/tickets/newest", "/login/continue"]) expect(signInReason(next)).toBeNull();
   });
 });
+
+it("brings someone back to the exact ticket and reply a notification email linked to", () => {
+  expect(safeNext("/tickets/28?reply=5")).toBe("/tickets/28?reply=5");
+  expect(requestedNext("/tickets/28?reply=5")).toBe("/tickets/28?reply=5");
+  expect(safeNext("/tickets/28?reply=5#reply-5")).toBe("/tickets/28?reply=5#reply-5");
+  // No other anchor is kept.
+  expect(safeNext("/tickets/28#javascript:alert(1)")).toBe("/tickets/28");
+});

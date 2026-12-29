@@ -23,8 +23,8 @@ it("uses the three corner sizes, or a full round", () =>
 /** 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 80 and 96px, with 2, 6, 10 and 14px for fine adjustments such as the padding that enlarges a link's hit area. */
 const OFF_SCALE = /(?<![\w-])-?(?:p|m|gap|space|scroll-m|scroll-p)[trblxyse]?(?:-[xy])?-(?!(?:0|0\.5|1|1\.5|2|2\.5|3|3\.5|4|5|6|8|10|12|14|16|20|24|px|auto)(?![\w.\/-]))(?:\[|\d)/;
 it("spaces everything on the scale", () => expect(breaking(OFF_SCALE)).toEqual([]));
-// The picture shown when a link is shared, and the address bar colour, are drawn outside the page, where the tokens do not reach, so their colours are written out.
-it("takes colours from the tokens", () => expect(breaking(/oklch\(|#[0-9a-fA-F]{6}\b/, ["app/opengraph-image.tsx", "app/layout.tsx"])).toEqual([]));
+// The picture shown when a link is shared, the address bar colour and the emails are drawn outside the page, where the tokens do not reach, so their colours are written out.
+it("takes colours from the tokens", () => expect(breaking(/oklch\(|#[0-9a-fA-F]{6}\b/, ["app/opengraph-image.tsx", "app/layout.tsx", "lib/mail/layout.ts"])).toEqual([]));
 it("writes the page title style in one place", () => expect(breaking(/text-title/, ["components/ui/styles.ts"])).toEqual([]));
 
 /** The opening tags of one element, with their file, also when they span lines or hold an arrow function. */

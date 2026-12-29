@@ -11,7 +11,9 @@ export function safeNext(value: string | null | undefined): string {
     return FALLBACK;
   }
   if (url.origin !== BASE || url.pathname.startsWith("//") || value.includes("\\")) return FALLBACK;
-  return `${url.pathname}${url.search}`;
+  // The one anchor kept is a link to a reply, so an email can bring someone back to the reply it was about.
+  const anchor = /^#reply-\d+$/.test(url.hash) ? url.hash : "";
+  return `${url.pathname}${url.search}${anchor}`;
 }
 
 /** The page asked for before signing in, or null when there was none (or it was not a local path). */

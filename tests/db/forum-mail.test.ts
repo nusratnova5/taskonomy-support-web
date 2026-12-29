@@ -92,3 +92,10 @@ it("writes once, and never to the author, when someone on the team is the one wh
   const followUp = (await mine.replyAsCustomer(db, boss, id, "BODYTEXT", []))!;
   expect(await sent(followUp, "customer")).toEqual([]);
 });
+
+it("puts the words of a team reply in the customer's email and of a customer's reply in the team's, but never another customer's", async () => {
+  const text = async (saved: Saved, by: "customer" | "member" | "agent") => (await replyMails(db, saved, by)).map((m) => [m.to, m.text.includes("BODYTEXT")]).sort();
+  expect(await text(await agent(), "agent")).toEqual([[ann.email, true]]);
+  expect(await text(await asker(), "customer")).toEqual([[boss.email, true]]);
+  expect(await text(await member(bob), "member")).toEqual([[ann.email, false], [boss.email, false]].sort());
+});

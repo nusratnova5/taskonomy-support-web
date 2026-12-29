@@ -12,7 +12,8 @@ cp .env.production.example .env
 ```
 
 Fill in `.env`: the database password, `AUTH_SECRET` (`openssl rand -base64 32`), and
-`SMTP_URL` with `MAIL_FROM`. Without email nobody can create an account.
+the email settings (`SMTP_HOST`, `SMTP_PASSWORD` and `MAIL_FROM`, or one `SMTP_URL`) and
+`SUPPORT_ADMIN_EMAIL`. Without email nobody can create an account.
 
 ```bash
 docker compose up -d --build
@@ -20,6 +21,10 @@ docker compose run --rm setup npm run admin:add -- you@example.com
 ```
 
 Then create an account with that address at `/signup` and confirm it.
+
+The address in `SUPPORT_ADMIN_EMAIL` gets an email for every new ticket, with a link into the
+team inbox. Add it as an admin too, with the same command, and create its account at `/signup`,
+or the link will not open for it.
 
 ## Update
 

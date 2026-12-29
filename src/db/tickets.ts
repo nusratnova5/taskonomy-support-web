@@ -7,7 +7,7 @@ import { CLOSE_AFTER_DAYS, GUEST_LINK_DAYS, type Priority, type Visibility } fro
 import type { Database } from "./client";
 import { addMessage, addReply, TopicGone, type Saved, type Ticket } from "./conversation";
 import { normalizeEmail } from "./email";
-import { guestLinks, tickets, topics } from "./schema";
+import { guestLinks, ticketMessages, tickets, topics } from "./schema";
 
 export const MY_TICKETS_PAGE = 10;
 
@@ -57,7 +57,15 @@ export async function createTicket(
   });
 }
 
-const MY_TICKET_COLUMNS = { id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility, updatedAt: tickets.updatedAt };
+const MY_TICKET_COLUMNS = { id: tickets.id, subject: tickets.subject, status: tickets.status, solvedAt: tickets.solvedAt, visibility: tickets.visibility,
+  updatedAt: tickets.updatedAt,
+  /** Someone else wrote after the asker last opened it. */
+  hasNewReply: sql<boolean>`exists (
+    select 1 from ${ticketMessages} m
+    where m.ticket_id = ${tickets}.id and m.internal = false and m.removed_at is null
+      and m.author_id is distinct from ${tickets.requesterId} and m.id > ${tickets.requesterSeen}
+  )`,
+};
 
 /** A page at a time, newest first. Tickets that still need someone come before finished ones. */
 export async function listMyTickets(db: Database, userId: string, page: number) {
@@ -74,6 +82,14 @@ export async function listMyTickets(db: Database, userId: string, page: number) 
     done: shown.filter((ticket) => ticket.status === "solved" || ticket.status === "closed"),
     more: found.length > size,
   };
+}
+
+/** The asker has now read everything on the ticket. Not an update of the ticket: it stays where it is in the lists. */
+export async function markMineRead(db: Database, userId: string, id: number) {
+  await db
+    .update(tickets)
+    .set({ requesterSeen: sql`(select coalesce(max(m.id), 0) from ${ticketMessages} m where m.ticket_id = ${id} and m.internal = false)`, updatedAt: sql`${tickets.updatedAt}` })
+    .where(owned(userId, id));
 }
 
 export async function getMyTicket(db: Database, userId: string, id: number) {

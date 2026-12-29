@@ -15,7 +15,7 @@ import { getAgent } from "@/db/agents";
 import { getDb } from "@/db/client";
 import { getForumTicket } from "@/db/forum";
 import type { ThreadSort } from "@/db/thread";
-import { myRating } from "@/db/tickets";
+import { markMineRead, myRating } from "@/db/tickets";
 import { getSessionUser } from "@/lib/auth/session";
 import { rowId } from "@/lib/form";
 import { HELP } from "@/lib/site";
@@ -51,6 +51,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
   const { user, ticket } = await load((await params).id, sort);
   const { id, mine, closed } = ticket;
   const finished = ticket.status === "solved" || ticket.status === "closed";
+  if (user && mine) await markMineRead(getDb(), user.id, id);
   const [rating, agent] = await Promise.all([
     user && mine && finished ? myRating(getDb(), user.id, id) : null,
     // Whoever asked sees the asker's page, also when they are on the team.

@@ -231,6 +231,22 @@ export const auditLog = pgTable("audit_log", {
   createdAt: createdAt(),
 }).enableRLS();
 
+/** Every email the site tried to send, kept for 30 days so a broken mail setting shows up. No message text, only who it went to and the subject. */
+export const emailLog = pgTable(
+  "email_log",
+  {
+    id: id(),
+    recipient: text("recipient").notNull(),
+    subject: text("subject").notNull(),
+    status: text("status", { enum: ["sent", "failed"] }).notNull(),
+    attempts: integer("attempts").notNull(),
+    /** What the mail server or network said, when it failed. */
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (table) => [index("email_log_created_idx").on(table.createdAt), check("email_log_status_check", sql`${table.status} in ('sent', 'failed')`)],
+).enableRLS();
+
 const ticketId = () =>
   integer("ticket_id")
     .notNull()
@@ -256,6 +272,8 @@ export const tickets = pgTable(
     workspaceRole: text("workspace_role"),
     rating: integer("rating"),
     ratingComment: text("rating_comment"),
+    /** The newest message the asker has seen. Anything from someone else after it is a new reply for them. */
+    requesterSeen: integer("requester_seen").notNull().default(0),
     solvedAt: stamp("solved_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

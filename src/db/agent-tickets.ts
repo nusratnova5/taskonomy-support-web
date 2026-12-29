@@ -54,7 +54,9 @@ export async function addNote(db: Database, agent: Agent, id: number, body: stri
 
 type Fields = { status: Status; priority: Priority; assignee: string | null; topicId: number | null };
 
-/** `becameSolved` tells the caller to email the customer. */
+const NO_NEWS = { becameSolved: false, assigneeChanged: false, reopened: false, becameClosed: false, previousAssignee: null as string | null };
+
+/** What the caller should email: the customer about `becameSolved`, `reopened` and `becameClosed`, the new assignee about `assigneeChanged`, the one who had it about `previousAssignee`. */
 export async function updateTicket(
   db: Database,
   actor: Reach,
@@ -69,7 +71,7 @@ export async function updateTicket(
     const keys = Object.keys(seen ?? {}) as (keyof Fields)[];
     if (keys.some((key) => before[key] !== seen![key])) return { stale: true as const };
     const changed = (Object.keys(change) as (keyof Fields)[]).filter((key) => change[key] !== before[key]);
-    if (!changed.length) return { ticket: before, becameSolved: false, changed: false };
+    if (!changed.length) return { ticket: before, ...NO_NEWS, changed: false };
     const status = change.status ?? before.status;
     const becameSolved = status === "solved" && before.status !== "solved";
     const [after] = await tx
@@ -85,7 +87,17 @@ export async function updateTicket(
       .where(eq(tickets.id, id))
       .returning();
     await tx.insert(auditLog).values(changed.map((key) => ({ actor: actor.email, action: `ticket: ${key} ${change[key] ?? "none"}`, target: String(id) })));
-    return { ticket: after, becameSolved, changed: true };
+    const assigneeChanged = changed.includes("assignee");
+    return {
+      ticket: after,
+      becameSolved,
+      assigneeChanged,
+      // Back in the queue after being solved or closed.
+      reopened: (before.status === "solved" || before.status === "closed") && (status === "open" || status === "waiting"),
+      becameClosed: status === "closed" && before.status !== "closed",
+      previousAssignee: assigneeChanged ? before.assignee : null,
+      changed: true,
+    };
   });
 }
 

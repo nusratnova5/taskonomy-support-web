@@ -11,7 +11,7 @@ import { closeStale, isMyTicket, replyAsCustomer } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
-import { tellReply } from "@/lib/mail/notify";
+import { tellReply, tellTeam } from "@/lib/mail/notify";
 
 // Every action checks the person itself; a page check does not protect an action.
 
@@ -72,6 +72,11 @@ export async function makeMyTicketPrivate(_: FormState, data: FormData): Promise
 export async function markSolved(state: FormState, data: FormData): Promise<FormState> {
   const user = await requireUser("/community");
   const id = rowId.safeParse(data.get("id"));
-  const done = id.success && (await forum.solveMyTicket(getDb(), user.id, id.data));
+  const db = getDb();
+  const done = id.success && (await forum.solveMyTicket(db, user.id, id.data));
+  if (id.success && done) {
+    const ticket = await forum.ticketInfo(db, id.data);
+    if (ticket) tellTeam("customerSolved", ticket);
+  }
   return done ? succeed(state) : { error: "This ticket cannot be marked as solved." };
 }

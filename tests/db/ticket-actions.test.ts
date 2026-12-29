@@ -22,7 +22,7 @@ vi.mock("@/lib/auth/session", () => ({
     return signedIn;
   },
 }));
-vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
+vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told, tellAssignee: told, tellPreviousAssignee: told }));
 
 const { submitTicket, submitReply } = await import("@/app/tickets/actions");
 const { submitContact } = await import("@/app/contact/actions");

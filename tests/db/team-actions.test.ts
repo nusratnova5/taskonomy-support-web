@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
-vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told }));
+vi.mock("@/lib/mail/notify", () => ({ tellCustomer: told, tellTeam: told, tellReply: told, tellAssignee: told, tellPreviousAssignee: told }));
 vi.mock("@/lib/auth/session", () => ({
   requireAgent: async () => {
     if (!state.allowed) throw new Error("not-found");
@@ -192,4 +192,37 @@ it("marks a ticket read only for the team, and only one they may open", async ()
   state.scope = "all";
   await actions.markTicketRead(id, 1);
   expect(await ticketUnread(db, id, full)).toBe(false);
+});
+
+it("tells the new assignee, in single and bulk changes, and not when the ticket is given to the person changing it", async () => {
+  const change = (field: string, value: string, seen: string) => actions.changeTicket({}, form({ id: String(id), field, value, seen }));
+  await db.insert(agents).values({ email: "dee@x.com", role: "agent" });
+  expect(await change("assignee", "dee@x.com", "")).toEqual({ sent: 1 });
+  expect(told).toHaveBeenCalledWith(expect.objectContaining({ id, assignee: "dee@x.com" }), "agent@x.com");
+  told.mockClear();
+  await change("priority", "high", "normal");
+  expect(told).not.toHaveBeenCalled();
+  await actions.bulkChange({}, form({ id: String(id), field: "assignee", value: "agent@x.com" }));
+  expect(told).toHaveBeenCalledWith(expect.objectContaining({ id, assignee: "agent@x.com" }), "agent@x.com");
+});
+
+it("tells the customer when a ticket is reopened or closed, and the one who had it when it moves", async () => {
+  const change = (field: string, value: string, seen: string) => actions.changeTicket({}, form({ id: String(id), field, value, seen }));
+  const customerEvents = () => told.mock.calls.filter(([first]) => typeof first === "string").map(([event]) => event);
+  const movedFrom = () => told.mock.calls.filter((call) => call.length === 3 && call[1]).map((call) => call[1]);
+  await db.insert(agents).values({ email: "dee@x.com", role: "agent" });
+  await change("status", "solved", "open");
+  await change("status", "open", "solved");
+  await change("status", "closed", "open");
+  await change("status", "waiting", "closed");
+  expect(customerEvents()).toEqual(["solved", "reopened", "closed", "reopened"]);
+
+  told.mockClear();
+  await change("assignee", "dee@x.com", "");
+  expect(movedFrom()).toEqual([]);
+  await actions.bulkChange({}, form({ id: String(id), field: "assignee", value: "agent@x.com" }));
+  expect(movedFrom()).toEqual(["dee@x.com"]);
+  told.mockClear();
+  await change("priority", "urgent", "normal");
+  expect(movedFrom()).toEqual([]);
 });

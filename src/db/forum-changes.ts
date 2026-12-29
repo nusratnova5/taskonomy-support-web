@@ -125,3 +125,9 @@ export async function replyRecipient(db: Database, messageId: number): Promise<s
     );
   return row?.email ?? null;
 }
+
+/** The ticket as an email needs to describe it. */
+export async function ticketInfo(db: Database, id: number) {
+  const [row] = await db.select().from(tickets).where(eq(tickets.id, id));
+  return row ?? null;
+}

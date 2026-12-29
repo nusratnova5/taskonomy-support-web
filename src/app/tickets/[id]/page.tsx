@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { getDb } from "@/db/client";
 import { isPublic } from "@/db/forum";
 import { loadThread } from "@/db/thread";
-import { closeStale, getMyTicket } from "@/db/tickets";
+import { closeStale, getMyTicket, markMineRead } from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { rowId } from "@/lib/form";
 import { ticketHref } from "@/lib/forum/query";
@@ -34,6 +34,7 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
   const ticket = await getMyTicket(db, user.id, id.data);
   if (!ticket) notFound();
   const thread = await loadThread(db, ticket.id, { userId: user.id, files: true }, { shortNames: false, sort });
+  await markMineRead(db, user.id, ticket.id);
   const closed = ticket.status === "closed";
   const finished = closed || ticket.status === "solved";
 

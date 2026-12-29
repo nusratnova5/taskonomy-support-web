@@ -72,8 +72,10 @@ function TicketList({ list }: { list: Awaited<ReturnType<typeof listMyTickets>>[
           <RowLink
             href={ticketHref(ticket)}
             title={`#${ticket.id} ${ticket.subject}`}
+            unread={ticket.hasNewReply}
             meta={
               <>
+                {ticket.hasNewReply && <Badge tone="solid">New reply</Badge>}
                 <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{ticket.visibility === "public" ? askerLabel(publicStatus(ticket)) : STATUS_LABEL[ticket.status]}</Badge>
                 <Badge>{ticket.visibility === "public" ? "Public" : "Private"}</Badge>
                 <LocalTime iso={ticket.updatedAt.toISOString()} />

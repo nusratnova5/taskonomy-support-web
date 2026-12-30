@@ -40,6 +40,8 @@ export function describeActivity(action: string, nameOf = (email: string) => ema
       return "changed the topic";
     case "private":
       return "made the ticket private";
+    case "public":
+      return "made the ticket public";
     case "remove":
       return "removed a reply";
     case "tag":

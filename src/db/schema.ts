@@ -264,7 +264,7 @@ export const tickets = pgTable(
     subject: text("subject").notNull(),
     priority: text("priority", { enum: ["low", "normal", "urgent"] }).notNull().default("normal"),
     status: text("status", { enum: ["open", "waiting", "solved", "closed"] }).notNull().default("open"),
-    /** Public tickets are the forum. A private one never becomes public. */
+    /** Public tickets are the forum. The asker can switch it either way. */
     visibility: text("visibility", { enum: ["private", "public"] }).notNull().default("private"),
     assignee: text("assignee").references(() => agents.email, { onDelete: "set null" }),
     workspaceName: text("workspace_name"),

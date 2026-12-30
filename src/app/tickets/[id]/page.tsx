@@ -6,6 +6,7 @@ import { SentNotice } from "@/components/forum/sent";
 import { MarkSolved } from "@/components/forum/solved";
 import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
+import { TicketTools } from "@/components/tickets/tools";
 import { Badge } from "@/components/ui/badge";
 import { getDb } from "@/db/client";
 import { isPublic } from "@/db/forum";
@@ -55,7 +56,12 @@ export default async function TicketPage({ params, searchParams }: PageProps<"/t
           : finished ? <p>{SOLVED_NOTE}</p>
           : null
         }
-        actions={finished ? null : <MarkSolved id={ticket.id} />}
+        actions={
+          <>
+            {!finished && <MarkSolved id={ticket.id} />}
+            <TicketTools id={ticket.id} visibility="private" />
+          </>
+        }
       />
       {finished && (thread.teamReplied || ticket.rating !== null) && <Rating id={ticket.id} rating={ticket.rating} />}
     </section>

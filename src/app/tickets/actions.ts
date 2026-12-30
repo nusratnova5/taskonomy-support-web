@@ -6,6 +6,7 @@ import { getDb } from "@/db/client";
 import { orRefusal } from "@/db/conversation";
 import { overLimit } from "@/db/limits";
 import { suggestGuides } from "@/db/search";
+import { makePrivate, makePublic } from "@/db/forum-changes";
 import * as mine from "@/db/tickets";
 import { requireUser } from "@/lib/auth/session";
 import { fileIds, parentId, required, rowId, succeed, type FormState } from "@/lib/form";
@@ -65,6 +66,24 @@ export async function rateTicket(state: FormState, data: FormData): Promise<Form
   const saved = await mine.rateMyTicket(getDb(), user.id, parsed.data.id, parsed.data.rating, parsed.data.comment);
   if (!saved) return { error: "This ticket cannot be rated." };
   return succeed(state);
+}
+
+/** The asker moves their own ticket on or off the community page. */
+export async function setMyTicketVisibility(state: FormState, data: FormData): Promise<FormState> {
+  const user = await requireUser("/tickets");
+  const parsed = z.object({ id: rowId, to: z.enum(VISIBILITIES), stay: z.string().optional() }).safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: "This ticket cannot be changed." };
+  const { id, to, stay } = parsed.data;
+  const db = getDb();
+  if (to === "public") {
+    const over = await overLimit(db, "publicTickets", user.id);
+    if (over) return { error: over };
+  }
+  const done = to === "public" ? await makePublic(db, user.id, user.email, id) : await makePrivate(db, { userId: user.id, email: user.email }, id);
+  if (!done) return { error: to === "public" ? "This ticket cannot be made public." : "This ticket cannot be made private." };
+  // From the list the person stays there and the row updates; from a ticket the page itself has moved.
+  if (stay) return succeed(state);
+  redirect(ticketHref({ id, visibility: to }));
 }
 
 export async function suggest(subject: string) {

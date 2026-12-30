@@ -4,7 +4,7 @@ import * as team from "@/db/agent-tickets";
 import { fileFor } from "@/db/attachments";
 import { ParentGone } from "@/db/conversation";
 import { forumPaths, getForumTicket, listForum } from "@/db/forum";
-import { makePrivate, removeReply, replyAsMember, setLike, solveMyTicket } from "@/db/forum-changes";
+import { makePrivate, makePublic, removeReply, replyAsMember, setLike, solveMyTicket } from "@/db/forum-changes";
 import { agents, attachments, auditLog, ticketMessages, tickets, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { parseForum } from "@/lib/forum/query";
@@ -167,4 +167,17 @@ it("a reply and the removal of what it answers can happen at the same moment", a
     // Either the answer came first, or it is refused with a reason.
     if (answered.status === "rejected") expect(answered.reason).toBeInstanceOf(ParentGone);
   }
+});
+
+it("lets the asker switch a ticket between private and public, and nobody else", async () => {
+  await makePrivate(db, as(ann), id);
+  expect(await makePublic(db, bob.id, bob.email, id)).toBe(false);
+  expect(await ticket(id)).toMatchObject({ visibility: "private" });
+  expect(await makePublic(db, ann.id, ann.email, id)).toBe(true);
+  expect(await makePublic(db, ann.id, ann.email, id)).toBe(false);
+  expect(await ticket(id)).toMatchObject({ visibility: "public" });
+  expect((await listForum(db, parseForum({}))).rows.map((row) => row.id)).toContain(id);
+  expect(await getForumTicket(db, id, bob.id, "latest")).not.toBeNull();
+  expect((await audits()).map((a) => a.action)).toContain("ticket: public");
+  expect(describeActivity("ticket: public")).toBe("made the ticket public");
 });

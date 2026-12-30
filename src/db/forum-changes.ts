@@ -75,7 +75,21 @@ export async function removeReply(db: Database, actor: Actor, messageId: number)
   });
 }
 
-/** One way only: nothing in the site sets a ticket back to public. False if it was not public, or not theirs. */
+/** Only the asker puts a private ticket on the forum, again or for the first time. False if it was not private, or not theirs. */
+export async function makePublic(db: Database, userId: string, email: string, id: number): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(tickets)
+      .set({ visibility: "public" })
+      .where(and(eq(tickets.id, id), eq(tickets.visibility, "private"), eq(tickets.requesterId, userId)))
+      .returning({ id: tickets.id });
+    if (!rows.length) return false;
+    await tx.insert(auditLog).values({ actor: email, action: "ticket: public", target: String(id) });
+    return true;
+  });
+}
+
+/** Public to private, for the asker or the team. False if it was not public, or not theirs. */
 export async function makePrivate(db: Database, actor: Actor, id: number): Promise<boolean> {
   return db.transaction(async (tx) => {
     const rows = await tx

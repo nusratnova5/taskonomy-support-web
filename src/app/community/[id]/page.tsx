@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ActionForm } from "@/components/action-form";
 import { TicketHeader } from "@/components/forum/header";
 import { SentNotice } from "@/components/forum/sent";
 import { MarkSolved } from "@/components/forum/solved";
 import { PublicStatusBadge } from "@/components/forum/status";
 import { ThreadView, threadParams } from "@/components/forum/thread";
 import { Rating } from "@/components/tickets/rating";
+import { TicketTools } from "@/components/tickets/tools";
 import { buttonClass } from "@/components/ui/button";
 import { canOpen } from "@/db/agent-tickets";
 import { getAgent } from "@/db/agents";
@@ -21,7 +21,7 @@ import { rowId } from "@/lib/form";
 import { HELP } from "@/lib/site";
 import { SOLVED_NOTE } from "@/lib/tickets/rules";
 import { clip } from "@/lib/text";
-import { makeMyTicketPrivate, postReply } from "../actions";
+import { postReply } from "../actions";
 
 // Rendered in full on the server, so it reads without JavaScript. proxy.ts answers 404 for a missing page.
 export const instant = false;
@@ -82,9 +82,7 @@ export default async function ForumTicketPage({ params, searchParams }: PageProp
           mine && (
             <>
               {!finished && <MarkSolved id={id} />}
-              <ActionForm inline size="md" action={makeMyTicketPrivate} submit="Make private" confirm="Make this question private? It leaves the community page, and only you and our team can see it. It cannot be made public again.">
-                <input type="hidden" name="id" value={id} />
-              </ActionForm>
+              <TicketTools id={id} visibility="public" />
             </>
           )
         }

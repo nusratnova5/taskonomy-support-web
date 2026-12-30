@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { RowLink } from "@/components/ui/row-link";
 import { sectionTitle } from "@/components/ui/styles";
 import { LocalTime } from "@/components/local-time";
+import { TicketTools } from "@/components/tickets/tools";
 import { getDb } from "@/db/client";
 import { closeStale, listMyTickets } from "@/db/tickets";
 import { readParams } from "@/lib/params";
@@ -69,19 +70,26 @@ function TicketList({ list }: { list: Awaited<ReturnType<typeof listMyTickets>>[
     <ul className="divide-y divide-border border-y border-border">
       {list.map((ticket) => (
         <li key={ticket.id}>
-          <RowLink
-            href={ticketHref(ticket)}
-            title={`#${ticket.id} ${ticket.subject}`}
-            unread={ticket.hasNewReply}
-            meta={
-              <>
-                {ticket.hasNewReply && <Badge tone="solid">New reply</Badge>}
-                <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{ticket.visibility === "public" ? askerLabel(publicStatus(ticket)) : STATUS_LABEL[ticket.status]}</Badge>
-                <Badge>{ticket.visibility === "public" ? "Public" : "Private"}</Badge>
-                <LocalTime iso={ticket.updatedAt.toISOString()} />
-              </>
-            }
-          />
+          {/* The tint is on this box, not the `li`: its rounded corners would curve the divider line. */}
+          <div className="-mx-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-field px-3 transition-colors duration-[120ms] hover:bg-tint">
+            <div className="min-w-0 flex-1 basis-72">
+              <RowLink
+                arrow={false}
+                tint={false}
+                href={ticketHref(ticket)}
+                title={`#${ticket.id} ${ticket.subject}`}
+                unread={ticket.hasNewReply}
+                meta={
+                  <>
+                    {ticket.hasNewReply && <Badge tone="solid">New reply</Badge>}
+                    <Badge tone={ticket.status === "waiting" ? "warning" : ticket.status === "open" ? "brand" : "neutral"}>{ticket.visibility === "public" ? askerLabel(publicStatus(ticket)) : STATUS_LABEL[ticket.status]}</Badge>
+                    <LocalTime iso={ticket.updatedAt.toISOString()} />
+                  </>
+                }
+              />
+            </div>
+            <TicketTools id={ticket.id} visibility={ticket.visibility} stay />
+          </div>
         </li>
       ))}
     </ul>

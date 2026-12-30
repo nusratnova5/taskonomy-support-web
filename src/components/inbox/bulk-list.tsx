@@ -116,9 +116,12 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
       <p role="status" className="px-3 text-xs text-muted-foreground empty:hidden">{state.error ? "" : state.message}</p>
       {state.error && <p role="alert" className="px-3 text-sm text-danger">{state.error}</p>}
       {rows.length > 0 && (
-        <div className="relative flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs">
-          <label className="flex min-h-6 cursor-pointer items-center gap-2">
-            <input type="checkbox" className="size-4 accent-brand" checked={chosen.length >= all.length} onChange={(e) => setPicked(e.target.checked ? all : [])} />
+        <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-2 py-1.5 text-xs">
+          {/* Same inset and 36px box as the rows' avatars, so the ticks line up down the list. */}
+          <label className="flex min-h-9 cursor-pointer items-center gap-3 px-3 leading-none">
+            <span className="flex size-9 shrink-0 items-center justify-center">
+              <input type="checkbox" className="size-4 accent-brand pointer-coarse:size-5" checked={chosen.length >= all.length} onChange={(e) => setPicked(e.target.checked ? all : [])} />
+            </span>
             {chosen.length ? `${chosen.length} selected` : "Select all"}
           </label>
           {chosen.length > 0 && (
@@ -143,7 +146,7 @@ export function BulkList({ rows, people, tags, me, ownOnly }: Props) {
           <ul className="space-y-1">{urgent.map(item)}</ul>
         </div>
       )}
-      <ul className="space-y-1 px-2 pb-2">{rows.filter((row) => row.priority !== "urgent").map(item)}</ul>
+      <ul className="space-y-1 px-2 py-2">{rows.filter((row) => row.priority !== "urgent").map(item)}</ul>
     </>
   );
 }

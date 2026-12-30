@@ -47,8 +47,8 @@ const tickets = (count: number) => `${count} ${count === 1 ? "ticket" : "tickets
 
 function access(member: Member) {
   if (member.role === "admin") return "Every page";
-  if (!member.pages.length) return "Inbox only";
-  return `Inbox, ${TEAM_PAGES.filter((page) => member.pages.includes(page.key)).map((page) => page.label).join(", ")}`;
+  const extra = [...(member.scope === "all" ? ["All tickets"] : []), ...TEAM_PAGES.filter((page) => member.pages.includes(page.key)).map((page) => page.label)];
+  return extra.length ? `Inbox, ${extra.join(", ")}` : "Inbox only";
 }
 
 async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchParams">) {
@@ -188,17 +188,18 @@ function AccessForm({ editing }: { editing?: Member }) {
         </label>
         <label className="block">
           Role
-          <Select name="role" defaultValue={editing?.role ?? "agent"} options={[{ value: "agent", label: "Agent: works tickets" }, { value: "admin", label: "Admin: also manages the team" }]} />
-        </label>
-        <label className="block">
-          Tickets they can open
-          <Select name="scope" defaultValue={editing?.scope ?? "all"} options={[{ value: "all", label: "All tickets" }, { value: "assigned", label: "Only tickets assigned to them (agents)" }]} />
-          <span className="mt-2 block text-sm text-muted-foreground">Agents limited to their own tickets see no unassigned ones, so assign tickets to them. Admins always see everything.</span>
+          <Select name="role" defaultValue={editing?.role ?? "agent"} options={[{ value: "agent", label: "Agent" }, { value: "admin", label: "Admin" }]} />
         </label>
         <fieldset>
           <legend>Other pages they can open</legend>
-          <p className="mt-1 text-sm text-muted-foreground">Everyone can use the inbox. Admins can open every page.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Everyone can use the inbox, but agents only see tickets assigned to them unless All tickets is ticked. Admins can open every page and see every ticket.</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {/* Unticked sends "assigned"; ticked sends "all" after it, and the later value wins. */}
+            <input type="hidden" name="scope" value="assigned" />
+            <label className="flex min-h-6 cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" name="scope" value="all" defaultChecked={editing?.scope === "all"} className="size-4" />
+              All tickets
+            </label>
             {TEAM_PAGES.map((page) => (
               <label key={page.key} className="flex min-h-6 cursor-pointer items-center gap-2 text-sm">
                 <input type="checkbox" name="pages" value={page.key} defaultChecked={editing?.pages.includes(page.key)} className="size-4" />

@@ -1,4 +1,4 @@
-import { Tag } from "lucide-react";
+import { Plus, Tag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -80,7 +80,14 @@ async function Team({ searchParams }: Pick<PageProps<"/team/members">, "searchPa
 function Members({ team, me, editing }: { team: Member[]; me: string; editing?: string }) {
   return (
     <Panel>
-      <CardHeader title="Members" count={team.length} />
+      <CardHeader title="Members" count={team.length} action={
+          editing && (
+            <Link href="/team/members" aria-label="Add someone" className="group relative inline-flex size-8 items-center justify-center rounded-full bg-brand text-brand-foreground hover:brightness-110 focus-visible:brightness-110">
+              <Plus className="size-4" aria-hidden />
+              <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Add someone</span>
+            </Link>
+          )
+        } />
       <ul className="space-y-1">
         {team.map((member) => {
           const name = member.name || member.email;

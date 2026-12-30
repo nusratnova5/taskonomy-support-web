@@ -7,7 +7,7 @@ import { listAgents } from "@/db/agent-tickets";
 import { addUpload } from "@/db/attachments";
 import { saveMember } from "@/db/team";
 import { users } from "@/db/schema";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, join, setup } from "./helpers";
 
 const person = (id: number, email: string) => ({ id: `${id}1111111-1111-4111-8111-111111111111`, email, name: email });
 const boss = person(1, "boss@x.com");
@@ -86,7 +86,9 @@ it("shows a picture to anyone, but never a ticket file", async () => {
 it("lists the team by name, and tells two people with one name apart", async () => {
   const named = async (rows: [typeof boss, string][]) => {
     await db.delete(users);
-    await db.insert(users).values(rows.map(([who, name]) => ({ id: who.id, email: who.email, name })));
+    await db.insert(users).values(rows.map(([who, name]) => ({ id: who.id, email: who.email, name, emailVerified: true })));
+    // Confirmed accounts without a name show the start of the address.
+    await join(...[boss, writer, agent].map((who) => who.email).filter((email) => !rows.some(([who]) => who.email === email)));
     return (await listAgents(db)).map((row) => row.name);
   };
   expect(await named([[boss, "Bea Boss"]])).toEqual(["agent", "Bea Boss", "writer"]);

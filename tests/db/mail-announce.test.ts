@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { agents } from "@/db/schema";
 import { ann, ask, boss, people, ticket } from "./forum-seed";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, setup, join } from "./helpers";
 
 const sent: { to: string; subject: string }[] = [];
 const brief = () => sent.map(({ to, subject }) => ({ to, subject }));
@@ -20,6 +20,8 @@ beforeEach(async () => {
   await empty();
   await people();
   await db.insert(agents).values([{ email: boss.email, role: "admin" }, { email: "dee@x.com", role: "agent" }]);
+
+  await join(boss.email, "dee@x.com");
   id = await ask("Export");
 });
 afterAll(close);

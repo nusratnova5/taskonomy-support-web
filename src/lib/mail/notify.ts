@@ -19,8 +19,8 @@ async function toCustomer(db: Database, event: Event, ticket: Ticket, replyId?: 
 }
 
 async function toTeam(db: Database, event: TeamEvent, ticket: Ticket, quote?: Quote, previous?: string): Promise<Mail[]> {
-  // An unassigned ticket goes to everyone who can open it, which leaves out agents limited to their own.
-  const agents = (await listTeam(db)).filter((a) => a.role === "admin" || a.scope === "all").map((a) => a.email);
+  // An unassigned ticket goes to everyone who can open it, which leaves out agents limited to their own, and addresses nobody has signed up with yet.
+  const agents = (await listTeam(db)).filter((a) => a.joined && (a.role === "admin" || a.scope === "all")).map((a) => a.email);
   return teamMails(event, ticket, agents, process.env.SUPPORT_ADMIN_EMAIL?.trim() || undefined, quote, previous);
 }
 

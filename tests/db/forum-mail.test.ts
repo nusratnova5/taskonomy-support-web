@@ -6,7 +6,7 @@ import { makePrivate, replyAsMember } from "@/db/forum-changes";
 import { agents, tickets, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { ann, ask, block, bob, boss, cat, people, removed } from "./forum-seed";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, setup, join } from "./helpers";
 
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 const { replyMails } = await import("@/lib/mail/notify");
@@ -17,6 +17,8 @@ beforeEach(async () => {
   await empty();
   await people();
   await db.insert(agents).values([{ email: boss.email, role: "admin" }, { email: "dee@x.com", role: "agent", scope: "assigned" }]);
+
+  await join(boss.email, "dee@x.com");
   id = await ask("Export");
 });
 afterAll(close);
@@ -84,7 +86,7 @@ it("never quotes a message, and gives a visitor a working private link", async (
 });
 
 it("writes once, and never to the author, when someone on the team is the one who asked", async () => {
-  await db.insert(users).values({ id: boss.id, email: boss.email, name: boss.name });
+  await db.update(users).set({ id: boss.id, name: boss.name }).where(eq(users.email, boss.email));
   id = await ask("Mine", "public", boss);
   const own = [boss.email, "New reply on your request"];
   expect(await sent(await member(bob), "member")).toEqual([own]);

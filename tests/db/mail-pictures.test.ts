@@ -7,7 +7,7 @@ import { agents, attachments } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { putFile } from "@/lib/files/storage";
 import { ann, ask, boss, people } from "./forum-seed";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, setup, join } from "./helpers";
 
 vi.mock("@/db/client", async (original) => ({ ...(await original()), getDb: () => db }));
 const { replyMails } = await import("@/lib/mail/notify");
@@ -25,6 +25,7 @@ beforeEach(async () => {
   await empty();
   await people();
   await db.insert(agents).values({ email: boss.email, role: "admin" });
+  await join(boss.email);
   id = await ask("Export");
 });
 afterAll(async () => {

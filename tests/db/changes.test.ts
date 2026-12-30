@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { agents, auditLog, tickets, topics } from "@/db/schema";
 import { tagsFor } from "@/db/tags";
 import * as mine from "@/db/tickets";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, setup, join } from "./helpers";
 
 const state = { allowed: true };
 const told = vi.fn();
@@ -35,6 +35,7 @@ beforeAll(setup);
 beforeEach(async () => {
   await empty();
   await db.insert(agents).values({ email: "agent@x.com", role: "agent" });
+  await join("agent@x.com");
   state.allowed = true;
   told.mockClear();
 });

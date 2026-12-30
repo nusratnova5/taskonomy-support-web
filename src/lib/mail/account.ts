@@ -22,3 +22,18 @@ export const existingMail = (to: string, site: string): Mail => designed({
   subject: "You already have an account",
   text: `Someone tried to sign up with this address, which already has an account.\n\nSign in: ${site}/login\nForgot your password? ${site}/forgot-password\n\nIf this was not you, there is nothing to do.`,
 }, { heading: "You already have an account", paragraphs: ["Someone tried to sign up with this address, which already has an account."], action: { label: "Sign in", url: `${site}/login` }, note: "Forgot your password? Use the link on the sign-in page. If this was not you, there is nothing to do." });
+
+/** To someone an admin just added to the team. Without an account yet they are asked to create one with this address; with one, they are told it now works. */
+export const teamMail = (to: string, role: "agent" | "admin", site: string, joined: boolean): Mail => {
+  const as = role === "admin" ? "an admin" : "an agent";
+  const url = joined ? `${site}/team/inbox` : `${site}/signup`;
+  const text = joined
+    ? `You were added to the Taskonomy Support team as ${as}.\n\nOpen the team inbox:\n${url}\n\nIf you did not expect this, you can ignore this email.`
+    : `You were added to the Taskonomy Support team as ${as}.\n\nCreate your account with this exact email address and confirm it, and your access starts right away:\n${url}\n\nIf you already have an account with another address, use this one anyway: access follows the address. If you did not expect this, you can ignore this email.`;
+  return designed({ to, subject: "You were added to the Taskonomy Support team", text }, {
+    heading: "You joined the support team",
+    paragraphs: joined ? [`An admin added you as ${as}. Your account already works for it.`] : [`An admin added you as ${as}. Create your account with this exact email address and confirm it, and your access starts right away.`],
+    action: { label: joined ? "Open the team inbox" : "Create your account", url },
+    note: "If you did not expect this, you can ignore this email.",
+  });
+};

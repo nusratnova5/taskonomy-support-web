@@ -101,9 +101,9 @@ export async function updateTicket(
   });
 }
 
-/** Everyone on the team, by the name on their account. Without one, the start of the address stands in. Two people with one name also show their address. */
+/** Everyone on the team who has a confirmed account, so a ticket is never given to someone who cannot open it. By the name on their account; without one, the start of the address stands in. Two people with one name also show their address. */
 export async function listAgents(db: Database): Promise<{ email: string; name: string }[]> {
-  const rows = await db.select({ email: agents.email, name: users.name }).from(agents).leftJoin(users, eq(users.email, agents.email)).orderBy(asc(agents.email));
+  const rows = await db.select({ email: agents.email, name: users.name }).from(agents).innerJoin(users, and(eq(users.email, agents.email), eq(users.emailVerified, true))).orderBy(asc(agents.email));
   const named = rows.map(({ email, name }) => ({ email, name: name?.trim() || email.split("@")[0] }));
   return named.map((row) => (named.some((other) => other !== row && other.name === row.name) ? { ...row, name: `${row.name} (${row.email})` } : row));
 }

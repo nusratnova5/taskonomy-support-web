@@ -34,7 +34,7 @@ it("lets only an admin change the team", async () => {
   await expect(actions.addMember({}, form({ email: "n@x.com", role: "admin" }))).rejects.toThrow("not-found");
   await expect(actions.dropMember({}, form({ email: "n@x.com" }))).rejects.toThrow("not-found");
   state.role = "admin";
-  expect(await actions.addMember({}, form({ email: "N@x.com", role: "agent" }))).toEqual({ sent: 1 });
+  expect(await actions.addMember({}, form({ email: "N@x.com", role: "agent" }))).toMatchObject({ sent: 1 });
   expect(await db.select().from(agents)).toMatchObject([{ email: "n@x.com" }]);
 });
 

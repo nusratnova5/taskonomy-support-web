@@ -15,7 +15,7 @@ import { listTags } from "@/db/tags";
 import { listTeam } from "@/db/team";
 import { TEAM_PAGES } from "@/lib/team/pages";
 import { requireAdmin } from "@/lib/auth/session";
-import { addMember, deleteTicketTag, dropMember, mergeTicketTag, renameTicketTag } from "./actions";
+import { addMember, deleteTicketTag, dropMember, mergeTicketTag, renameTicketTag, resendInvite } from "./actions";
 
 export const metadata: Metadata = { title: "Team", robots: { index: false } };
 
@@ -84,7 +84,7 @@ function Members({ team, me, editing }: { team: Member[]; me: string; editing?: 
           editing && (
             <Link href="/team/members" aria-label="Add someone" className="group relative inline-flex size-8 items-center justify-center rounded-full bg-brand text-brand-foreground hover:brightness-110 focus-visible:brightness-110">
               <Plus className="size-4" aria-hidden />
-              <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Add someone</span>
+              <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-10 mt-1 whitespace-nowrap rounded-control bg-foreground px-2 py-1 text-xs text-background opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">Add someone</span>
             </Link>
           )
         } />
@@ -104,9 +104,15 @@ function Members({ team, me, editing }: { team: Member[]; me: string; editing?: 
               <span className="flex items-center gap-2">
                 <Badge tone={member.role === "admin" ? "brand" : "neutral"}>{member.role === "admin" ? "Admin" : "Agent"}</Badge>
                 {self && <Badge>You</Badge>}
+                {!member.joined && <Badge tone="warning">Not signed up yet</Badge>}
               </span>
               <span className="relative z-10 flex min-w-36 items-center gap-1">
                 <ChangeLink href={href} name={name} />
+                {!member.joined && (
+                  <ActionForm action={resendInvite} submit="Resend invite" done="Invite sent." inline>
+                    <input type="hidden" name="email" value={member.email} />
+                  </ActionForm>
+                )}
                 {/* Not offered for yourself: you would lock yourself out of this page. */}
                 {!self && (
                   <ActionForm action={dropMember} submit={`Remove ${name}`} danger confirm={`Remove ${name} from the team? They lose access to the team area straight away.`} inline>

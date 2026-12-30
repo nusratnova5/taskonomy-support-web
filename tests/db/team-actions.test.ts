@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as team from "@/db/agent-tickets";
 import { replyAsMember } from "@/db/forum-changes";
+import { eq } from "drizzle-orm";
 import { agents, auditLog, users } from "@/db/schema";
 import * as mine from "@/db/tickets";
 import { ticketUnread } from "@/db/unread";
-import { close, db, empty, setup } from "./helpers";
+import { close, db, empty, join, setup } from "./helpers";
 
 const state = { allowed: true, scope: "all" as "all" | "assigned" };
 const told = vi.fn();
@@ -41,6 +42,7 @@ beforeEach(async () => {
   state.scope = "all";
   told.mockClear();
   await db.insert(agents).values({ email: "agent@x.com", role: "agent" });
+  await join("agent@x.com");
   id = (await mine.createTicket(db, ann, { topicId: null, subject: "S", body: "B", priority: "normal", attachments: [] })).id;
 });
 afterAll(close);
@@ -116,6 +118,7 @@ describe("an agent limited to their own tickets", () => {
   it("goes back to the list after giving away the open ticket, which they can no longer open", async () => {
     const assignee = async () => (await team.getTicket(db, id, full))?.assignee;
     await db.insert(agents).values({ email: "boss@x.com", role: "admin" });
+    await join("boss@x.com");
     await team.updateTicket(db, full, id, { assignee: "agent@x.com" });
     state.scope = "assigned";
     expect(await change("assignee", "agent@x.com", "agent@x.com")).toEqual({ sent: 1 });
@@ -197,6 +200,7 @@ it("marks a ticket read only for the team, and only one they may open", async ()
 it("tells the new assignee, in single and bulk changes, and not when the ticket is given to the person changing it", async () => {
   const change = (field: string, value: string, seen: string) => actions.changeTicket({}, form({ id: String(id), field, value, seen }));
   await db.insert(agents).values({ email: "dee@x.com", role: "agent" });
+  await join("dee@x.com");
   expect(await change("assignee", "dee@x.com", "")).toEqual({ sent: 1 });
   expect(told).toHaveBeenCalledWith(expect.objectContaining({ id, assignee: "dee@x.com" }), "agent@x.com");
   told.mockClear();
@@ -211,6 +215,7 @@ it("tells the customer when a ticket is reopened or closed, and the one who had 
   const customerEvents = () => told.mock.calls.filter(([first]) => typeof first === "string").map(([event]) => event);
   const movedFrom = () => told.mock.calls.filter((call) => call.length === 3 && call[1]).map((call) => call[1]);
   await db.insert(agents).values({ email: "dee@x.com", role: "agent" });
+  await join("dee@x.com");
   await change("status", "solved", "open");
   await change("status", "open", "solved");
   await change("status", "closed", "open");
@@ -225,4 +230,22 @@ it("tells the customer when a ticket is reopened or closed, and the one who had 
   told.mockClear();
   await change("priority", "urgent", "normal");
   expect(movedFrom()).toEqual([]);
+});
+
+it("lists someone as not signed up until their account is confirmed, and keeps them out of assignment", async () => {
+  const { listAgents } = await import("@/db/agent-tickets");
+  const { listTeam, saveMember, hasAccount } = await import("@/db/team");
+  const joined = async () => (await listTeam(db)).find((m) => m.email === "new@x.com")?.joined;
+  await db.insert(agents).values({ email: "new@x.com", role: "agent" });
+  expect(await joined()).toBe(false);
+  expect((await listAgents(db)).map((a) => a.email)).not.toContain("new@x.com");
+  await db.insert(users).values({ email: "new@x.com", emailVerified: false });
+  expect(await hasAccount(db, "new@x.com")).toBe(false);
+  expect(await joined()).toBe(false);
+  await db.update(users).set({ emailVerified: true }).where(eq(users.email, "new@x.com"));
+  expect(await hasAccount(db, "NEW@x.com")).toBe(true);
+  expect(await joined()).toBe(true);
+  expect((await listAgents(db)).map((a) => a.email)).toContain("new@x.com");
+  expect(await saveMember(db, "agent@x.com", "fresh@x.com", "agent")).toEqual({ ok: true, created: true, joined: false });
+  expect(await saveMember(db, "agent@x.com", "fresh@x.com", "agent")).toMatchObject({ created: false });
 });

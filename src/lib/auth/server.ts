@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { after } from "next/server";
 import { twoFactor } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { getDb, type Database } from "@/db/client";
@@ -28,9 +29,17 @@ export function createAuth(db: Database, { secret, siteUrl, send }: Options) {
   // Not awaited: how long sending takes would tell whether the address has an account.
   // Reset has its own allowance, so the other mail cannot be used up to stop someone recovering.
   const deliver = async (mail: Mail, kind: "reset" | "account" = "account") => {
-    void hit(db, `mail:${kind}:${mail.to}`, 3, HOUR)
-      .then((allowed) => (allowed ? send(mail) : undefined))
-      .catch((error) => console.error(`Email failed: ${mail.subject}`, error));
+    const work = () =>
+      hit(db, `mail:${kind}:${mail.to}`, 3, HOUR)
+        .then((allowed) => (allowed ? send(mail) : undefined))
+        .catch((error) => console.error(`Email failed: ${mail.subject}`, error));
+    // `after` keeps the server running until the mail is out; a plain background promise is frozen once the response is sent, and the mail server times out.
+    try {
+      after(work);
+    } catch {
+      // Not inside a request (a script or a test): nothing will freeze it.
+      void work();
+    }
   };
   const page = (path: string, token: string) => `${site}${path}?token=${encodeURIComponent(token)}`;
 
